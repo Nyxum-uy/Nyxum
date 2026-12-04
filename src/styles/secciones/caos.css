@@ -49,7 +49,8 @@
   border: 1px solid var(--linea-fuerte);
   border-radius: 50%;
   color: var(--blanco);
-  transform: translate(-50%, -50%);
+  /* Centrado con márgenes (no con transform): el transform queda libre para la animación */
+  margin: -11.5% 0 0 -11.5%;
 }
 
 .caos__circulo .icono {
@@ -64,13 +65,13 @@
 
 /* Posiciones del desorden (sin estilos en línea, por la CSP) */
 .caos__circulo--1 { left: 17%; top: 18%; }
-.caos__circulo--2 { left: 51%; top: 11%; transform: translate(-50%, -50%) scale(0.9); }
+.caos__circulo--2 { left: 51%; top: 11%; transform: scale(0.9); }
 .caos__circulo--3 { left: 84%; top: 25%; }
-.caos__circulo--4 { left: 30%; top: 50%; transform: translate(-50%, -50%) scale(1.08); }
-.caos__circulo--5 { left: 69%; top: 54%; transform: translate(-50%, -50%) scale(0.94); }
-.caos__circulo--6 { left: 13%; top: 82%; transform: translate(-50%, -50%) scale(0.92); }
+.caos__circulo--4 { left: 30%; top: 50%; transform: scale(1.08); }
+.caos__circulo--5 { left: 69%; top: 54%; transform: scale(0.94); }
+.caos__circulo--6 { left: 13%; top: 82%; transform: scale(0.92); }
 .caos__circulo--7 { left: 49%; top: 86%; }
-.caos__circulo--8 { left: 86%; top: 79%; transform: translate(-50%, -50%) scale(1.05); }
+.caos__circulo--8 { left: 86%; top: 79%; transform: scale(1.05); }
 
 /* ----- Después: el asterisco ----- */
 .caos__nexo {
@@ -91,8 +92,7 @@
 }
 
 /* Resplandor detrás del asterisco */
-.caos__nexo::before {
-  content: '';
+.caos__brillo {
   position: absolute;
   inset: 4%;
   border-radius: 50%;
@@ -111,5 +111,105 @@
     grid-template-columns: 1fr 1fr;
     column-gap: clamp(3rem, 6vw, 7rem);
     align-items: start;
+  }
+}
+
+/* =========================================================
+   Versión animada (js/asterisco-scroll.js pone .caos--animado).
+   Una sola pantalla fijada: las dos frases quedan una encima de la
+   otra, y los círculos y el asterisco comparten el mismo cuadrado,
+   así cada círculo puede viajar a la punta de su brazo.
+   ========================================================= */
+.caos--animado {
+  --lado: min(100%, 50svh);
+  display: grid;
+  align-items: center;
+  min-height: 100svh;
+  padding-block: 5.5rem var(--esp-m);
+  overflow: hidden;
+}
+
+.caos--animado .caos__grid {
+  grid-template-areas:
+    'frase'
+    'escena';
+  gap: var(--esp-l);
+  align-items: center;
+}
+
+/* Las columnas "antes" y "después" se disuelven: sus hijos se ubican en la grilla */
+.caos--animado .caos__antes,
+.caos--animado .caos__despues {
+  display: contents;
+}
+
+.caos--animado .caos__frase {
+  grid-area: frase;
+  align-self: start;
+}
+
+.caos--animado .caos__escena,
+.caos--animado .caos__nexo {
+  grid-area: escena;
+  justify-self: center;
+  width: var(--lado);
+  max-width: none;
+  margin: 0;
+}
+
+/* Los círculos van por encima de los brazos que crecen */
+.caos--animado .caos__escena {
+  z-index: 1;
+}
+
+/* Estado inicial de la animación. Va en CSS (y no en GSAP) para que se pinte
+   así desde el principio y GSAP no tenga que calcularlo al cargar: la línea de
+   tiempo solo usa .to() y lee cada valor recién cuando el scroll llega ahí. */
+.caos--animado .caos__antes .caos__frase {
+  filter: blur(0px);
+}
+
+.caos--animado .caos__despues .caos__frase {
+  opacity: 0;
+  filter: blur(8px);
+  transform: translateY(1.5rem);
+}
+
+.caos--animado .caos__brillo {
+  opacity: 0;
+  transform: scale(0.6);
+}
+
+.caos--animado .caos__tinte {
+  opacity: 0;
+}
+
+.caos--animado .caos__circulo {
+  --relleno: 0;
+}
+
+/* Relleno blanco que aparece cuando el círculo llega a la punta de su brazo
+   (GSAP anima --relleno, porque un pseudo-elemento no se puede animar directo) */
+.caos--animado .caos__circulo::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: 50%;
+  background: var(--blanco);
+  opacity: var(--relleno, 0);
+}
+
+@media (min-width: 900px) {
+  .caos--animado {
+    --lado: min(36rem, 68svh, 46vw);
+  }
+
+  .caos--animado .caos__grid {
+    grid-template-columns: 5fr 6fr;
+    grid-template-areas: 'frase escena';
+  }
+
+  .caos--animado .caos__frase {
+    align-self: center;
   }
 }

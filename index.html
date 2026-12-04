@@ -65,20 +65,22 @@
           <div class="caos__antes">
             <p class="caos__frase"><span class="caos__marca">Hoy:</span> 8 herramientas, 20 pestañas, horas perdidas.</p>
             <ul class="caos__escena" aria-label="Tareas que hoy se hacen a mano">
-              <li class="caos__circulo caos__circulo--1"><span class="icono icono--planilla" aria-hidden="true"></span><span class="caos__etiqueta">Planillas</span></li>
-              <li class="caos__circulo caos__circulo--2"><span class="icono icono--mail" aria-hidden="true"></span><span class="caos__etiqueta">Mails</span></li>
-              <li class="caos__circulo caos__circulo--3"><span class="icono icono--chat" aria-hidden="true"></span><span class="caos__etiqueta">WhatsApp</span></li>
-              <li class="caos__circulo caos__circulo--4"><span class="icono icono--pdf" aria-hidden="true"></span><span class="caos__etiqueta">PDF</span></li>
-              <li class="caos__circulo caos__circulo--5"><span class="icono icono--calendario" aria-hidden="true"></span><span class="caos__etiqueta">Agenda</span></li>
-              <li class="caos__circulo caos__circulo--6"><span class="icono icono--factura" aria-hidden="true"></span><span class="caos__etiqueta">Facturas</span></li>
-              <li class="caos__circulo caos__circulo--7"><span class="icono icono--carpeta" aria-hidden="true"></span><span class="caos__etiqueta">Carpetas</span></li>
-              <li class="caos__circulo caos__circulo--8"><span class="icono icono--reloj" aria-hidden="true"></span><span class="caos__etiqueta">Horas</span></li>
+              <li class="caos__circulo caos__circulo--1" data-brazo="5"><span class="icono icono--planilla" aria-hidden="true"></span><span class="caos__etiqueta">Planillas</span></li>
+              <li class="caos__circulo caos__circulo--2" data-brazo="6"><span class="icono icono--mail" aria-hidden="true"></span><span class="caos__etiqueta">Mails</span></li>
+              <li class="caos__circulo caos__circulo--3" data-brazo="7"><span class="icono icono--chat" aria-hidden="true"></span><span class="caos__etiqueta">WhatsApp</span></li>
+              <li class="caos__circulo caos__circulo--4" data-brazo="4"><span class="icono icono--pdf" aria-hidden="true"></span><span class="caos__etiqueta">PDF</span></li>
+              <li class="caos__circulo caos__circulo--5" data-brazo="0"><span class="icono icono--calendario" aria-hidden="true"></span><span class="caos__etiqueta">Agenda</span></li>
+              <li class="caos__circulo caos__circulo--6" data-brazo="3"><span class="icono icono--factura" aria-hidden="true"></span><span class="caos__etiqueta">Facturas</span></li>
+              <li class="caos__circulo caos__circulo--7" data-brazo="2"><span class="icono icono--carpeta" aria-hidden="true"></span><span class="caos__etiqueta">Carpetas</span></li>
+              <li class="caos__circulo caos__circulo--8" data-brazo="1"><span class="icono icono--reloj" aria-hidden="true"></span><span class="caos__etiqueta">Horas</span></li>
             </ul>
           </div>
           <div class="caos__despues">
             <p class="caos__frase"><span class="caos__marca caos__marca--nexus">Con Nexus:</span> un solo proceso que funciona solo.</p>
             <div class="caos__nexo">
-              <!-- 8 brazos separados: en la Fase 3 cada uno sale de un círculo -->
+              <span class="caos__brillo" aria-hidden="true"></span>
+              <!-- 8 brazos separados: en la animación cada uno sale de un círculo
+                   (data-brazo de cada círculo dice a qué brazo va) -->
               <svg class="caos__asterisco" viewBox="0 0 100 100" aria-hidden="true">
                 <defs>
                   <linearGradient id="degradado-asterisco" gradientUnits="userSpaceOnUse" x1="0" y1="100" x2="100" y2="0">
@@ -86,17 +88,25 @@
                     <stop offset="0.55" stop-color="#CDB0F2" />
                     <stop offset="1" stop-color="#A6E3D8" />
                   </linearGradient>
+                  <!-- La forma del asterisco, para recortar la capa de color: así el
+                       degradado cruza el asterisco entero y no gira con cada brazo -->
+                  <mask id="forma-asterisco" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100">
+                    <use href="#brazos-asterisco" />
+                  </mask>
                 </defs>
-                <g fill="url(#degradado-asterisco)">
-                  <rect class="brazo" data-i="0" x="50" y="42.5" width="47" height="15" />
-                  <rect class="brazo" data-i="1" x="50" y="42.5" width="47" height="15" transform="rotate(45 50 50)" />
-                  <rect class="brazo" data-i="2" x="50" y="42.5" width="47" height="15" transform="rotate(90 50 50)" />
-                  <rect class="brazo" data-i="3" x="50" y="42.5" width="47" height="15" transform="rotate(135 50 50)" />
-                  <rect class="brazo" data-i="4" x="50" y="42.5" width="47" height="15" transform="rotate(180 50 50)" />
-                  <rect class="brazo" data-i="5" x="50" y="42.5" width="47" height="15" transform="rotate(225 50 50)" />
-                  <rect class="brazo" data-i="6" x="50" y="42.5" width="47" height="15" transform="rotate(270 50 50)" />
-                  <rect class="brazo" data-i="7" x="50" y="42.5" width="47" height="15" transform="rotate(315 50 50)" />
+                <!-- Capa blanca: los brazos -->
+                <g id="brazos-asterisco" fill="#fff">
+                  <g transform="rotate(0 50 50)"><rect class="brazo" data-i="0" x="50" y="42.5" width="47" height="15" /></g>
+                  <g transform="rotate(45 50 50)"><rect class="brazo" data-i="1" x="50" y="42.5" width="47" height="15" /></g>
+                  <g transform="rotate(90 50 50)"><rect class="brazo" data-i="2" x="50" y="42.5" width="47" height="15" /></g>
+                  <g transform="rotate(135 50 50)"><rect class="brazo" data-i="3" x="50" y="42.5" width="47" height="15" /></g>
+                  <g transform="rotate(180 50 50)"><rect class="brazo" data-i="4" x="50" y="42.5" width="47" height="15" /></g>
+                  <g transform="rotate(225 50 50)"><rect class="brazo" data-i="5" x="50" y="42.5" width="47" height="15" /></g>
+                  <g transform="rotate(270 50 50)"><rect class="brazo" data-i="6" x="50" y="42.5" width="47" height="15" /></g>
+                  <g transform="rotate(315 50 50)"><rect class="brazo" data-i="7" x="50" y="42.5" width="47" height="15" /></g>
                 </g>
+                <!-- Capa de color: el degradado con la forma del asterisco (tapa la blanca) -->
+                <rect class="caos__tinte" width="100" height="100" fill="url(#degradado-asterisco)" mask="url(#forma-asterisco)" />
               </svg>
             </div>
           </div>

@@ -42,6 +42,7 @@ src/
   js/nav.js, formulario.js  menú y formulario (livianos, cargan siempre)
   js/movimiento.js          entrada del movimiento: se descarga aparte y no con movimiento reducido
   js/scroll.js              scroll suave (Lenis) sincronizado con ScrollTrigger
+  js/asterisco-scroll.js    "Del caos al nexo": sección fijada donde los círculos forman el asterisco
   js/reveals.js             textos que aparecen (data-revelar en el HTML) y parallax
   js/ui-mocks.js            mini-interfaces animadas
   js/al-acercarse.js        arma cada sección recién cuando se está por ver

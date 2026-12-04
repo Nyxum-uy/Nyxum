@@ -29,5 +29,13 @@ iniciarFormulario();
 // no frena la primera pintura y, con movimiento reducido, ni se descarga.
 // La entrada del hero es CSS, así que no depende de esto.
 if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-  import('./js/movimiento.js').then(({ iniciarMovimiento }) => iniciarMovimiento());
+  // "Del caos al nexo" pasa a su versión animada desde ya: así la página se
+  // acomoda una sola vez, antes de que llegue GSAP (si no carga, vuelve a la estática)
+  const caos = document.querySelector('.caos');
+  caos?.classList.add('caos--animado');
+  import('./js/movimiento.js')
+    // Cargar las librerías y ponerlas en marcha van en dos tareas separadas,
+    // para no trabar la página en una sola tarea larga
+    .then(({ iniciarMovimiento }) => new Promise((listo) => setTimeout(() => listo(iniciarMovimiento()))))
+    .catch(() => caos?.classList.remove('caos--animado'));
 }

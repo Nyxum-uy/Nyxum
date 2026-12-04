@@ -10,6 +10,7 @@ import { SplitText } from 'gsap/SplitText';
 
 import { crearObservador } from './al-acercarse.js';
 import { iniciarScroll } from './scroll.js';
+import { iniciarCaos } from './asterisco-scroll.js';
 import { iniciarReveals, parallaxPasos, pasosMobile } from './reveals.js';
 import { iniciarMiniUIs } from './ui-mocks.js';
 
@@ -29,11 +30,15 @@ export function iniciarMovimiento() {
 
   mm.add(CON_MOVIMIENTO, (contexto) => {
     const scroll = iniciarScroll();
+    // El pin va primero: es la sección fijada más arriba y las posiciones de
+    // todo lo que viene abajo dependen del espacio que agrega
+    const deshacerCaos = iniciarCaos();
     const alAcercarse = crearObservador(contexto);
     iniciarReveals(alAcercarse);
     iniciarMiniUIs(alAcercarse);
     return () => {
       alAcercarse.dejar();
+      deshacerCaos?.();
       scroll.destruir();
     };
   });
