@@ -38,4 +38,25 @@ if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     // para no trabar la página en una sola tarea larga
     .then(({ iniciarMovimiento }) => new Promise((listo) => setTimeout(() => listo(iniciarMovimiento()))))
     .catch(() => caos?.classList.remove('caos--animado'));
+
+  cargarShader();
+}
+
+// El fondo vivo del hero y la banda (WebGL) llega último: cuando la página ya cargó
+// y está quieta. Mientras tanto (o si no llega) se ve el degradado estático de CSS.
+// Ni se descarga si el dispositivo pide ahorrar datos o tiene muy poca memoria.
+function cargarShader() {
+  const ahorro = navigator.connection?.saveData;
+  const pocaMemoria = (navigator.deviceMemory ?? 8) < 4 || (navigator.hardwareConcurrency ?? 8) < 4;
+  if (ahorro || pocaMemoria) return;
+
+  const arrancar = () =>
+    import('./js/hero-shader.js')
+      .then(({ iniciarShader }) => iniciarShader())
+      .catch(() => {});
+  const enReposo = () =>
+    'requestIdleCallback' in window ? requestIdleCallback(arrancar, { timeout: 2000 }) : setTimeout(arrancar, 300);
+
+  if (document.readyState === 'complete') enReposo();
+  else window.addEventListener('load', enReposo, { once: true });
 }

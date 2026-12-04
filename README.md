@@ -46,6 +46,8 @@ src/
   js/reveals.js             textos que aparecen (data-revelar en el HTML) y parallax
   js/ui-mocks.js            mini-interfaces animadas
   js/al-acercarse.js        arma cada sección recién cuando se está por ver
+  js/hero-shader.js         fondo vivo del hero y de la banda (WebGL 2); carga último y se retira solo si el equipo no da
+  shaders/degradado.*       el shader del degradado de marca (modo hero y modo banda)
   assets/asterisco.svg      el asterisco de 8 puntas
   assets/iconos/            íconos de línea propios
   assets/grano.png          textura de grano (generada por scripts/generar-grano.mjs)

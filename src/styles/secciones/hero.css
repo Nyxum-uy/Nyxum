@@ -1,7 +1,8 @@
 /* =========================================================
    5.2 Hero. El fondo es la versión estática del degradado de
-   marca (en la Fase 4 lo reemplaza el shader; esta versión queda
-   para movimiento reducido y celulares lentos).
+   marca; encima se monta el shader WebGL (js/hero-shader.js).
+   La versión estática queda para movimiento reducido, ahorro de
+   datos, dispositivos lentos o sin WebGL.
    ========================================================= */
 
 .hero {
@@ -30,11 +31,13 @@
 }
 
 /* Grano de película: mosaico PNG generado por scripts/generar-grano.mjs
-   (un filtro SVG en vivo costaba ~0,5 s de bloqueo en mobile) */
+   (un filtro SVG en vivo costaba ~0,5 s de bloqueo en mobile).
+   Va encima del shader: así queda nítido aunque el shader se dibuje a media resolución. */
 .hero__fondo::after {
   content: '';
   position: absolute;
   inset: 0;
+  z-index: 1;
   background: url('../../assets/grano.png') repeat;
   background-size: 128px;
   opacity: 0.26;
@@ -45,8 +48,24 @@
   content: '';
   position: absolute;
   inset: auto 0 0;
+  z-index: 1;
   height: 18%;
   background: linear-gradient(to bottom, transparent, var(--negro));
+}
+
+/* Lienzo del shader (también se muda a la banda): aparece con un fundido encima
+   del degradado estático y, si se retira, vuelve a verse el degradado */
+.shader {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 1.4s var(--ease-power3-out);
+}
+
+.shader--listo {
+  opacity: 1;
 }
 
 .hero__contenido {
