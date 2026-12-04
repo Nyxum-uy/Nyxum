@@ -1,0 +1,30 @@
+# Dependencias
+node_modules/
+
+# Build
+dist/
+
+# Variables de entorno y secretos (nunca se suben)
+.env
+.env.*
+*.local
+
+# Netlify
+.netlify/
+
+# Pruebas
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
+lighthouse/
+capturas/
+
+# Claude Code (configuración personal)
+.claude/settings.local.json
+
+# Sistema y editores
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log

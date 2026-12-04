@@ -1,0 +1,95 @@
+/* =========================================================
+   Tokens de Nexus*: colores, tipografía, espacios y movimiento.
+   Toda la paleta y las medidas del sitio salen de acá.
+   ========================================================= */
+
+:root {
+  /* ---------- Colores de marca ---------- */
+  --negro: #0B0B0C;        /* fondo base del sitio */
+  --coral: #F4502E;        /* acento principal, botones */
+  --coral-oscuro: #C93A1C; /* texto coral sobre fondos claros */
+  --lila: #CDB0F2;         /* acento secundario, palabras destacadas */
+  --menta: #A6E3D8;        /* acento terciario, detalles */
+  --blanco: #FFFFFF;       /* texto principal */
+  --arena: #F3F1EC;        /* fondos claros puntuales */
+
+  /* ---------- Usos de color ---------- */
+  --fondo: var(--negro);
+  --texto: var(--blanco);
+  --texto-suave: rgb(255 255 255 / 0.72);   /* ~10:1 sobre negro */
+  --texto-tenue: rgb(255 255 255 / 0.56);   /* ~6:1 sobre negro, solo textos chicos de apoyo */
+  /* Blanco sobre coral da 3,5:1 (no llega a AA en texto normal).
+     Negro sobre coral da 5,6:1: es el texto por defecto de los botones coral. */
+  --texto-sobre-coral: var(--negro);
+  --foco: var(--menta);
+
+  /* Vidrio (navegación, tarjetas flotantes)
+     Ojo: backdrop-filter solo en elementos chicos y nunca encima de una capa grande con
+     filter: blur(). En la Fase 0 esa combinación dio 9 s de bloqueo en Lighthouse mobile. */
+  --vidrio-fondo: rgb(255 255 255 / 0.06);
+  --vidrio-borde: rgb(255 255 255 / 0.14);
+  --vidrio-blur: 18px;
+  --linea: rgb(255 255 255 / 0.12);         /* divisores finos */
+
+  /* Degradado de marca: negro → coral → lila → menta */
+  --degradado-marca: linear-gradient(
+    120deg,
+    var(--negro) 0%,
+    var(--coral) 38%,
+    var(--lila) 70%,
+    var(--menta) 100%
+  );
+  --degradado-borde: linear-gradient(120deg, var(--coral), var(--lila), var(--menta));
+
+  /* ---------- Tipografía ---------- */
+  --font-titulos: 'Bricolage Grotesque', 'Arial Narrow', system-ui, sans-serif;
+  --font-texto: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  /* Escala fluida (mobile 390px → desktop 1440px) */
+  --texto-xs: clamp(0.8125rem, 0.79rem + 0.1vw, 0.875rem);
+  --texto-s: clamp(0.875rem, 0.85rem + 0.12vw, 0.9375rem);
+  --texto-m: clamp(1rem, 0.96rem + 0.18vw, 1.125rem);
+  --texto-l: clamp(1.125rem, 1.04rem + 0.38vw, 1.375rem);
+  --titulo-s: clamp(1.5rem, 1.28rem + 0.95vw, 2.25rem);
+  --titulo-m: clamp(2rem, 1.48rem + 2.3vw, 3.75rem);
+  --titulo-l: clamp(2.75rem, 1.83rem + 4.1vw, 6rem);
+  --titulo-xl: clamp(3.5rem, 1.38rem + 9.5vw, 11rem);
+  --titulo-gigante: clamp(5rem, 1.07rem + 17.4vw, 18rem);
+
+  --peso-texto: 400;
+  --peso-texto-medio: 500;
+  --peso-titulo: 700;
+  --peso-titulo-fuerte: 800;
+
+  --interlineado-texto: 1.55;
+  --interlineado-titulo: 0.95;
+  --tracking-titulo: -0.035em;
+  --tracking-gigante: -0.055em;
+
+  /* ---------- Espacios ---------- */
+  --esp-3xs: 0.25rem;
+  --esp-2xs: 0.5rem;
+  --esp-xs: 0.75rem;
+  --esp-s: 1rem;
+  --esp-m: 1.5rem;
+  --esp-l: 2.5rem;
+  --esp-xl: 4rem;
+  --esp-seccion: clamp(5rem, 3.5rem + 6vw, 10rem);
+  --margen-lateral: clamp(1.25rem, 0.6rem + 2.8vw, 3rem);
+  --ancho-max: 80rem;
+  --ancho-texto: 38rem;
+
+  /* ---------- Bordes ---------- */
+  --radio-s: 0.5rem;
+  --radio-m: 1rem;
+  --radio-l: 1.75rem;
+  --radio-pildora: 999px;
+
+  /* ---------- Movimiento ---------- */
+  /* Equivalentes CSS de las curvas de GSAP */
+  --ease-power3-out: cubic-bezier(0.215, 0.61, 0.355, 1);
+  --ease-expo-out: cubic-bezier(0.19, 1, 0.22, 1);
+  --dur-corta: 0.6s;
+  --dur-media: 0.9s;
+  --dur-larga: 1.2s;
+}
