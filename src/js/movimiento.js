@@ -1,0 +1,53 @@
+// Todo el movimiento del sitio. Se carga aparte desde main.js.
+//
+// gsap.matchMedia() arma cada parte solo cuando corresponde y la deshace sola
+// si cambia la condición: si la persona activa "reducir movimiento" con la
+// página abierta, Lenis se apaga y todo vuelve a su lugar, quieto y visible.
+
+import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { SplitText } from 'gsap/SplitText';
+
+import { crearObservador } from './al-acercarse.js';
+import { iniciarScroll } from './scroll.js';
+import { iniciarReveals, parallaxPasos, pasosMobile } from './reveals.js';
+import { iniciarMiniUIs } from './ui-mocks.js';
+
+gsap.registerPlugin(ScrollTrigger, SplitText);
+
+// Las reglas del brief: power3.out / expo.out y duraciones de 0,6 a 1,2 s
+gsap.defaults({ ease: 'power3.out', duration: 1 });
+
+// En celulares, la barra del navegador aparece y desaparece al scrollear:
+// eso no debe recalcular todo
+ScrollTrigger.config({ ignoreMobileResize: true });
+
+const CON_MOVIMIENTO = '(prefers-reduced-motion: no-preference)';
+
+export function iniciarMovimiento() {
+  const mm = gsap.matchMedia();
+
+  mm.add(CON_MOVIMIENTO, (contexto) => {
+    const scroll = iniciarScroll();
+    const alAcercarse = crearObservador(contexto);
+    iniciarReveals(alAcercarse);
+    iniciarMiniUIs(alAcercarse);
+    return () => {
+      alAcercarse.dejar();
+      scroll.destruir();
+    };
+  });
+
+  // Tarjetas de "Así trabajamos": flotan con parallax en pantallas grandes;
+  // en mobile, apiladas, solo aparecen
+  const pasos = document.querySelector('#como-trabajamos');
+  const segun = (iniciar) => (contexto) => {
+    const alAcercarse = crearObservador(contexto);
+    alAcercarse(pasos, iniciar);
+    return () => alAcercarse.dejar();
+  };
+  mm.add(`${CON_MOVIMIENTO} and (min-width: 1024px)`, segun(parallaxPasos));
+  mm.add(`${CON_MOVIMIENTO} and (max-width: 1023px)`, segun(pasosMobile));
+
+  document.documentElement.classList.add('con-movimiento');
+}

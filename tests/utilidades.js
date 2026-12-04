@@ -19,6 +19,33 @@ export function vigilar(page) {
   return { errores, externos };
 }
 
+/** Espera a que terminen las animaciones CSS de entrada (hero y navegación). */
+export async function esperarEntrada(page) {
+  await page.evaluate(() => document.fonts.ready);
+  await page.waitForFunction(() =>
+    document
+      .getAnimations()
+      .filter((a) => a.effect?.getComputedTiming().iterations !== Infinity)
+      .every((a) => a.playState === 'finished'),
+  );
+}
+
+/**
+ * Baja por toda la página de a poco, como una persona, para que se disparen
+ * todas las animaciones de entrada. Termina abajo de todo.
+ */
+export async function recorrer(page) {
+  await page.evaluate(() => document.fonts.ready);
+  const paso = await page.evaluate(() => Math.round(window.innerHeight * 0.5));
+  // El alto se mide en cada paso: las secciones cambian de alto al dibujarse
+  for (let y = 0; y <= (await page.evaluate(() => document.documentElement.scrollHeight)); y += paso) {
+    await page.evaluate((destino) => window.scrollTo(0, destino), y);
+    await page.waitForTimeout(90);
+  }
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  await page.waitForTimeout(1600); // que terminen las últimas entradas
+}
+
 /** Sin scroll horizontal: nada se sale de la pantalla. */
 export async function sinDesborde(page) {
   const { ancho, contenido } = await page.evaluate(() => ({

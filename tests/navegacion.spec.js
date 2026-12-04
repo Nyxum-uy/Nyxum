@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { esperarEntrada } from './utilidades.js';
 
 test('todas las anclas internas (#) apuntan a algo que existe', async ({ page }) => {
   await page.goto('/');
@@ -55,6 +56,7 @@ test.describe('mobile', () => {
 
   test('el menú abre, lleva a la sección y se cierra', async ({ page }, info) => {
     await page.goto('/');
+    await esperarEntrada(page);
     const boton = page.getByRole('button', { name: 'Menú' });
     const links = page.locator('#nav-links');
 
@@ -62,6 +64,7 @@ test.describe('mobile', () => {
     await boton.click();
     await expect(boton).toHaveAttribute('aria-expanded', 'true');
     await expect(links).toBeVisible();
+    await page.waitForTimeout(700); // que termine de abrirse
     await page.screenshot({ path: `capturas/${info.project.name}-menu-abierto.png` });
 
     await links.getByRole('link', { name: 'Qué automatizamos' }).click();

@@ -10,7 +10,7 @@
   line-height: 0.86;
 }
 
-.pasos__titulo span {
+.pasos__titulo > span {
   display: block;
 }
 

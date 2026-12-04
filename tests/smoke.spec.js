@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
-import { vigilar, sinDesborde, CAPTURAS } from './utilidades.js';
+import { vigilar, sinDesborde, recorrer, CAPTURAS } from './utilidades.js';
 
 // Secciones del one-page, en orden, con el nombre de su captura.
 const SECCIONES = [
@@ -44,8 +44,12 @@ test('inicio: carga sin errores (ni de CSP), con fuentes propias y sin pedidos e
     'Inter 500': true,
   });
 
+  await page.waitForTimeout(1800); // entrada del hero
+  await page.screenshot({ path: `${CAPTURAS}/${info.project.name}-inicio.png` });
+
+  // Recorrer toda la página no tiene que dar errores ni sacar nada de la pantalla
+  await recorrer(page);
   await sinDesborde(page);
-  await page.screenshot({ path: `${CAPTURAS}/${info.project.name}-inicio-completo.png`, fullPage: true });
 
   expect(errores, 'errores en la consola').toEqual([]);
   expect(externos, 'pedidos a otros dominios (CDNs, fuentes externas)').toEqual([]);
@@ -53,10 +57,12 @@ test('inicio: carga sin errores (ni de CSP), con fuentes propias y sin pedidos e
 
 test('capturas de cada sección', async ({ page }, info) => {
   await page.goto('/');
-  await page.evaluate(() => document.fonts.ready);
+  await recorrer(page); // dispara todas las entradas una vez
   for (const [nombre, selector] of SECCIONES) {
     const seccion = page.locator(selector).first();
     await expect(seccion, `falta la sección ${nombre}`).toBeVisible();
+    await seccion.evaluate((el) => el.scrollIntoView({ block: "start" }));
+    await page.waitForTimeout(1300); // que se acomoden el parallax y las mini-interfaces
     await seccion.screenshot({ path: `${CAPTURAS}/${info.project.name}-${nombre}.png` });
   }
 });

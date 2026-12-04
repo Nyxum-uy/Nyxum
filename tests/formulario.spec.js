@@ -75,6 +75,7 @@ test('si el envío sale bien, muestra "Mensaje enviado."', async ({ page }, info
   await expect(exito).toContainText('Mensaje enviado.');
   await expect(exito).toBeFocused();
   await expect(formulario(page)).toBeHidden();
+  await page.waitForTimeout(1500); // que termine la entrada del asterisco
   await exito.screenshot({ path: `capturas/${info.project.name}-formulario-enviado.png` });
 
   expect(envios).toHaveLength(1);
@@ -94,4 +95,23 @@ test('si el envío falla, avisa y deja el mail como alternativa', async ({ page 
   await expect(estado).toContainText('No pudimos enviar el mensaje.');
   await expect(estado.getByRole('link', { name: 'somosnexus.uy@gmail.com' })).toBeVisible();
   await expect(formulario(page).getByRole('button', { name: 'Enviar mensaje' })).toBeEnabled();
+});
+
+test('mientras se envía, el botón avisa y el asterisco gira', async ({ page }) => {
+  // El "servidor" tarda un poco en responder, para ver el estado intermedio
+  await page.route('**/', async (route) => {
+    if (route.request().method() !== 'POST') return route.continue();
+    await new Promise((listo) => setTimeout(listo, 800));
+    await route.fulfill({ status: 200, body: '' });
+  });
+  await page.goto('/#contacto');
+  await completar(page);
+  const boton = formulario(page).locator('[type="submit"]');
+  await boton.click();
+
+  await expect(boton).toHaveAttribute('aria-busy', 'true');
+  await expect(boton).toBeDisabled();
+  await expect(boton).toContainText('Enviando…');
+  await expect(boton.locator('.formulario__giro')).toBeVisible();
+  await expect(page.locator('[data-exito]')).toBeVisible();
 });

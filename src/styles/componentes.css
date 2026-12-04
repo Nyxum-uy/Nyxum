@@ -17,10 +17,17 @@
 /* Secciones fuera de pantalla: el navegador no las diseña ni las dibuja hasta que
    te acercás. En Lighthouse mobile bajó el bloqueo inicial de ~1 s a ~0,5 s.
    Ojo en las fases 2 y 3: al cambiar de "salteada" a "dibujada" cambia su alto,
-   así que ScrollTrigger tiene que recalcular (evento contentvisibilityautostatechange). */
+   así que ScrollTrigger recalcula con el evento contentvisibilityautostatechange
+   (js/scroll.js). */
 .diferida {
   content-visibility: auto;
   contain-intrinsic-size: auto 900px;
+}
+
+/* Antes de un scroll suave a un ancla se dibuja todo, para que el destino
+   no se corra mientras viaja (js/scroll.js) */
+.sin-diferir .diferida {
+  content-visibility: visible;
 }
 
 .titulo-seccion {

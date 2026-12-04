@@ -96,6 +96,83 @@
   border-bottom: 0;
 }
 
+/* ----- Movimiento (todo en CSS, solo transform y opacity) ----- */
+@media (prefers-reduced-motion: no-preference) {
+  /* Entra después del logotipo del hero */
+  .nav__pildora {
+    transform-origin: 50% 0;
+    transition: transform var(--dur-media) var(--ease-expo-out);
+    animation: nav-entra 1s var(--ease-expo-out) 0.7s backwards;
+  }
+
+  /* Al bajar, la píldora se achica un poco (nav.js pone data-compacta) */
+  .nav[data-compacta] .nav__pildora {
+    transform: scale(0.95);
+  }
+
+  .nav__menu .icono {
+    transition: transform var(--dur-media) var(--ease-expo-out);
+  }
+
+  .nav[data-abierto] .nav__menu .icono {
+    transform: rotate(90deg);
+  }
+}
+
+@keyframes nav-entra {
+  from {
+    opacity: 0;
+    transform: translateY(-1rem);
+  }
+}
+
+/* Menú mobile: el panel cae y los links entran escalonados.
+   @starting-style anima la salida de display: none. */
+@media (prefers-reduced-motion: no-preference) and (max-width: 899px) {
+  .nav__links {
+    opacity: 0;
+    transform: translateY(-0.5rem) scale(0.98);
+    transform-origin: 50% 0;
+    transition:
+      opacity 0.3s var(--ease-power3-out),
+      transform 0.6s var(--ease-expo-out),
+      display 0.6s allow-discrete;
+  }
+
+  .nav[data-abierto] .nav__links {
+    opacity: 1;
+    transform: none;
+  }
+
+  .nav__links li {
+    opacity: 0;
+    transform: translateY(0.75rem);
+    transition:
+      opacity 0.4s var(--ease-power3-out),
+      transform 0.7s var(--ease-expo-out);
+  }
+
+  .nav[data-abierto] .nav__links li {
+    opacity: 1;
+    transform: none;
+  }
+
+  .nav[data-abierto] .nav__links li:nth-child(2) { transition-delay: 0.05s; }
+  .nav[data-abierto] .nav__links li:nth-child(3) { transition-delay: 0.1s; }
+
+  @starting-style {
+    .nav[data-abierto] .nav__links {
+      opacity: 0;
+      transform: translateY(-0.5rem) scale(0.98);
+    }
+
+    .nav[data-abierto] .nav__links li {
+      opacity: 0;
+      transform: translateY(0.75rem);
+    }
+  }
+}
+
 /* ----- Desktop: links dentro de la píldora ----- */
 @media (min-width: 900px) {
   .nav {

@@ -39,7 +39,12 @@ src/
   styles/componentes.css    botones, vidrio, borde degradé, mini-interfaces
   styles/iconos.css         un ícono por clase (.icono--mail, etc.)
   styles/secciones/         un CSS por sección
-  js/                       menú, formulario (y en fases siguientes, animaciones)
+  js/nav.js, formulario.js  menú y formulario (livianos, cargan siempre)
+  js/movimiento.js          entrada del movimiento: se descarga aparte y no con movimiento reducido
+  js/scroll.js              scroll suave (Lenis) sincronizado con ScrollTrigger
+  js/reveals.js             textos que aparecen (data-revelar en el HTML) y parallax
+  js/ui-mocks.js            mini-interfaces animadas
+  js/al-acercarse.js        arma cada sección recién cuando se está por ver
   assets/asterisco.svg      el asterisco de 8 puntas
   assets/iconos/            íconos de línea propios
   assets/grano.png          textura de grano (generada por scripts/generar-grano.mjs)

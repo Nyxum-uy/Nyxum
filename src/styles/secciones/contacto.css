@@ -140,6 +140,66 @@ textarea.campo__control {
   cursor: progress;
 }
 
+/* Asterisco que gira mientras se envía (formulario.js pone aria-busy) */
+.formulario__giro {
+  display: none;
+  width: 1.1em;
+}
+
+.formulario__enviar[aria-busy='true'] .formulario__giro {
+  display: inline-block;
+  animation: girar 1.1s linear infinite;
+}
+
+@keyframes girar {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Estados que aparecen: error de un campo, error de envío y mensaje enviado */
+@media (prefers-reduced-motion: no-preference) {
+  .campo__error:not([hidden]) {
+    animation: estado-aparece 0.5s var(--ease-expo-out) backwards;
+  }
+
+  .formulario__estado:not([hidden]) {
+    animation: estado-sacude 0.6s var(--ease-power3-out);
+  }
+
+  .exito:not([hidden]) {
+    animation: estado-aparece 0.9s var(--ease-expo-out) backwards;
+  }
+
+  /* El asterisco del éxito entra girando */
+  .exito:not([hidden]) .asterisco-icono {
+    animation: exito-asterisco 1.4s var(--ease-expo-out) 0.1s backwards;
+  }
+}
+
+@keyframes estado-aparece {
+  from {
+    opacity: 0;
+    transform: translateY(-0.4rem);
+  }
+}
+
+@keyframes estado-sacude {
+  0% { opacity: 0; transform: translateX(0); }
+  20% { opacity: 1; transform: translateX(-6px); }
+  40% { transform: translateX(5px); }
+  60% { transform: translateX(-3px); }
+  80% { transform: translateX(2px); }
+  100% { transform: translateX(0); }
+}
+
+@keyframes exito-asterisco {
+  from {
+    opacity: 0;
+    transform: rotate(-225deg) scale(0.4);
+  }
+}
+
 /* Error general de envío */
 .formulario__estado {
   display: flex;
@@ -179,8 +239,11 @@ textarea.campo__control {
 }
 
 .exito__titulo {
+  font-family: var(--font-titulos);
   font-size: var(--titulo-m);
   font-weight: var(--peso-titulo-fuerte);
+  letter-spacing: var(--tracking-titulo);
+  line-height: var(--interlineado-titulo);
 }
 
 .exito__texto {

@@ -36,7 +36,15 @@ export function iniciarFormulario() {
   const estado = formulario.querySelector('[data-estado]');
   const exito = document.querySelector('[data-exito]');
   const boton = formulario.querySelector('[type="submit"]');
-  const textoBoton = boton.textContent;
+  const etiquetaBoton = boton.querySelector('[data-boton-texto]');
+  const textoBoton = etiquetaBoton.textContent;
+
+  // Mientras se envía, el asterisco del botón gira (contacto.css)
+  const enviando = (si) => {
+    boton.disabled = si;
+    boton.setAttribute('aria-busy', String(si));
+    etiquetaBoton.textContent = si ? 'Enviando…' : textoBoton;
+  };
 
   // Con JS mostramos nuestros propios mensajes en lugar de los del navegador
   formulario.noValidate = true;
@@ -64,8 +72,7 @@ export function iniciarFormulario() {
     }
 
     estado.hidden = true;
-    boton.disabled = true;
-    boton.textContent = 'Enviando…';
+    enviando(true);
 
     try {
       const respuesta = await fetch('/', {
@@ -81,8 +88,7 @@ export function iniciarFormulario() {
     } catch {
       estado.hidden = false;
     } finally {
-      boton.disabled = false;
-      boton.textContent = textoBoton;
+      enviando(false);
     }
   });
 }

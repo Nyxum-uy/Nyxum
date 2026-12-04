@@ -130,6 +130,25 @@ p {
   mask: url('../assets/asterisco.svg') center / contain no-repeat;
 }
 
+/* Palabras y letras que separa SplitText (js/reveals.js): necesitan ser
+   inline-block para poder moverse */
+.palabra,
+.letra {
+  display: inline-block;
+}
+
+/* Palabra + signo que no se pueden separar en dos líneas
+   (al dividir en palabras, la coma queda como pieza aparte) */
+.sin-corte {
+  white-space: nowrap;
+}
+
+/* Secciones que reciben el foco al llegar desde un link interno
+   (js/scroll.js): el foco sirve para el teclado, no hace falta el borde */
+[tabindex='-1']:focus {
+  outline: none;
+}
+
 /* Movimiento reducido: todo quieto y legible */
 @media (prefers-reduced-motion: reduce) {
   *,

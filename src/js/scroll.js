@@ -1,0 +1,101 @@
+// Scroll suave con Lenis, sincronizado con ScrollTrigger en un único
+// requestAnimationFrame (el ticker de GSAP).
+
+import Lenis from 'lenis';
+import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+const DURACION_ANCLA = 1.4; // segundos del viaje al tocar un link interno
+
+export function iniciarScroll() {
+  const lenis = new Lenis({ autoRaf: false });
+
+  // Lenis avisa cada movimiento y ScrollTrigger se actualiza en el mismo cuadro
+  lenis.on('scroll', ScrollTrigger.update);
+  const cuadro = (tiempo) => lenis.raf(tiempo * 1000);
+  gsap.ticker.add(cuadro);
+  gsap.ticker.lagSmoothing(0);
+
+  const quitarAnclas = manejarAnclas(lenis);
+  const quitarDiferidas = recalcularAlDibujar();
+
+  return {
+    lenis,
+    destruir() {
+      quitarAnclas();
+      quitarDiferidas();
+      gsap.ticker.remove(cuadro);
+      gsap.ticker.lagSmoothing(500, 33);
+      lenis.destroy();
+    },
+  };
+}
+
+/**
+ * Links internos (#seccion): viajan suave con Lenis, actualizan la dirección
+ * y dejan el foco en la sección de destino (para quien navega con teclado).
+ */
+function manejarAnclas(lenis) {
+  const alHacerClick = (evento) => {
+    const enlace = evento.target.closest('a[href^="#"]');
+    if (!enlace || evento.defaultPrevented || evento.button !== 0) return;
+    if (evento.metaKey || evento.ctrlKey || evento.shiftKey || evento.altKey) return;
+
+    const id = enlace.getAttribute('href').slice(1);
+    const destino = id && document.getElementById(id);
+    if (!destino) return;
+
+    evento.preventDefault();
+    dibujarTodo();
+    lenis.scrollTo(destino, {
+      duration: DURACION_ANCLA,
+      onComplete: () => enfocar(destino),
+    });
+    if (window.location.hash !== `#${id}`) window.history.pushState(null, '', `#${id}`);
+  };
+
+  document.addEventListener('click', alHacerClick);
+  return () => document.removeEventListener('click', alHacerClick);
+}
+
+function enfocar(destino) {
+  if (!destino.matches('a, button, input, select, textarea, [tabindex]')) {
+    destino.setAttribute('tabindex', '-1');
+  }
+  destino.focus({ preventScroll: true });
+}
+
+/**
+ * Las secciones de abajo se dibujan recién cuando te acercás (content-visibility).
+ * Para un viaje largo hay que dibujarlas antes: si no, el destino se corre mientras
+ * Lenis viaja, porque cada sección cambia de alto al dibujarse.
+ */
+function dibujarTodo() {
+  const raiz = document.documentElement;
+  if (raiz.classList.contains('sin-diferir')) return;
+  raiz.classList.add('sin-diferir');
+  ScrollTrigger.refresh();
+}
+
+/**
+ * Cuando una sección diferida se dibuja por primera vez, cambia de alto:
+ * ScrollTrigger recalcula las posiciones (una vez, agrupando los cambios).
+ */
+function recalcularAlDibujar() {
+  const dibujadas = new WeakSet();
+  let espera;
+
+  const alCambiar = (evento) => {
+    if (evento.skipped || dibujadas.has(evento.target)) return;
+    dibujadas.add(evento.target);
+    clearTimeout(espera);
+    espera = setTimeout(() => ScrollTrigger.refresh(), 200);
+  };
+
+  const secciones = document.querySelectorAll('.diferida');
+  secciones.forEach((s) => s.addEventListener('contentvisibilityautostatechange', alCambiar));
+  return () => {
+    clearTimeout(espera);
+    secciones.forEach((s) => s.removeEventListener('contentvisibilityautostatechange', alCambiar));
+  };
+}

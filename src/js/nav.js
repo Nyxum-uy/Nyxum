@@ -1,7 +1,8 @@
-// Navegación: menú desplegable en mobile.
-// (La animación del menú y el achique al bajar entran en la Fase 2.)
+// Navegación: menú desplegable en mobile y píldora que se achica al bajar.
+// Las animaciones son CSS (nav.css); acá solo se ponen los atributos.
 
 const DESKTOP = '(min-width: 900px)';
+const ACHICAR_DESDE = 40; // px de scroll
 
 export function iniciarNav() {
   const nav = document.querySelector('[data-nav]');
@@ -43,4 +44,9 @@ export function iniciarNav() {
   window.matchMedia(DESKTOP).addEventListener('change', (evento) => {
     if (evento.matches) abrir(false);
   });
+
+  // Al bajar, la píldora se achica un poco
+  const compactar = () => nav.toggleAttribute('data-compacta', window.scrollY > ACHICAR_DESDE);
+  window.addEventListener('scroll', compactar, { passive: true });
+  compactar();
 }

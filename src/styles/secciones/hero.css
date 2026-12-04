@@ -141,6 +141,71 @@
   margin-top: var(--esp-2xs);
 }
 
+/* ---------- Entrada ----------
+   En CSS y no en JS: arranca con la primera pintura, sin esperar a que cargue
+   GSAP, y no hay parpadeo. Con movimiento reducido no corre.
+   Relleno "backwards": al terminar no queda ningún filter ni transform puesto
+   (un filter fijo le rompería el vidrio a la tarjeta). */
+@media (prefers-reduced-motion: no-preference) {
+  .hero__fondo {
+    animation: hero-fondo 1.6s var(--ease-power3-out) backwards;
+  }
+
+  /* El logotipo aparece letra por letra, de borroso a nítido */
+  .wordmark__letra {
+    animation: hero-letra 1.2s var(--ease-expo-out) backwards;
+  }
+
+  .wordmark__letra:nth-child(1) { animation-delay: 0.1s; }
+  .wordmark__letra:nth-child(2) { animation-delay: 0.17s; }
+  .wordmark__letra:nth-child(3) { animation-delay: 0.24s; }
+  .wordmark__letra:nth-child(4) { animation-delay: 0.31s; }
+  .wordmark__letra:nth-child(5) { animation-delay: 0.38s; }
+
+  /* El asterisco gira 45° al aparecer (con 8 brazos, termina igual que empezó) */
+  .wordmark .asterisco-icono {
+    animation: hero-asterisco 1.3s var(--ease-expo-out) 0.5s backwards;
+  }
+
+  .hero__eslogan,
+  .hero__bajada,
+  .hero__texto .boton,
+  .nota {
+    animation: hero-subir 1s var(--ease-expo-out) backwards;
+  }
+
+  .hero__eslogan { animation-delay: 0.6s; }
+  .hero__bajada { animation-delay: 0.72s; }
+  .hero__texto .boton { animation-delay: 0.82s; }
+  .nota { animation-delay: 1s; }
+}
+
+@keyframes hero-fondo {
+  from { opacity: 0; }
+}
+
+@keyframes hero-letra {
+  from {
+    opacity: 0;
+    filter: blur(18px);
+    transform: translateY(14%);
+  }
+}
+
+@keyframes hero-asterisco {
+  from {
+    opacity: 0;
+    transform: rotate(-45deg) scale(0.5);
+  }
+}
+
+@keyframes hero-subir {
+  from {
+    opacity: 0;
+    transform: translateY(1.25rem);
+  }
+}
+
 @media (min-width: 900px) {
   .hero__contenido {
     grid-template-columns: 1fr auto;
