@@ -1,11 +1,25 @@
-// Tipografías auto-hospedadas: solo el subset latin (incluye á, é, ñ, ¿, ¡) y los pesos que usamos.
-import '@fontsource/bricolage-grotesque/latin-700.css';
-import '@fontsource/bricolage-grotesque/latin-800.css';
-import '@fontsource/inter/latin-400.css';
-import '@fontsource/inter/latin-500.css';
+// Punto de entrada del one-page.
+import './js/fuentes.js';
 
 import './styles/tokens.css';
 import './styles/base.css';
+import './styles/componentes.css';
+import './styles/iconos.css';
 
-// Temporal (Fase 0): estilos de la página "en construcción". Se borra en la Fase 1.
-import './styles/secciones/construccion.css';
+import './styles/secciones/nav.css';
+import './styles/secciones/hero.css';
+import './styles/secciones/caos.css';
+import './styles/secciones/manifiesto.css';
+import './styles/secciones/como-trabajamos.css';
+import './styles/secciones/que-automatizamos.css';
+import './styles/secciones/para-quien.css';
+import './styles/secciones/seguridad.css';
+import './styles/secciones/banda.css';
+import './styles/secciones/contacto.css';
+import './styles/secciones/footer.css';
+
+import { iniciarNav } from './js/nav.js';
+import { iniciarFormulario } from './js/formulario.js';
+
+iniciarNav();
+iniciarFormulario();

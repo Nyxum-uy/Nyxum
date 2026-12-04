@@ -1,0 +1,154 @@
+/* =========================================================
+   5.7 Para quién: dos tarjetas con borde degradé, estrellas
+   sutiles de fondo y un panel (mini-interfaz) cada una.
+   ========================================================= */
+
+.publicos {
+  display: grid;
+  gap: var(--esp-m);
+  margin-top: var(--esp-xl);
+}
+
+.publico {
+  --fondo-borde: var(--superficie);
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: var(--esp-l);
+  padding: var(--esp-l) var(--esp-m) 0;
+  border-radius: var(--radio-l);
+  overflow: hidden;
+}
+
+/* Cielo de estrellas: puntos con distintos tamaños de mosaico
+   para que no se note el patrón */
+.publico::before {
+  --estrella-acento: rgb(205 176 242 / 0.55);
+  --brillo: rgb(244 80 46 / 0.14);
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image:
+    radial-gradient(circle, rgb(255 255 255 / 0.5) 0 0.8px, transparent 1.3px),
+    radial-gradient(circle, rgb(255 255 255 / 0.3) 0 0.7px, transparent 1.2px),
+    radial-gradient(circle, var(--estrella-acento) 0 1.1px, transparent 1.6px),
+    radial-gradient(circle, rgb(255 255 255 / 0.22) 0 0.6px, transparent 1.1px),
+    radial-gradient(70% 60% at 85% 100%, var(--brillo), transparent);
+  /* Mosaicos de tamaños "primos" entre sí: el patrón no se repite a la vista */
+  background-size: 173px 157px, 239px 211px, 311px 283px, 127px 149px, 100% 100%;
+  background-position: 13px 27px, 71px 95px, 140px 10px, 50px 60px, 0 0;
+}
+
+.publico--equipo::before {
+  --estrella-acento: rgb(166 227 216 / 0.55);
+  --brillo: rgb(205 176 242 / 0.16);
+}
+
+.publico__para {
+  color: var(--texto-suave);
+  font-family: var(--font-texto);
+  font-size: var(--texto-m);
+  font-weight: var(--peso-texto-medio);
+  letter-spacing: 0;
+  line-height: var(--interlineado-texto);
+}
+
+.publico__frase {
+  max-width: 16ch;
+  margin-top: var(--esp-xs);
+  font-size: var(--titulo-m);
+  font-weight: var(--peso-titulo);
+  line-height: 1;
+}
+
+/* Panel que asoma desde el borde inferior derecho */
+.publico__panel {
+  align-self: end;
+  justify-self: end;
+  width: min(100%, 22rem);
+  border-bottom: 0;
+  border-radius: var(--radio-m) var(--radio-m) 0 0;
+  background: var(--superficie-alta);
+}
+
+.resumen {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+}
+
+.resumen__dato {
+  display: grid;
+  gap: 0.15rem;
+  padding: 0.7rem 0.75rem;
+  border: 1px solid var(--linea);
+  border-radius: var(--radio-s);
+}
+
+.resumen__numero {
+  color: var(--blanco);
+  font-family: var(--font-titulos);
+  font-size: 1.75rem;
+  font-weight: var(--peso-titulo);
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+/* Flujo de pasos con check */
+.flujo {
+  display: grid;
+  padding: 0;
+  list-style: none;
+}
+
+.flujo__paso {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.55rem 0;
+  color: var(--blanco);
+}
+
+/* Línea que une los pasos */
+.flujo__paso:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  left: calc(0.875rem - 0.5px);
+  top: calc(50% + 0.875rem);
+  height: calc(100% - 1.75rem);
+  border-left: 1px dashed var(--linea-fuerte);
+}
+
+.flujo__check {
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: rgb(166 227 216 / 0.14);
+  color: var(--menta);
+}
+
+.flujo__check .icono {
+  width: 1.1rem;
+}
+
+.flujo__paso small {
+  margin-left: auto;
+  color: var(--texto-tenue);
+  font-size: 0.6875rem;
+}
+
+@media (min-width: 900px) {
+  .publicos {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .publico {
+    min-height: 34rem;
+    padding: var(--esp-xl) var(--esp-l) 0;
+  }
+}

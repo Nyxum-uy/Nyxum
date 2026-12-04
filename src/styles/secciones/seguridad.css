@@ -1,0 +1,45 @@
+/* =========================================================
+   5.8 Seguridad: corta y sobria. Lista con líneas, sin tarjetas.
+   ========================================================= */
+
+.seguridad__grid {
+  display: grid;
+  gap: var(--esp-l);
+}
+
+.compromisos {
+  display: grid;
+  padding: 0;
+  list-style: none;
+}
+
+.compromiso {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--esp-m);
+  padding-block: var(--esp-m);
+  border-top: 1px solid var(--linea);
+}
+
+.compromiso:last-child {
+  border-bottom: 1px solid var(--linea);
+}
+
+.compromiso__titulo {
+  font-size: var(--texto-l);
+  font-weight: var(--peso-titulo);
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+
+.compromiso__texto {
+  margin-top: 0.25rem;
+  color: var(--texto-suave);
+}
+
+@media (min-width: 900px) {
+  .seguridad__grid {
+    grid-template-columns: 5fr 7fr;
+    gap: var(--esp-xl);
+  }
+}

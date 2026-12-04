@@ -1,0 +1,147 @@
+/* =========================================================
+   5.1 Navegación: píldora de vidrio fija arriba al centro.
+   En mobile los links pasan a un panel desplegable.
+   ========================================================= */
+
+.nav {
+  position: fixed;
+  top: var(--esp-xs);
+  left: 50%;
+  z-index: 50;
+  width: min(100% - 2 * var(--esp-xs), 58rem);
+  transform: translateX(-50%);
+}
+
+.nav__pildora {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-xs);
+  padding: 0.375rem 0.375rem 0.375rem 1.1rem;
+  border-radius: var(--radio-pildora);
+}
+
+.nav__logo {
+  display: inline-flex;
+  align-items: flex-start;
+  font-family: var(--font-titulos);
+  font-size: 1.5rem;
+  font-weight: var(--peso-titulo-fuerte);
+  letter-spacing: -0.04em;
+  line-height: 1;
+  text-decoration: none;
+}
+
+.nav__logo .asterisco-icono {
+  width: 0.42em;
+  margin-left: 0.04em;
+}
+
+.nav__acciones {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  margin-left: auto;
+}
+
+.nav__menu {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.5rem;
+  padding: 0 0.9rem;
+  border: 1px solid var(--vidrio-borde);
+  border-radius: var(--radio-pildora);
+  background: transparent;
+  font-size: var(--texto-s);
+  font-weight: var(--peso-texto-medio);
+}
+
+.nav__menu .icono {
+  width: 1.1rem;
+}
+
+.nav[data-abierto] .nav__menu .icono--menu {
+  -webkit-mask-image: url('../../assets/iconos/cerrar.svg');
+  mask-image: url('../../assets/iconos/cerrar.svg');
+}
+
+/* ----- Mobile: panel desplegable ----- */
+.nav__links {
+  display: none;
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  left: 0;
+  right: 0;
+  padding: var(--esp-2xs) var(--esp-s);
+  border-radius: var(--radio-l);
+  list-style: none;
+}
+
+.nav[data-abierto] .nav__links {
+  display: block;
+}
+
+.nav__links a {
+  display: block;
+  padding: 0.9rem 0.25rem;
+  border-bottom: 1px solid var(--linea);
+  font-family: var(--font-titulos);
+  font-size: var(--titulo-s);
+  font-weight: var(--peso-titulo);
+  letter-spacing: var(--tracking-titulo);
+  text-decoration: none;
+}
+
+.nav__links li:last-child a {
+  border-bottom: 0;
+}
+
+/* ----- Desktop: links dentro de la píldora ----- */
+@media (min-width: 900px) {
+  .nav {
+    top: var(--esp-s);
+  }
+
+  .nav__menu {
+    display: none;
+  }
+
+  .nav__links,
+  .nav[data-abierto] .nav__links {
+    display: flex;
+    position: static;
+    gap: 0.25rem;
+    margin-inline: auto;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+  }
+
+  /* En desktop la lista no lleva vidrio propio: ya está dentro de la píldora */
+  .nav__links::before {
+    display: none;
+  }
+
+  .nav__links a {
+    padding: 0.55rem 0.9rem;
+    border: 0;
+    border-radius: var(--radio-pildora);
+    color: var(--texto-suave);
+    font-family: var(--font-texto);
+    font-size: var(--texto-s);
+    font-weight: var(--peso-texto-medio);
+    letter-spacing: 0;
+    transition:
+      color var(--dur-corta) var(--ease-power3-out),
+      background-color var(--dur-corta) var(--ease-power3-out);
+  }
+
+  .nav__links a:hover {
+    background: rgb(255 255 255 / 0.07);
+    color: var(--blanco);
+  }
+
+  .nav__acciones {
+    margin-left: 0;
+  }
+}

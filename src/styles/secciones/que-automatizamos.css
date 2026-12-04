@@ -1,0 +1,225 @@
+/* =========================================================
+   5.6 Qué automatizamos: grilla 2x2 con divisores finos y
+   una mini-interfaz hecha en HTML/CSS en cada celda.
+   ========================================================= */
+
+.automatiza__cabecera {
+  display: grid;
+  gap: var(--esp-m);
+}
+
+.automatiza__grilla {
+  display: grid;
+  margin-top: var(--esp-xl);
+}
+
+.celda {
+  display: grid;
+  align-content: start;
+  gap: var(--esp-s);
+  padding-block: var(--esp-l);
+  border-bottom: 1px solid var(--linea);
+}
+
+.celda:last-child {
+  border-bottom: 0;
+}
+
+.celda__escena {
+  display: grid;
+  place-items: center;
+  min-height: 20rem; /* igual en todas las celdas, para que los títulos queden alineados */
+  margin-bottom: var(--esp-xs);
+  padding: var(--esp-m) var(--esp-s);
+  border-radius: var(--radio-l);
+  background: radial-gradient(60% 65% at 50% 62%, var(--brillo, rgb(244 80 46 / 0.16)), transparent);
+}
+
+.celda--reportes .celda__escena { --brillo: rgb(205 176 242 / 0.16); }
+.celda--mensajes .celda__escena { --brillo: rgb(166 227 216 / 0.12); }
+.celda--planillas .celda__escena { --brillo: rgb(205 176 242 / 0.14); }
+
+.celda__titulo {
+  font-size: var(--titulo-s);
+  font-weight: var(--peso-titulo);
+}
+
+.celda__texto {
+  max-width: 36ch;
+  color: var(--texto-suave);
+}
+
+@media (min-width: 900px) {
+  .automatiza__cabecera {
+    grid-template-columns: 1fr 1fr;
+    align-items: end;
+  }
+
+  .automatiza__grilla {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .celda {
+    padding: var(--esp-l) clamp(1.5rem, 3.5vw, 3.5rem);
+  }
+
+  .celda:nth-child(odd) {
+    padding-left: 0;
+    border-right: 1px solid var(--linea);
+  }
+
+  .celda:nth-child(even) {
+    padding-right: 0;
+  }
+
+  .celda:nth-child(-n + 2) {
+    border-bottom: 1px solid var(--linea);
+  }
+
+  .celda:nth-child(n + 3) {
+    border-bottom: 0;
+  }
+}
+
+/* ---------- Mini-interfaz: agenda ---------- */
+.agenda {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0.3rem;
+  text-align: center;
+}
+
+.agenda__dia {
+  padding-bottom: 0.2rem;
+  color: var(--texto-tenue);
+  font-size: 0.6875rem;
+}
+
+.agenda__turno {
+  display: grid;
+  place-items: center;
+  height: 1.75rem;
+  border-radius: 6px;
+  background: rgb(255 255 255 / 0.04);
+  font-size: 0.6875rem;
+}
+
+.agenda__turno--ocupado {
+  background: rgb(255 255 255 / 0.12);
+}
+
+.agenda__turno--confirmado {
+  background: var(--coral);
+  color: var(--negro);
+  font-weight: var(--peso-texto-medio);
+}
+
+/* ---------- Mini-interfaz: reporte ---------- */
+.barras {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.45rem;
+  height: 7.5rem;
+  border-bottom: 1px solid var(--linea);
+}
+
+.barras span {
+  flex: 1;
+  border-radius: 4px 4px 0 0;
+  background: linear-gradient(to top, rgb(244 80 46 / 0.9), var(--lila));
+}
+
+.barras span:nth-child(1) { height: 42%; }
+.barras span:nth-child(2) { height: 58%; }
+.barras span:nth-child(3) { height: 50%; }
+.barras span:nth-child(4) { height: 74%; }
+.barras span:nth-child(5) { height: 88%; }
+.barras span:nth-child(6) { height: 100%; }
+.barras span:nth-child(7) { height: 34%; }
+
+.barras__dias {
+  display: flex;
+  gap: 0.45rem;
+  padding-top: 0.3rem;
+  color: var(--texto-tenue);
+  font-size: 0.6875rem;
+  text-align: center;
+}
+
+.barras__dias span {
+  flex: 1;
+}
+
+/* ---------- Mini-interfaz: bandeja ---------- */
+.bandeja {
+  display: grid;
+  padding: 0;
+  list-style: none;
+}
+
+.bandeja__fila {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.55rem 0.4rem;
+  border-top: 1px solid var(--linea);
+}
+
+.bandeja__fila--importante {
+  border-top: 0;
+  border-radius: var(--radio-s);
+  background: rgb(244 80 46 / 0.1);
+}
+
+.bandeja__avatar {
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--superficie-alta);
+  color: var(--blanco);
+  font-size: 0.6875rem;
+  font-weight: var(--peso-texto-medio);
+}
+
+.bandeja__asunto {
+  display: grid;
+  min-width: 0;
+  color: var(--blanco);
+}
+
+.bandeja__asunto small {
+  color: var(--texto-tenue);
+  font-size: 0.6875rem;
+}
+
+/* ---------- Mini-interfaz: planilla ---------- */
+.planilla {
+  display: grid;
+  grid-template-columns: 1.5fr 0.7fr 1fr;
+}
+
+.planilla > span {
+  display: flex;
+  align-items: center;
+  min-height: 2.1rem;
+  padding: 0 0.4rem;
+  border-top: 1px solid var(--linea);
+}
+
+.planilla__encabezado {
+  border-top: 0 !important;
+  color: var(--texto-tenue);
+  font-size: 0.6875rem;
+}
+
+.planilla__producto {
+  color: var(--blanco);
+}
+
+/* La fila que se acaba de completar sola */
+.planilla__nueva {
+  background: rgb(205 176 242 / 0.08);
+}

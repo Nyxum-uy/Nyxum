@@ -23,13 +23,19 @@
   --texto-sobre-coral: var(--negro);
   --foco: var(--menta);
 
+  /* Superficies (paneles de las mini-interfaces), derivadas del negro */
+  --superficie: #141416;
+  --superficie-alta: #1C1C1F;
+
   /* Vidrio (navegación, tarjetas flotantes)
      Ojo: backdrop-filter solo en elementos chicos y nunca encima de una capa grande con
      filter: blur(). En la Fase 0 esa combinación dio 9 s de bloqueo en Lighthouse mobile. */
-  --vidrio-fondo: rgb(255 255 255 / 0.06);
+  --vidrio-fondo: rgb(20 20 22 / 0.5);
+  --vidrio-fondo-oscuro: rgb(14 14 16 / 0.74); /* cuando hay texto claro detrás */
   --vidrio-borde: rgb(255 255 255 / 0.14);
-  --vidrio-blur: 18px;
+  --vidrio-blur: 16px;
   --linea: rgb(255 255 255 / 0.12);         /* divisores finos */
+  --linea-fuerte: rgb(255 255 255 / 0.26);  /* círculos y bordes de campos */
 
   /* Degradado de marca: negro → coral → lila → menta */
   --degradado-marca: linear-gradient(

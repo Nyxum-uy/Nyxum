@@ -1,0 +1,88 @@
+/* =========================================================
+   5.11 Footer: eslogan, contacto, legales y "NEXUS*" gigante
+   recortado abajo con el resplandor del degradado detrás.
+   ========================================================= */
+
+.pie {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding-top: var(--esp-seccion);
+  border-top: 1px solid var(--linea);
+}
+
+/* Resplandor detrás del wordmark (degradados radiales, sin blur) */
+.pie::before {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  z-index: -1;
+  height: 75%;
+  background:
+    radial-gradient(45% 70% at 28% 100%, rgb(244 80 46 / 0.5), transparent 72%),
+    radial-gradient(40% 65% at 62% 100%, rgb(205 176 242 / 0.4), transparent 72%),
+    radial-gradient(28% 50% at 92% 100%, rgb(166 227 216 / 0.3), transparent 72%);
+}
+
+.pie__arriba {
+  display: grid;
+  gap: var(--esp-l);
+}
+
+.pie__eslogan {
+  font-family: var(--font-titulos);
+  font-size: var(--titulo-m);
+  font-weight: var(--peso-titulo);
+  letter-spacing: var(--tracking-titulo);
+  line-height: 1;
+}
+
+.pie__contacto {
+  display: grid;
+  align-content: start;
+  gap: var(--esp-2xs);
+  padding: 0;
+  list-style: none;
+}
+
+.pie__contacto a {
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+.pie__legal {
+  margin-top: var(--esp-xl);
+  font-size: var(--texto-xs);
+  color: var(--texto-suave);
+}
+
+.pie__legal a {
+  text-underline-offset: 0.2em;
+}
+
+.pie__wordmark {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  margin-top: var(--esp-l);
+  margin-bottom: -0.15em;
+  font-family: var(--font-titulos);
+  font-size: min(25vw, 30rem);
+  font-weight: var(--peso-titulo-fuerte);
+  letter-spacing: var(--tracking-gigante);
+  line-height: 0.8;
+  white-space: nowrap;
+  user-select: none;
+}
+
+.pie__wordmark .asterisco-icono {
+  width: 0.3em;
+  margin-left: 0.03em;
+}
+
+@media (min-width: 900px) {
+  .pie__arriba {
+    grid-template-columns: 1fr auto;
+    align-items: end;
+  }
+}

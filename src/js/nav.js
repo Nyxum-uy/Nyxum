@@ -1,0 +1,46 @@
+// Navegación: menú desplegable en mobile.
+// (La animación del menú y el achique al bajar entran en la Fase 2.)
+
+const DESKTOP = '(min-width: 900px)';
+
+export function iniciarNav() {
+  const nav = document.querySelector('[data-nav]');
+  if (!nav) return;
+
+  const boton = nav.querySelector('[data-nav-boton]');
+  const panel = nav.querySelector('[data-nav-panel]');
+
+  const estaAbierto = () => boton.getAttribute('aria-expanded') === 'true';
+
+  // El botón se sigue llamando "Menú": aria-expanded ya anuncia si está abierto,
+  // y el ícono pasa de dos líneas a una X (ver nav.css).
+  const abrir = (abierto) => {
+    boton.setAttribute('aria-expanded', String(abierto));
+    nav.toggleAttribute('data-abierto', abierto);
+  };
+
+  boton.addEventListener('click', () => abrir(!estaAbierto()));
+
+  // Al elegir una sección, el menú se cierra
+  panel.addEventListener('click', (evento) => {
+    if (evento.target.closest('a')) abrir(false);
+  });
+
+  // Escape cierra y devuelve el foco al botón
+  document.addEventListener('keydown', (evento) => {
+    if (evento.key === 'Escape' && estaAbierto()) {
+      abrir(false);
+      boton.focus();
+    }
+  });
+
+  // Tocar fuera del menú lo cierra
+  document.addEventListener('click', (evento) => {
+    if (estaAbierto() && !nav.contains(evento.target)) abrir(false);
+  });
+
+  // Si la pantalla pasa a desktop, el menú mobile se cierra
+  window.matchMedia(DESKTOP).addEventListener('change', (evento) => {
+    if (evento.matches) abrir(false);
+  });
+}

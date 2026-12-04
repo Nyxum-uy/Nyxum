@@ -17,7 +17,11 @@ npm run dev       # servidor local con recarga en vivo → http://localhost:5173
 npm run build     # genera el sitio final en dist/
 npm run preview   # sirve dist/ para verlo como va a quedar publicado
 npm test          # pruebas con Playwright (desktop 1440px y mobile 390px)
+npm run grano     # regenera src/assets/grano.png (textura de grano del hero)
 ```
+
+`npm run preview` manda la misma Content-Security-Policy que Netlify (la lee de `netlify.toml`),
+así las pruebas detectan cualquier cosa que la CSP bloquearía en producción.
 
 Las pruebas guardan capturas en `capturas/` para revisarlas (esa carpeta no se sube al repo).
 
@@ -28,14 +32,19 @@ index.html                  página principal
 politica-de-privacidad.html
 netlify.toml                build y cabeceras de seguridad
 src/
-  main.js                   punto de entrada: fuentes y estilos
+  main.js                   entrada del one-page: fuentes, estilos y JS
+  legal.js                  entrada liviana de la política de privacidad
   styles/tokens.css         colores, tipografía, espacios y movimiento
   styles/base.css           reset y estilos globales
+  styles/componentes.css    botones, vidrio, borde degradé, mini-interfaces
+  styles/iconos.css         un ícono por clase (.icono--mail, etc.)
   styles/secciones/         un CSS por sección
-  js/                       animaciones y lógica de cada sección
+  js/                       menú, formulario (y en fases siguientes, animaciones)
   assets/asterisco.svg      el asterisco de 8 puntas
-  assets/iconos/
-public/favicon.svg
+  assets/iconos/            íconos de línea propios
+  assets/grano.png          textura de grano (generada por scripts/generar-grano.mjs)
+public/                     favicon y robots.txt
+scripts/                    scripts de apoyo
 tests/                      pruebas de Playwright
 ```
 

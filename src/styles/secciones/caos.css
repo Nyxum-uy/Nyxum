@@ -1,0 +1,115 @@
+/* =========================================================
+   5.3 Del caos al nexo – versión estática "antes / después".
+   En la Fase 3 se convierte en la animación con pin + scrub;
+   esta versión queda para movimiento reducido.
+   ========================================================= */
+
+.caos__grid {
+  display: grid;
+  gap: var(--esp-xl);
+}
+
+.caos__frase {
+  max-width: 18ch;
+  font-family: var(--font-titulos);
+  font-size: var(--titulo-m);
+  font-weight: var(--peso-titulo);
+  letter-spacing: var(--tracking-titulo);
+  line-height: 1;
+  text-wrap: balance;
+}
+
+.caos__marca {
+  color: var(--texto-tenue);
+}
+
+.caos__marca--nexus {
+  color: var(--lila);
+}
+
+/* ----- Antes: 8 círculos dispersos ----- */
+.caos__escena {
+  position: relative;
+  width: 100%;
+  max-width: 34rem;
+  aspect-ratio: 1;
+  margin-top: var(--esp-l);
+  padding: 0;
+  list-style: none;
+}
+
+.caos__circulo {
+  position: absolute;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 0.3rem;
+  width: 23%;
+  aspect-ratio: 1;
+  border: 1px solid var(--linea-fuerte);
+  border-radius: 50%;
+  color: var(--blanco);
+  transform: translate(-50%, -50%);
+}
+
+.caos__circulo .icono {
+  width: clamp(1.25rem, 1rem + 1vw, 1.75rem);
+}
+
+.caos__etiqueta {
+  color: var(--texto-tenue);
+  font-size: clamp(0.625rem, 0.58rem + 0.2vw, 0.75rem);
+  line-height: 1;
+}
+
+/* Posiciones del desorden (sin estilos en línea, por la CSP) */
+.caos__circulo--1 { left: 17%; top: 18%; }
+.caos__circulo--2 { left: 51%; top: 11%; transform: translate(-50%, -50%) scale(0.9); }
+.caos__circulo--3 { left: 84%; top: 25%; }
+.caos__circulo--4 { left: 30%; top: 50%; transform: translate(-50%, -50%) scale(1.08); }
+.caos__circulo--5 { left: 69%; top: 54%; transform: translate(-50%, -50%) scale(0.94); }
+.caos__circulo--6 { left: 13%; top: 82%; transform: translate(-50%, -50%) scale(0.92); }
+.caos__circulo--7 { left: 49%; top: 86%; }
+.caos__circulo--8 { left: 86%; top: 79%; transform: translate(-50%, -50%) scale(1.05); }
+
+/* ----- Después: el asterisco ----- */
+.caos__nexo {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  max-width: min(34rem, 80vw);
+  aspect-ratio: 1;
+  margin-top: var(--esp-l);
+  margin-inline: auto;
+}
+
+@media (min-width: 900px) {
+  .caos__nexo {
+    margin-inline: 0;
+  }
+}
+
+/* Resplandor detrás del asterisco */
+.caos__nexo::before {
+  content: '';
+  position: absolute;
+  inset: 4%;
+  border-radius: 50%;
+  background:
+    radial-gradient(closest-side, rgb(244 80 46 / 0.32), transparent),
+    radial-gradient(closest-side at 64% 40%, rgb(205 176 242 / 0.28), transparent);
+}
+
+.caos__asterisco {
+  position: relative;
+  width: 58%;
+}
+
+@media (min-width: 900px) {
+  .caos__grid {
+    grid-template-columns: 1fr 1fr;
+    column-gap: clamp(3rem, 6vw, 7rem);
+    align-items: start;
+  }
+}

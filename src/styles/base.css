@@ -12,6 +12,11 @@
   margin: 0;
 }
 
+/* `hidden` siempre oculta, aunque el componente tenga su propio display */
+[hidden] {
+  display: none !important;
+}
+
 html {
   color-scheme: dark;
   -webkit-text-size-adjust: 100%;
@@ -93,6 +98,25 @@ p {
   clip: rect(0 0 0 0);
   white-space: nowrap;
   border: 0;
+}
+
+/* Link "Saltar al contenido": visible solo con teclado */
+.saltar {
+  position: absolute;
+  top: var(--esp-s);
+  left: var(--esp-s);
+  z-index: 100;
+  padding: 0.7rem 1rem;
+  border-radius: var(--radio-s);
+  background: var(--blanco);
+  color: var(--negro);
+  font-weight: var(--peso-texto-medio);
+  text-decoration: none;
+  transform: translateY(-200%);
+}
+
+.saltar:focus {
+  transform: none;
 }
 
 /* Asterisco como ícono reutilizable: toma el color del texto

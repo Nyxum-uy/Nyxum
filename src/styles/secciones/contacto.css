@@ -1,0 +1,240 @@
+/* =========================================================
+   5.10 Contacto: formulario (Netlify Forms) + alternativa directa.
+   ========================================================= */
+
+.contacto__titulo {
+  max-width: 12ch;
+  font-size: var(--titulo-xl);
+  font-weight: var(--peso-titulo-fuerte);
+  letter-spacing: var(--tracking-gigante);
+  line-height: 0.9;
+}
+
+.contacto__grid {
+  display: grid;
+  gap: var(--esp-xl);
+  margin-top: var(--esp-xl);
+}
+
+/* ---------- Formulario ---------- */
+.formulario {
+  display: grid;
+  gap: var(--esp-m);
+}
+
+.formulario__fila {
+  display: grid;
+  gap: var(--esp-m);
+}
+
+.campo {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.campo__etiqueta {
+  font-size: var(--texto-s);
+  font-weight: var(--peso-texto-medio);
+}
+
+.campo__opcional {
+  color: var(--texto-tenue);
+  font-weight: var(--peso-texto);
+}
+
+.campo__control {
+  width: 100%;
+  min-height: 3.25rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--linea-fuerte);
+  border-radius: var(--radio-m);
+  background: rgb(255 255 255 / 0.04);
+  font-size: var(--texto-m);
+  line-height: 1.4;
+  transition:
+    border-color var(--dur-corta) var(--ease-power3-out),
+    background-color var(--dur-corta) var(--ease-power3-out);
+}
+
+.campo__control::placeholder {
+  color: var(--texto-tenue);
+}
+
+.campo__control:hover {
+  border-color: rgb(255 255 255 / 0.4);
+}
+
+.campo__control:focus-visible {
+  outline: 2px solid var(--foco);
+  outline-offset: 2px;
+  border-color: transparent;
+  background: rgb(255 255 255 / 0.06);
+}
+
+textarea.campo__control {
+  min-height: 9rem;
+  resize: vertical;
+}
+
+.campo__control[aria-invalid='true'] {
+  border-color: var(--coral);
+}
+
+/* Mensaje de error: texto blanco con marca coral (el coral no va en texto chico) */
+.campo__error {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.45rem;
+  font-size: var(--texto-s);
+}
+
+.campo__error .icono {
+  width: 1.15rem;
+  margin-top: 0.1em;
+  color: var(--coral);
+}
+
+/* Casilla de aceptación */
+.campo--casilla {
+  gap: 0.4rem;
+}
+
+.casilla {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+  font-size: var(--texto-s);
+  color: var(--texto-suave);
+  cursor: pointer;
+}
+
+.casilla input {
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-top: 0.1rem;
+  flex-shrink: 0;
+  accent-color: var(--coral);
+  cursor: pointer;
+}
+
+.casilla a {
+  color: var(--blanco);
+  text-underline-offset: 0.2em;
+}
+
+/* Trampa para bots: fuera de la vista y de la navegación por teclado */
+.trampa {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.formulario__enviar {
+  justify-self: start;
+}
+
+.formulario__enviar[disabled] {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+/* Error general de envío */
+.formulario__estado {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  padding: var(--esp-s);
+  border: 1px solid var(--coral);
+  border-radius: var(--radio-m);
+}
+
+.formulario__estado .icono {
+  width: 1.25rem;
+  color: var(--coral);
+}
+
+.formulario__estado a {
+  text-underline-offset: 0.2em;
+}
+
+/* Mensaje enviado */
+.exito {
+  display: grid;
+  justify-items: start;
+  gap: var(--esp-s);
+  padding: var(--esp-l);
+  border-radius: var(--radio-l);
+  --fondo-borde: var(--superficie);
+}
+
+.exito:focus {
+  outline: none;
+}
+
+.exito .asterisco-icono {
+  width: 3rem;
+  background: var(--degradado-borde);
+}
+
+.exito__titulo {
+  font-size: var(--titulo-m);
+  font-weight: var(--peso-titulo-fuerte);
+}
+
+.exito__texto {
+  color: var(--texto-suave);
+}
+
+/* ---------- Alternativa directa ---------- */
+.contacto__directo {
+  display: grid;
+  align-content: start;
+  gap: var(--esp-s);
+  padding-top: var(--esp-m);
+  border-top: 1px solid var(--linea);
+}
+
+.contacto__directo p {
+  color: var(--texto-suave);
+}
+
+.contacto__enlaces {
+  display: grid;
+  gap: var(--esp-xs);
+  padding: 0;
+  list-style: none;
+}
+
+.contacto__enlaces a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-family: var(--font-titulos);
+  font-size: clamp(1.25rem, 1.15rem + 0.4vw, 1.5rem);
+  font-weight: var(--peso-titulo);
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+  overflow-wrap: anywhere;
+}
+
+.contacto__enlaces .icono {
+  width: 1.4rem;
+  color: var(--lila);
+}
+
+@media (min-width: 640px) {
+  .formulario__fila {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (min-width: 1024px) {
+  .contacto__grid {
+    grid-template-columns: 7fr 4fr;
+    gap: clamp(3rem, 7vw, 8rem);
+  }
+}

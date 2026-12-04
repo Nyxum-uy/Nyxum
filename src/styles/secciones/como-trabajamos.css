@@ -1,0 +1,104 @@
+/* =========================================================
+   5.5 Así trabajamos: título gigante de fondo y 4 tarjetas de
+   vidrio alrededor (el parallax entra en la Fase 2).
+   ========================================================= */
+
+.pasos__titulo {
+  font-size: var(--titulo-xl);
+  font-weight: var(--peso-titulo-fuerte);
+  letter-spacing: var(--tracking-gigante);
+  line-height: 0.86;
+}
+
+.pasos__titulo span {
+  display: block;
+}
+
+.pasos__lista {
+  display: grid;
+  gap: var(--esp-s);
+  margin-top: var(--esp-l);
+  padding: 0;
+  list-style: none;
+}
+
+.paso {
+  display: grid;
+  gap: var(--esp-xs);
+  max-width: 22rem;
+  padding: var(--esp-m);
+  border-radius: var(--radio-l);
+}
+
+/* En mobile, un leve desfase para que no parezca una lista de formulario */
+.paso:nth-child(even) {
+  margin-left: auto;
+}
+
+.paso__cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--esp-xs);
+}
+
+.paso__numero {
+  font-family: var(--font-titulos);
+  font-size: var(--titulo-m);
+  font-weight: var(--peso-titulo-fuerte);
+  letter-spacing: var(--tracking-titulo);
+  line-height: 0.9;
+  color: var(--lila);
+}
+
+.paso__icono {
+  --fondo-borde: var(--superficie);
+}
+
+.paso__titulo {
+  font-size: var(--titulo-s);
+  font-weight: var(--peso-titulo);
+  line-height: 1.05;
+}
+
+.paso__texto {
+  font-size: var(--texto-s);
+  color: var(--texto-suave);
+}
+
+/* ----- Desktop: tarjetas flotando alrededor del título ----- */
+@media (min-width: 1024px) {
+  .pasos__escena {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-height: clamp(44rem, 38rem + 10vw, 54rem);
+  }
+
+  /* "trabajamos" tiene que entrar en el ancho: ~5,5em de largo */
+  .pasos__titulo {
+    font-size: min(15vw, 15rem);
+    text-align: center;
+  }
+
+  .pasos__lista {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+  }
+
+  .paso {
+    position: absolute;
+    width: clamp(17rem, 14rem + 5vw, 20.5rem);
+    margin: 0;
+  }
+
+  .paso__titulo {
+    font-size: clamp(1.375rem, 1.1rem + 0.6vw, 1.75rem);
+  }
+
+  .paso--1 { top: 0; left: 1%; }
+  .paso--2 { top: 6%; right: 0; }
+  .paso--3 { bottom: 4%; left: 7%; }
+  .paso--4 { bottom: 0; right: 5%; }
+}

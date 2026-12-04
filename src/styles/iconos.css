@@ -1,0 +1,113 @@
+/* =========================================================
+   Íconos propios (src/assets/iconos). Toman el color del texto:
+   <span class="icono icono--mail" aria-hidden="true"></span>
+   ========================================================= */
+
+.icono {
+  display: inline-block;
+  width: 1.25em;
+  aspect-ratio: 1;
+  flex-shrink: 0;
+  background: currentColor;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+}
+
+.icono--alerta {
+  -webkit-mask-image: url('../assets/iconos/alerta.svg');
+  mask-image: url('../assets/iconos/alerta.svg');
+}
+
+.icono--calendario {
+  -webkit-mask-image: url('../assets/iconos/calendario.svg');
+  mask-image: url('../assets/iconos/calendario.svg');
+}
+
+.icono--candado {
+  -webkit-mask-image: url('../assets/iconos/candado.svg');
+  mask-image: url('../assets/iconos/candado.svg');
+}
+
+.icono--carpeta {
+  -webkit-mask-image: url('../assets/iconos/carpeta.svg');
+  mask-image: url('../assets/iconos/carpeta.svg');
+}
+
+.icono--cerrar {
+  -webkit-mask-image: url('../assets/iconos/cerrar.svg');
+  mask-image: url('../assets/iconos/cerrar.svg');
+}
+
+.icono--chat {
+  -webkit-mask-image: url('../assets/iconos/chat.svg');
+  mask-image: url('../assets/iconos/chat.svg');
+}
+
+.icono--check {
+  -webkit-mask-image: url('../assets/iconos/check.svg');
+  mask-image: url('../assets/iconos/check.svg');
+}
+
+.icono--engranaje {
+  -webkit-mask-image: url('../assets/iconos/engranaje.svg');
+  mask-image: url('../assets/iconos/engranaje.svg');
+}
+
+.icono--factura {
+  -webkit-mask-image: url('../assets/iconos/factura.svg');
+  mask-image: url('../assets/iconos/factura.svg');
+}
+
+.icono--lapiz {
+  -webkit-mask-image: url('../assets/iconos/lapiz.svg');
+  mask-image: url('../assets/iconos/lapiz.svg');
+}
+
+.icono--lupa {
+  -webkit-mask-image: url('../assets/iconos/lupa.svg');
+  mask-image: url('../assets/iconos/lupa.svg');
+}
+
+.icono--mail {
+  -webkit-mask-image: url('../assets/iconos/mail.svg');
+  mask-image: url('../assets/iconos/mail.svg');
+}
+
+.icono--menu {
+  -webkit-mask-image: url('../assets/iconos/menu.svg');
+  mask-image: url('../assets/iconos/menu.svg');
+}
+
+.icono--pdf {
+  -webkit-mask-image: url('../assets/iconos/pdf.svg');
+  mask-image: url('../assets/iconos/pdf.svg');
+}
+
+.icono--planilla {
+  -webkit-mask-image: url('../assets/iconos/planilla.svg');
+  mask-image: url('../assets/iconos/planilla.svg');
+}
+
+.icono--reloj {
+  -webkit-mask-image: url('../assets/iconos/reloj.svg');
+  mask-image: url('../assets/iconos/reloj.svg');
+}
+
+.icono--responder {
+  -webkit-mask-image: url('../assets/iconos/responder.svg');
+  mask-image: url('../assets/iconos/responder.svg');
+}
+
+.icono--sin-rastreo {
+  -webkit-mask-image: url('../assets/iconos/sin-rastreo.svg');
+  mask-image: url('../assets/iconos/sin-rastreo.svg');
+}
+
+.icono--camara {
+  -webkit-mask-image: url('../assets/iconos/camara.svg');
+  mask-image: url('../assets/iconos/camara.svg');
+}

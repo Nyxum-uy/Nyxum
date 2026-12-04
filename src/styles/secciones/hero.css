@@ -1,0 +1,157 @@
+/* =========================================================
+   5.2 Hero. El fondo es la versión estática del degradado de
+   marca (en la Fase 4 lo reemplaza el shader; esta versión queda
+   para movimiento reducido y celulares lentos).
+   ========================================================= */
+
+.hero {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 100svh;
+  padding: 6.5rem var(--margen-lateral) var(--esp-l);
+  overflow: hidden;
+}
+
+/* Degradado de marca: negro → coral → lila → menta, sin filter: blur() */
+.hero__fondo {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(42% 48% at 74% 92%, rgb(244 80 46 / 0.78), transparent 72%),
+    radial-gradient(38% 44% at 40% 104%, rgb(244 80 46 / 0.42), transparent 70%),
+    radial-gradient(40% 52% at 82% 34%, rgb(205 176 242 / 0.62), transparent 72%),
+    radial-gradient(30% 36% at 56% 52%, rgb(205 176 242 / 0.22), transparent 70%),
+    radial-gradient(26% 32% at 102% 72%, rgb(166 227 216 / 0.5), transparent 72%),
+    var(--negro);
+}
+
+/* Grano de película: mosaico PNG generado por scripts/generar-grano.mjs
+   (un filtro SVG en vivo costaba ~0,5 s de bloqueo en mobile) */
+.hero__fondo::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: url('../../assets/grano.png') repeat;
+  background-size: 128px;
+  opacity: 0.26;
+}
+
+/* Fundido hacia la sección siguiente */
+.hero__fondo::before {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 18%;
+  background: linear-gradient(to bottom, transparent, var(--negro));
+}
+
+.hero__contenido {
+  display: grid;
+  grid-template-areas:
+    'titulo'
+    'texto'
+    'nota';
+  gap: var(--esp-l);
+  width: 100%;
+  max-width: var(--ancho-max);
+  margin-inline: auto;
+}
+
+.hero__titulo {
+  grid-area: titulo;
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-s);
+  line-height: 1;
+}
+
+/* Logotipo gigante */
+.wordmark {
+  display: inline-flex;
+  align-items: flex-start;
+  margin-left: -0.04em;
+  font-size: min(27.5vw, 48svh);
+  font-weight: var(--peso-titulo-fuerte);
+  letter-spacing: var(--tracking-gigante);
+  line-height: 0.82;
+}
+
+.wordmark .asterisco-icono {
+  width: 0.34em;
+  margin-top: 0.01em;
+  margin-left: 0.02em;
+}
+
+.hero__eslogan {
+  font-size: var(--titulo-m);
+  font-weight: var(--peso-titulo);
+}
+
+.hero__texto {
+  grid-area: texto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--esp-m);
+}
+
+.hero__bajada {
+  max-width: 24ch;
+  font-size: var(--texto-l);
+  color: var(--texto-suave);
+}
+
+/* Tarjeta flotante: la "nota al pie" del asterisco */
+.nota {
+  grid-area: nota;
+  display: grid;
+  gap: var(--esp-xs);
+  justify-items: start;
+  max-width: 22rem;
+  padding: var(--esp-m);
+  border-radius: var(--radio-l);
+}
+
+.nota__titulo {
+  display: flex;
+  gap: 0.3em;
+  font-family: var(--font-titulos);
+  font-size: var(--titulo-s);
+  font-weight: var(--peso-titulo);
+  letter-spacing: var(--tracking-titulo);
+  line-height: 1.05;
+}
+
+.nota__titulo .asterisco-icono {
+  width: 0.5em;
+  margin-top: 0.05em;
+  color: var(--lila);
+}
+
+.nota__texto {
+  font-size: var(--texto-s);
+  color: var(--texto-suave);
+}
+
+.nota .boton {
+  margin-top: var(--esp-2xs);
+}
+
+@media (min-width: 900px) {
+  .hero__contenido {
+    grid-template-columns: 1fr auto;
+    grid-template-areas:
+      'titulo titulo'
+      'texto nota';
+    align-items: end;
+  }
+
+  /* La bajada queda pegada al eslogan; la tarjeta flota abajo a la derecha */
+  .hero__texto {
+    align-self: start;
+  }
+}

@@ -1,0 +1,241 @@
+/* =========================================================
+   Componentes compartidos: contenedor, secciones, botones,
+   vidrio, borde degradé, píldoras y base de las mini-interfaces.
+   ========================================================= */
+
+/* ---------- Estructura ---------- */
+.contenedor {
+  width: min(100% - 2 * var(--margen-lateral), var(--ancho-max));
+  margin-inline: auto;
+}
+
+.seccion {
+  position: relative;
+  padding-block: var(--esp-seccion);
+}
+
+/* Secciones fuera de pantalla: el navegador no las diseña ni las dibuja hasta que
+   te acercás. En Lighthouse mobile bajó el bloqueo inicial de ~1 s a ~0,5 s.
+   Ojo en las fases 2 y 3: al cambiar de "salteada" a "dibujada" cambia su alto,
+   así que ScrollTrigger tiene que recalcular (evento contentvisibilityautostatechange). */
+.diferida {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 900px;
+}
+
+.titulo-seccion {
+  font-size: var(--titulo-l);
+  font-weight: var(--peso-titulo-fuerte);
+}
+
+.bajada-seccion {
+  max-width: var(--ancho-texto);
+  font-size: var(--texto-l);
+  color: var(--texto-suave);
+}
+
+.destacado {
+  color: var(--lila);
+}
+
+/* ---------- Botones ---------- */
+.boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5em;
+  min-height: 3rem;
+  padding: 0 1.5rem;
+  border: 1px solid transparent;
+  border-radius: var(--radio-pildora);
+  font-family: var(--font-texto);
+  font-size: var(--texto-m);
+  font-weight: var(--peso-texto-medio);
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background-color var(--dur-corta) var(--ease-power3-out),
+    color var(--dur-corta) var(--ease-power3-out),
+    border-color var(--dur-corta) var(--ease-power3-out);
+}
+
+.boton--coral {
+  background: var(--coral);
+  color: var(--texto-sobre-coral);
+}
+
+.boton--coral:hover {
+  background: color-mix(in srgb, var(--coral) 82%, var(--blanco));
+}
+
+.boton--blanco {
+  background: var(--blanco);
+  color: var(--negro);
+}
+
+.boton--blanco:hover {
+  background: var(--arena);
+}
+
+.boton--grande {
+  min-height: 3.5rem;
+  padding: 0 1.9rem;
+  font-size: var(--texto-l);
+}
+
+.boton--chico {
+  min-height: 2.5rem;
+  padding: 0 1.1rem;
+  font-size: var(--texto-s);
+}
+
+/* ---------- Vidrio ----------
+   El desenfoque va en un ::before para que los elementos hijos
+   (por ejemplo el menú mobile) puedan tener su propio vidrio. */
+.vidrio {
+  position: relative;
+  isolation: isolate;
+  border: 1px solid var(--vidrio-borde);
+}
+
+.vidrio::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--vidrio-fondo);
+  -webkit-backdrop-filter: blur(var(--vidrio-blur)) saturate(140%);
+  backdrop-filter: blur(var(--vidrio-blur)) saturate(140%);
+}
+
+.vidrio--oscuro::before {
+  background: var(--vidrio-fondo-oscuro);
+}
+
+/* ---------- Borde degradé ----------
+   --fondo-borde define el color de adentro. */
+.borde-degradado {
+  border: 1px solid transparent;
+  background:
+    linear-gradient(var(--fondo-borde, var(--negro)), var(--fondo-borde, var(--negro))) padding-box,
+    var(--degradado-borde) border-box;
+}
+
+/* Círculo con borde degradé para íconos */
+.icono-circulo {
+  --fondo-borde: var(--negro);
+  display: inline-grid;
+  place-items: center;
+  width: 3rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.icono-circulo .icono {
+  width: 1.35rem;
+}
+
+/* ---------- Píldora con ícono (intercalada en textos grandes) ---------- */
+.pildora-icono {
+  --fondo-borde: var(--negro);
+  display: inline-grid;
+  place-items: center;
+  width: 1.55em;
+  height: 0.82em;
+  margin-inline: 0.06em;
+  border-radius: var(--radio-pildora);
+  vertical-align: 0.02em;
+}
+
+.pildora-icono .asterisco-icono {
+  width: 0.48em;
+  background: var(--degradado-borde);
+}
+
+/* ---------- Chips de estado (mini-interfaces) ---------- */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  padding: 0.25em 0.65em;
+  border-radius: var(--radio-pildora);
+  background: rgb(255 255 255 / 0.08);
+  color: var(--blanco);
+  font-size: 0.75rem;
+  font-weight: var(--peso-texto-medio);
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.chip--ok {
+  background: rgb(166 227 216 / 0.14);
+  color: var(--menta);
+}
+
+.chip--lila {
+  background: rgb(205 176 242 / 0.14);
+  color: var(--lila);
+}
+
+/* Coral con texto negro: 5,6:1 */
+.chip--alerta {
+  background: var(--coral);
+  color: var(--negro);
+}
+
+/* ---------- Base de las mini-interfaces ---------- */
+.mini {
+  width: 100%;
+  max-width: 24rem;
+  padding: var(--esp-s);
+  border: 1px solid var(--linea);
+  border-radius: var(--radio-m);
+  background: var(--superficie);
+  color: var(--texto-suave);
+  font-size: 0.8125rem;
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+}
+
+.mini__cabecera {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--esp-xs);
+  margin-bottom: var(--esp-xs);
+}
+
+.mini__titulo {
+  color: var(--blanco);
+  font-weight: var(--peso-texto-medio);
+}
+
+.mini__dato {
+  color: var(--texto-tenue);
+  font-size: 0.75rem;
+}
+
+/* Aviso automático que "sale" de la mini-interfaz */
+.mini__aviso {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  margin-top: var(--esp-xs);
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--linea);
+  border-radius: var(--radio-s);
+  background: var(--superficie-alta);
+  color: var(--blanco);
+}
+
+.mini__aviso .icono {
+  width: 1.1rem;
+  color: var(--menta);
+}
+
+.mini__aviso .chip {
+  margin-left: auto;
+}
