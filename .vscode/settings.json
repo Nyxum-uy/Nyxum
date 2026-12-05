@@ -1,0 +1,6 @@
+{
+  // "Go Live" (Live Server) muestra el sitio ya armado por Vite (carpeta dist/),
+  // no los archivos fuente: esos el navegador no los puede leer solos.
+  // Antes de Go Live, dejar corriendo en una terminal: npm run go-live
+  "liveServer.settings.root": "/dist"
+}

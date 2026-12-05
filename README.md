@@ -16,6 +16,7 @@ npx playwright install chromium   # navegador para las pruebas (la primera vez)
 npm run dev       # servidor local con recarga en vivo → http://localhost:5173
 npm run build     # genera el sitio final en dist/
 npm run preview   # sirve dist/ para verlo como va a quedar publicado
+npm run go-live   # rearma dist/ cada vez que guardás, para verlo con "Go Live" (ver abajo)
 npm test          # pruebas con Playwright (desktop 1440px y mobile 390px)
 npm run grano     # regenera src/assets/grano.png (textura de grano del hero)
 npm run imagenes  # regenera la vista previa para compartir y el ícono para iPhone (public/)
@@ -25,6 +26,17 @@ npm run imagenes  # regenera la vista previa para compartir y el ícono para iPh
 así las pruebas detectan cualquier cosa que la CSP bloquearía en producción.
 
 Las pruebas guardan capturas en `capturas/` para revisarlas (esa carpeta no se sube al repo).
+
+### Verlo con "Go Live" (Live Server)
+
+"Go Live" no puede mostrar los archivos fuente tal cual (el navegador no sabe leer los `import` de CSS
+ni las librerías de `node_modules`): sin Vite, la página sale sin estilos. Por eso `.vscode/settings.json`
+le indica a Live Server que muestre `dist/`, el sitio ya armado.
+
+1. En una terminal de VS Code: `npm run go-live` (dejala abierta; rearma `dist/` cada vez que guardás).
+2. Tocá **Go Live**. Cada vez que guardes un cambio, la página se recarga sola con la versión nueva.
+
+El formulario no envía desde Go Live (eso lo hace Netlify ya publicado); para probarlo está `npm test`.
 
 ## Estructura
 
