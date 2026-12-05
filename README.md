@@ -7,7 +7,7 @@ El brief completo y las fases de trabajo están en [CLAUDE.md](CLAUDE.md).
 
 | Dirección | Archivo | Qué tiene |
 |---|---|---|
-| `/` | `index.html` | Hero, del caos al nexo, manifiesto, la demo en 48 horas, links a las otras páginas, para quién, seguridad, banda |
+| `/` | `index.html` | Hero, del caos al nexo, manifiesto, la demo en 48 horas, "Cómo trabajamos" y "Qué automatizamos" en corto (se abren ahí mismo, con una animación que se maneja), para quién, seguridad (con una escena animada por compromiso), banda |
 | `/como-trabajamos/` | `como-trabajamos/index.html` | Las 4 tarjetas, el proceso paso a paso (con la demo) y preguntas frecuentes |
 | `/que-automatizamos/` | `que-automatizamos/index.html` | Cinta de tareas y los 4 ejemplos con sus mini-interfaces |
 | `/contacto/` | `contacto/index.html` | Formulario (Netlify Forms) y qué pasa después |
@@ -74,9 +74,12 @@ src/
   styles/componentes.css    botones, vidrio, borde degradé, mini-interfaces
   styles/iconos.css         un ícono por clase (.icono--mail, etc.)
   styles/transiciones.css   el paso suave de una página a otra (View Transitions)
+  styles/cursor.css         el cursor con el asterisco
   styles/secciones/         un CSS por sección (cabecera.css: la de las páginas interiores)
   js/nav.js, formulario.js  menú y formulario (livianos, cargan siempre)
   js/cinta.js               la cinta de tareas de "Qué automatizamos" y su botón de pausa
+  js/explicadores.js        inicio: los renglones que se abren ahí mismo, el recorrido de los pasos (se toca o se
+                            arrastra el asterisco) y el comparador "A mano" / "Automático". Sin GSAP: anda desde el arranque
   js/movimiento.js          entrada del movimiento: se descarga aparte y no con movimiento reducido
   js/scroll.js              scroll suave (Lenis) sincronizado con ScrollTrigger
   js/asterisco-scroll.js    "Del caos al nexo": sección fijada donde los círculos forman el asterisco
@@ -84,7 +87,9 @@ src/
   js/proceso.js             el paso a paso de "Cómo trabajamos": la línea se llena y cada etapa se enciende
   js/reveals.js             textos que aparecen (data-revelar en el HTML) y parallax
   js/ui-mocks.js            mini-interfaces animadas
+  js/seguridad.js           las escenas de "Tus datos, cuidados": permisos, el mensaje que va y vuelve, la galleta tachada
   js/interacciones.js       lo que responde al mouse, al tocar y al scroll: asterisco, "Nexus", botones, tarjetas, navegación
+  js/cursor.js              el cursor con el asterisco (solo con mouse y con movimiento; en los campos vuelve el de siempre)
   js/al-acercarse.js        arma cada sección recién cuando se está por ver
   js/hero-shader.js         fondo vivo del hero, de las cabeceras y de la banda (WebGL 2); arranca con el primer gesto y se retira solo si el equipo no da
   shaders/degradado.*       el shader del degradado de marca (modo hero y modo banda; cada página con su color al frente)

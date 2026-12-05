@@ -13,9 +13,9 @@ for (const { ruta, nombre } of PAGINAS) {
     for (let i = 0; i < cantidad; i++) {
       const texto = textos.nth(i);
       // Los mensajes de estado del formulario están ocultos hasta que hacen falta, las
-      // respuestas de las preguntas, hasta que se abren, y la cinta repite su lista
-      // para lectores de pantalla una sola vez
-      if (await texto.evaluate((el) => !!el.closest('[hidden], details:not([open]) > p, [aria-hidden="true"]'))) continue;
+      // respuestas de las preguntas y los renglones del índice, hasta que se abren, y la
+      // cinta repite su lista para lectores de pantalla una sola vez
+      if (await texto.evaluate((el) => !!el.closest('[hidden], details:not([open]) > :not(summary), [aria-hidden="true"]'))) continue;
       await texto.scrollIntoViewIfNeeded();
       await expect(texto).toBeVisible();
       await expect(texto).toHaveCSS('opacity', '1');

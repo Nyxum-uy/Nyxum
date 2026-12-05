@@ -209,13 +209,11 @@
     transition: rotate var(--dur-larga) var(--ease-expo-out);
   }
 
-  .paso:hover .icono-circulo,
-  .compromiso:hover .icono-circulo {
+  .paso:hover .icono-circulo {
     rotate: 180deg;
   }
 
-  .paso:hover .icono-circulo .icono,
-  .compromiso:hover .icono-circulo .icono {
+  .paso:hover .icono-circulo .icono {
     rotate: -180deg;
   }
 }

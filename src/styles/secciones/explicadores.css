@@ -1,0 +1,645 @@
+/* =========================================================
+   Las dos animaciones que se manejan, dentro del índice del inicio
+   (js/explicadores.js):
+   - Recorrido: los 5 pasos de cómo trabajamos sobre una línea. Se toca
+     cada paso o se arrastra el asterisco; la línea se llena hasta ahí.
+   - Comparador: una tarea hecha "A mano" (un dedo marca una por una)
+     contra "Automático" (se marcan solas, en cascada).
+   Quietas (movimiento reducido o sin JS) muestran un estado legible.
+   ========================================================= */
+
+.recorrido,
+.comparador {
+  display: grid;
+  gap: var(--esp-m);
+  align-content: start;
+  padding: var(--esp-m);
+  border: 1px solid var(--linea);
+  border-radius: var(--radio-l);
+  background:
+    radial-gradient(90% 70% at 100% 0%, rgb(205 176 242 / 0.07), transparent 70%),
+    rgb(255 255 255 / 0.02);
+}
+
+/* ---------- Recorrido ---------- */
+.recorrido {
+  --f: 0; /* de 0 (primer paso) a 1 (último), lo mueve el JS */
+}
+
+.recorrido__mapa {
+  position: relative;
+}
+
+/* La línea va del centro del primer paso al centro del último (5 columnas) */
+.recorrido__pista {
+  position: absolute;
+  top: 0;
+  inset-inline: 10%;
+  z-index: 1;
+  height: 2.5rem;
+  pointer-events: none;
+}
+
+.recorrido__pista::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--linea-fuerte);
+}
+
+.recorrido__relleno {
+  position: absolute;
+  top: calc(50% - 1px);
+  left: 0;
+  right: 0;
+  height: 3px;
+  border-radius: var(--radio-pildora);
+  background: var(--degradado-borde);
+  transform: scaleX(var(--f));
+  transform-origin: 0 50%;
+}
+
+/* El carro ocupa la línea entera y se corre su propio ancho × f: así el asterisco
+   llega justo a cada paso sin medir nada */
+.recorrido__carro {
+  position: absolute;
+  inset: 0;
+  transform: translateX(calc(var(--f) * 100%));
+}
+
+.recorrido__viajero {
+  --fondo-borde: var(--negro);
+  position: absolute;
+  top: 50%;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  aspect-ratio: 1;
+  margin: -1.125rem 0 0 -1.125rem;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  background:
+    linear-gradient(var(--negro), var(--negro)) padding-box,
+    var(--degradado-borde) border-box;
+  pointer-events: auto;
+  cursor: grab;
+  touch-action: none;
+}
+
+/* Área para tocar más grande que el dibujo (44 px) */
+.recorrido__viajero::after {
+  content: '';
+  position: absolute;
+  inset: -0.35rem;
+  border-radius: 50%;
+}
+
+.recorrido__viajero .asterisco-icono {
+  width: 1.05rem;
+  background: var(--degradado-borde);
+  rotate: calc(var(--f) * 360deg);
+}
+
+.recorrido--arrastrando .recorrido__viajero {
+  cursor: grabbing;
+}
+
+.recorrido__paradas {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  padding: 0;
+  list-style: none;
+}
+
+.recorrido__parada {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 0.15rem;
+  width: 100%;
+  padding: 2.75rem 0.15rem 0.25rem;
+  border: 0;
+  border-radius: var(--radio-s);
+  background: none;
+  color: var(--texto-tenue);
+  font: inherit;
+  line-height: 1.2;
+  text-align: center;
+  cursor: pointer;
+}
+
+/* El punto de cada paso, sobre la línea */
+.recorrido__parada::before {
+  content: '';
+  position: absolute;
+  top: calc(1.25rem - 0.3125rem);
+  left: calc(50% - 0.3125rem);
+  width: 0.625rem;
+  aspect-ratio: 1;
+  border: 1px solid var(--linea-fuerte);
+  border-radius: 50%;
+  background: var(--negro);
+}
+
+.recorrido__parada[data-pasado]::before,
+.recorrido__parada[aria-current='step']::before {
+  border-color: var(--lila);
+  background: var(--lila);
+}
+
+.recorrido__parada[aria-current='step'],
+.recorrido__parada:hover {
+  color: var(--blanco);
+}
+
+.recorrido__numero {
+  font-family: var(--font-titulos);
+  font-size: var(--texto-l);
+  font-weight: var(--peso-titulo-fuerte);
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.recorrido__parada--demo .recorrido__numero {
+  color: var(--lila);
+}
+
+/* En el celular no entran los nombres: los dice el detalle de abajo */
+.recorrido__nombre {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.recorrido__detalle {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: var(--esp-s);
+  padding-top: var(--esp-m);
+  border-top: 1px solid var(--linea);
+}
+
+.recorrido__icono {
+  width: 3.5rem;
+}
+
+.recorrido__icono .icono {
+  width: 1.5rem;
+  color: var(--blanco);
+}
+
+.recorrido__icono .asterisco-icono {
+  background: var(--degradado-borde);
+}
+
+.recorrido__titulo {
+  font-family: var(--font-titulos);
+  font-size: var(--titulo-s);
+  font-weight: var(--peso-titulo);
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  color: var(--blanco);
+}
+
+/* Lugar para la frase más larga: el panel no cambia de alto al pasar de paso */
+.recorrido__frase {
+  min-height: calc(3 * var(--interlineado-texto) * 1em);
+  margin-top: 0.35rem;
+  color: var(--texto-suave);
+}
+
+.recorrido__reproducir {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.5rem;
+  padding: 0 1rem 0 0.85rem;
+  border: 1px solid var(--linea-fuerte);
+  border-radius: var(--radio-pildora);
+  background: none;
+  color: var(--blanco);
+  font: inherit;
+  font-size: var(--texto-s);
+  font-weight: var(--peso-texto-medio);
+  cursor: pointer;
+}
+
+.recorrido__reproducir[hidden] {
+  display: none;
+}
+
+.recorrido__reproducir .icono {
+  width: 1rem;
+}
+
+.recorrido__reproducir:hover {
+  border-color: var(--blanco);
+}
+
+@media (min-width: 600px) {
+  .recorrido__nombre {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+    font-size: var(--texto-xs);
+    white-space: normal;
+  }
+
+  .recorrido__frase {
+    min-height: calc(2 * var(--interlineado-texto) * 1em);
+  }
+}
+
+/* ---------- Comparador ---------- */
+.comparador__tareas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.comparador__tarea {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 2.5rem;
+  padding: 0 0.95rem 0 0.8rem;
+  border: 1px solid var(--linea-fuerte);
+  border-radius: var(--radio-pildora);
+  background: none;
+  color: var(--texto-suave);
+  font: inherit;
+  font-size: var(--texto-s);
+  font-weight: var(--peso-texto-medio);
+  cursor: pointer;
+}
+
+.comparador__tarea .icono {
+  width: 1rem;
+}
+
+.comparador__tarea:hover {
+  border-color: var(--blanco);
+  color: var(--blanco);
+}
+
+.comparador__tarea[aria-pressed='true'] {
+  border-color: var(--blanco);
+  background: var(--blanco);
+  color: var(--negro);
+}
+
+.comparador__escena {
+  display: grid;
+  gap: var(--esp-s);
+}
+
+.comparador__ventana {
+  position: relative;
+  max-width: none;
+}
+
+.comparador__pendientes {
+  color: var(--texto-tenue);
+  font-size: 0.75rem;
+}
+
+.comparador__filas {
+  display: grid;
+  gap: 0.4rem;
+  padding: 0;
+  list-style: none;
+}
+
+.comparador__fila {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--esp-xs);
+  min-height: 2.25rem;
+  padding: 0.4rem 0.6rem 0.4rem 0.75rem;
+  overflow: hidden;
+  border-radius: var(--radio-s);
+  background: var(--superficie-alta);
+  color: var(--blanco);
+}
+
+.comparador__texto {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* El círculo de cada tarea: punteado mientras está pendiente, con su check al hacerse */
+.comparador__estado {
+  position: relative;
+  flex: none;
+  width: 1.25rem;
+  aspect-ratio: 1;
+  border: 1px dashed var(--linea-fuerte);
+  border-radius: 50%;
+}
+
+.comparador__estado::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  background: var(--texto-suave);
+  -webkit-mask: url('../../assets/iconos/check.svg') center / contain no-repeat;
+  mask: url('../../assets/iconos/check.svg') center / contain no-repeat;
+  transform: scale(0);
+}
+
+.comparador__fila--hecha .comparador__estado {
+  border-color: transparent;
+}
+
+.comparador__fila--hecha .comparador__estado::after {
+  transform: none;
+}
+
+.comparador__fila--hecha .comparador__texto {
+  opacity: 0.6;
+}
+
+/* Automático: el check es menta y una luz recorre la fila */
+.comparador--auto .comparador__estado::after {
+  background: var(--menta);
+}
+
+.comparador--auto .comparador__fila--hecha .comparador__texto {
+  opacity: 1;
+}
+
+.comparador__fila::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 20%, rgb(166 227 216 / 0.16) 50%, transparent 80%);
+  transform: translateX(-100%);
+  pointer-events: none;
+}
+
+/* El "dedo": un anillo que va hasta cada tarea y la marca */
+.comparador__dedo {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1.75rem;
+  aspect-ratio: 1;
+  border: 2px solid var(--blanco);
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.12);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.comparador__dedo--visible {
+  opacity: 1;
+}
+
+/* Interruptor "A mano" / "Automático": la perilla es el asterisco */
+.comparador__interruptor {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 2.75rem;
+  padding: 0 0.25rem;
+  border: 0;
+  border-radius: var(--radio-pildora);
+  background: none;
+  color: var(--texto-tenue);
+  font: inherit;
+  font-weight: var(--peso-texto-medio);
+  cursor: pointer;
+}
+
+.comparador__perilla {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  width: 3.25rem;
+  height: 1.75rem;
+  padding: 0 0.25rem;
+  border: 1px solid var(--linea-fuerte);
+  border-radius: var(--radio-pildora);
+}
+
+.comparador__perilla::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--degradado-borde);
+  opacity: 0;
+}
+
+.comparador__perilla .asterisco-icono {
+  width: 1.2rem;
+  background: var(--blanco);
+}
+
+.comparador__interruptor[aria-checked='false'] .comparador__opcion--mano,
+.comparador__interruptor[aria-checked='true'] .comparador__opcion--auto {
+  color: var(--blanco);
+}
+
+.comparador__interruptor[aria-checked='true'] .comparador__perilla::before {
+  opacity: 1;
+}
+
+.comparador__interruptor[aria-checked='true'] .comparador__perilla .asterisco-icono {
+  transform: translateX(1.5rem) rotate(180deg);
+  filter: brightness(0);
+}
+
+.comparador__resultado {
+  min-height: calc(2 * var(--interlineado-texto) * 1em);
+  color: var(--texto-suave);
+}
+
+@media (min-width: 600px) {
+  .comparador__resultado {
+    min-height: 0;
+  }
+}
+
+/* ---------- Movimiento ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  .recorrido__relleno,
+  .recorrido__carro {
+    transition: transform var(--dur-media) var(--ease-expo-out);
+  }
+
+  .recorrido__viajero .asterisco-icono {
+    transition: rotate var(--dur-media) var(--ease-expo-out);
+  }
+
+  .recorrido--arrastrando .recorrido__relleno,
+  .recorrido--arrastrando .recorrido__carro,
+  .recorrido--arrastrando .recorrido__viajero .asterisco-icono {
+    transition: none;
+  }
+
+  .recorrido__viajero {
+    transition: scale var(--dur-corta) var(--ease-expo-out);
+  }
+
+  .recorrido__viajero:hover,
+  .recorrido--arrastrando .recorrido__viajero {
+    scale: 1.15;
+  }
+
+  .recorrido__parada::before {
+    transition: scale var(--dur-corta) var(--ease-expo-out);
+  }
+
+  .recorrido__parada:hover::before {
+    scale: 1.5;
+  }
+
+  /* Cada paso tiene su gesto: la lupa busca, el engranaje gira, el lápiz escribe,
+     el check se marca */
+  [data-animacion='buscar'] .icono {
+    animation: buscar 2.4s ease-in-out infinite;
+  }
+
+  [data-animacion='girar'] .icono {
+    animation: girar 6s linear infinite;
+  }
+
+  [data-animacion='dibujar'] .icono {
+    animation: dibujar 1.6s ease-in-out infinite;
+  }
+
+  [data-animacion='marcar'] .icono {
+    animation: marcar 2.2s var(--ease-expo-out) infinite;
+  }
+
+  .comparador__estado::after,
+  .comparador__texto {
+    transition:
+      transform var(--dur-corta) var(--ease-expo-out),
+      opacity var(--dur-corta) var(--ease-power3-out);
+  }
+
+  .comparador__fila--destello::before {
+    animation: destello 0.9s var(--ease-power3-out);
+  }
+
+  .comparador__dedo {
+    transition:
+      transform var(--dur-corta) var(--ease-expo-out),
+      opacity var(--dur-corta) var(--ease-power3-out);
+  }
+
+  .comparador__perilla::before {
+    transition: opacity var(--dur-corta) var(--ease-power3-out);
+  }
+
+  .comparador__perilla .asterisco-icono {
+    transition:
+      transform var(--dur-media) var(--ease-expo-out),
+      filter var(--dur-corta) var(--ease-power3-out);
+  }
+
+  .comparador__interruptor:active .comparador__perilla {
+    scale: 0.94;
+  }
+
+  .comparador__perilla {
+    transition: scale var(--dur-corta) var(--ease-expo-out);
+  }
+
+  .comparador__tarea {
+    transition: scale var(--dur-corta) var(--ease-expo-out);
+  }
+
+  .comparador__tarea:active {
+    scale: 0.95;
+  }
+}
+
+@keyframes buscar {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+
+  25% {
+    transform: translate(0.2rem, -0.15rem);
+  }
+
+  50% {
+    transform: translate(0, -0.3rem);
+  }
+
+  75% {
+    transform: translate(-0.2rem, -0.15rem);
+  }
+}
+
+@keyframes girar {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes dibujar {
+  0%,
+  100% {
+    transform: translate(-0.2rem, 0.05rem) rotate(-6deg);
+  }
+
+  50% {
+    transform: translate(0.2rem, -0.05rem) rotate(6deg);
+  }
+}
+
+@keyframes marcar {
+  0%,
+  55%,
+  100% {
+    transform: none;
+  }
+
+  20% {
+    transform: scale(1.22);
+  }
+}
+
+@keyframes destello {
+  from {
+    transform: translateX(-100%);
+  }
+
+  to {
+    transform: translateX(100%);
+  }
+}
+
+/* Alto contraste: los dibujos hechos con fondos se ven igual */
+@media (forced-colors: active) {
+  .recorrido__relleno,
+  .recorrido__viajero .asterisco-icono,
+  .recorrido__parada::before,
+  .comparador__estado::after,
+  .comparador__perilla .asterisco-icono {
+    forced-color-adjust: none;
+  }
+}

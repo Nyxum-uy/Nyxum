@@ -1,13 +1,22 @@
 /* =========================================================
-   Inicio: links grandes a las otras páginas. Renglones con
-   líneas finas; al pasar el mouse, una franja con el degradado
-   se desliza por debajo, el título se corre y el asterisco gira.
+   Inicio: "Cómo trabajamos" y "Qué automatizamos", en corto.
+   Cada renglón se abre ahí mismo (details) con una explicación
+   y una animación que se puede manejar (explicadores.css y
+   js/explicadores.js). Al pasar el mouse, una franja con el
+   degradado se desliza por debajo y el asterisco gira; abierto,
+   la franja queda y el círculo se llena con el degradado.
    ========================================================= */
 
 .indice__lista {
   display: grid;
-  padding: 0;
-  list-style: none;
+}
+
+/* La línea de abajo va en el último renglón: así se mueve con él al abrirse el de arriba */
+.indice__item {
+  border-top: 1px solid var(--linea);
+}
+
+.indice__item:last-child {
   border-bottom: 1px solid var(--linea);
 }
 
@@ -23,9 +32,23 @@
   column-gap: var(--esp-m);
   row-gap: 0.4rem;
   padding: var(--esp-l) var(--esp-2xs);
-  border-top: 1px solid var(--linea);
-  text-decoration: none;
   overflow: hidden;
+  list-style: none;
+  cursor: pointer;
+  user-select: none;
+}
+
+/* Sin el triángulo de details */
+.indice__enlace::-webkit-details-marker {
+  display: none;
+}
+
+.indice__enlace::marker {
+  content: '';
+}
+
+.indice__enlace:focus-visible {
+  outline-offset: -3px;
 }
 
 /* Franja de color que entra desde la izquierda */
@@ -64,6 +87,52 @@
   width: 40%;
 }
 
+/* ----- Abierto ----- */
+.indice__item[open] .indice__enlace::before {
+  transform: none;
+}
+
+.indice__item[open] .indice__titulo {
+  color: var(--lila);
+}
+
+.indice__item[open] .indice__icono {
+  background: var(--degradado-borde);
+  rotate: 135deg;
+}
+
+.indice__item[open] .indice__icono .asterisco-icono {
+  color: var(--negro);
+}
+
+.indice__panel {
+  display: grid;
+  gap: var(--esp-m);
+  padding: var(--esp-m) var(--esp-2xs) var(--esp-xl);
+}
+
+.indice__explica {
+  max-width: 44ch;
+  font-size: var(--texto-l);
+  color: var(--texto-suave);
+}
+
+.indice__explica strong {
+  display: block;
+  margin-top: 0.5rem;
+  font-size: var(--texto-m);
+  font-weight: var(--peso-texto-medio);
+  color: var(--blanco);
+}
+
+.indice__mas {
+  justify-self: start;
+  font-weight: var(--peso-texto-medio);
+  color: var(--blanco);
+  text-decoration-color: var(--lila);
+  text-underline-offset: 0.3em;
+}
+
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .indice__enlace::before {
     transition: transform var(--dur-larga) var(--ease-expo-out);
@@ -71,7 +140,9 @@
 
   .indice__titulo,
   .indice__texto {
-    transition: translate var(--dur-larga) var(--ease-expo-out);
+    transition:
+      translate var(--dur-larga) var(--ease-expo-out),
+      color var(--dur-corta) var(--ease-power3-out);
   }
 
   .indice__icono {
@@ -97,13 +168,27 @@
   .indice__enlace:focus-visible .indice__icono {
     rotate: 135deg;
   }
+
+  .indice__item[open] .indice__enlace:hover .indice__icono {
+    rotate: 225deg;
+  }
 }
 
-/* Sin mouse: la franja queda apenas visible, para que se note que es un link */
+@media (prefers-reduced-motion: no-preference) {
+  .indice__icono {
+    transition: rotate var(--dur-larga) var(--ease-expo-out);
+  }
+}
+
+/* Sin mouse: la franja queda apenas visible, para que se note que se puede tocar */
 @media (hover: none) {
   .indice__enlace::before {
     transform: none;
     opacity: 0.5;
+  }
+
+  .indice__item[open] .indice__enlace::before {
+    opacity: 1;
   }
 }
 
@@ -117,5 +202,30 @@
   /* "automatizamos" entero en su columna, sin tocar el texto de al lado */
   .indice__titulo {
     font-size: min(var(--titulo-l), 4.4vw);
+  }
+
+  /* Abierto: la explicación a la izquierda, la animación a la derecha */
+  .indice__panel {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    grid-template-rows: auto 1fr;
+    column-gap: var(--esp-xl);
+    padding: var(--esp-l) var(--esp-xs) var(--esp-xl);
+  }
+
+  .indice__explica {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .indice__mas {
+    grid-column: 1;
+    grid-row: 2;
+    align-self: start;
+  }
+
+  .indice__panel > .recorrido,
+  .indice__panel > .comparador {
+    grid-column: 2;
+    grid-row: 1 / span 2;
   }
 }

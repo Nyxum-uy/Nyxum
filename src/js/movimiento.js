@@ -16,7 +16,9 @@ import { iniciarReveals, parallaxPasos, pasosMobile } from './reveals.js';
 import { iniciarMiniUIs } from './ui-mocks.js';
 import { iniciarDemo } from './demo.js';
 import { iniciarProceso } from './proceso.js';
+import { iniciarSeguridad } from './seguridad.js';
 import { iniciarInteracciones } from './interacciones.js';
+import { iniciarCursor } from './cursor.js';
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
 
@@ -42,6 +44,7 @@ export function iniciarMovimiento() {
     iniciarMiniUIs(alAcercarse);
     iniciarDemo(alAcercarse);
     iniciarProceso(alAcercarse);
+    iniciarSeguridad(alAcercarse);
     return () => {
       alAcercarse.dejar();
       deshacerCaos?.();
@@ -77,9 +80,12 @@ export function iniciarMovimiento() {
       if (!movimiento) return;
       const alAcercarse = crearObservador(contexto);
       const deshacer = iniciarInteracciones(alAcercarse, contexto, { puntero, ancho });
+      // El cursor con el asterisco, solo con mouse
+      const deshacerCursor = puntero ? iniciarCursor() : null;
       return () => {
         alAcercarse.dejar();
         deshacer();
+        deshacerCursor?.();
       };
     }),
   );

@@ -10,13 +10,17 @@
   gap: var(--esp-m);
 }
 
+/* minmax(0, 1fr): en pantallas de 320 px, la mini-interfaz no empuja la columna
+   más allá del borde */
 .automatiza__lista {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   margin-top: var(--esp-xl);
 }
 
 .celda {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--esp-l);
   padding-block: var(--esp-xl);
   border-top: 1px solid var(--linea);

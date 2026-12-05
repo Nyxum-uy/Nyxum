@@ -18,12 +18,23 @@ export function iniciarScroll() {
 
   const quitarAnclas = manejarAnclas(lenis);
   const quitarDiferidas = recalcularAlDibujar();
+  const quitarDesplegables = recalcularAlDesplegar();
+
+  // Pedidos de otras partes del sitio para bajar suave hasta un punto
+  // (por ejemplo, js/explicadores.js al abrir un renglón al pie de la pantalla)
+  const alPedir = (evento) => {
+    evento.preventDefault();
+    lenis.scrollTo(evento.detail.y, { duration: 1.1 });
+  };
+  document.addEventListener('nexus:desplazar', alPedir);
 
   return {
     lenis,
     destruir() {
       quitarAnclas();
       quitarDiferidas();
+      quitarDesplegables();
+      document.removeEventListener('nexus:desplazar', alPedir);
       gsap.ticker.remove(cuadro);
       gsap.ticker.lagSmoothing(500, 33);
       lenis.destroy();
@@ -106,5 +117,24 @@ function recalcularAlDibujar() {
   return () => {
     clearTimeout(espera);
     secciones.forEach((s) => s.removeEventListener('contentvisibilityautostatechange', alCambiar));
+  };
+}
+
+/**
+ * Al abrir o cerrar un desplegable (los renglones del índice, las preguntas frecuentes)
+ * cambia el alto de la página: ScrollTrigger recalcula cuando terminó el movimiento.
+ */
+function recalcularAlDesplegar() {
+  let espera;
+  const alCambiar = (evento) => {
+    if (!(evento.target instanceof HTMLDetailsElement)) return;
+    clearTimeout(espera);
+    espera = setTimeout(() => ScrollTrigger.refresh(), 900);
+  };
+  // "toggle" no sube por el documento: se escucha en la fase de captura
+  document.addEventListener('toggle', alCambiar, true);
+  return () => {
+    clearTimeout(espera);
+    document.removeEventListener('toggle', alCambiar, true);
   };
 }

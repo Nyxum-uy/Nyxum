@@ -177,26 +177,99 @@
         </div>
       </section>
 
-      <!-- ===================== Las otras páginas ===================== -->
+      <!-- ===================== Cómo trabajamos y qué automatizamos, en corto =====================
+           Cada renglón se abre ahí mismo (details: funciona aunque no cargue el JavaScript) con
+           una explicación corta y una animación que se puede manejar (js/explicadores.js). -->
       <section class="indice seccion diferida" aria-labelledby="indice-titulo">
         <div class="contenedor">
           <h2 class="solo-lectores" id="indice-titulo">Conocé más de Nexus</h2>
-          <ul class="indice__lista">
-            <li data-revelar="bloque">
-              <a class="indice__enlace" href="/como-trabajamos/">
+          <div class="indice__lista" data-indice>
+            <details class="indice__item" name="indice" data-revelar="bloque">
+              <summary class="indice__enlace">
                 <span class="indice__titulo">Cómo trabajamos</span>
                 <span class="indice__texto">Del diagnóstico a la entrega, en cuatro pasos y en lenguaje claro.</span>
                 <span class="indice__icono icono-circulo borde-degradado" aria-hidden="true"><span class="asterisco-icono"></span></span>
-              </a>
-            </li>
-            <li data-revelar="bloque">
-              <a class="indice__enlace" href="/que-automatizamos/">
+              </summary>
+              <div class="indice__panel">
+                <p class="indice__explica">Primero entendemos tu problema. En 48&nbsp;horas te mostramos una demo funcionando y, si te sirve, la construimos y la dejamos andando. <strong>Tocá cada paso o arrastrá el asterisco.</strong></p>
+
+                <div class="recorrido" data-recorrido>
+                  <div class="recorrido__mapa">
+                    <div class="recorrido__pista" data-recorrido-pista aria-hidden="true">
+                      <span class="recorrido__relleno"></span>
+                      <span class="recorrido__carro">
+                        <span class="recorrido__viajero" data-cursor="arrastrar"><span class="asterisco-icono"></span></span>
+                      </span>
+                    </div>
+                    <ol class="recorrido__paradas" aria-label="Pasos">
+                      <li><button class="recorrido__parada" type="button" data-paso="0" aria-current="step"><span class="recorrido__numero">01</span><span class="recorrido__nombre">Diagnóstico</span></button></li>
+                      <li><button class="recorrido__parada recorrido__parada--demo" type="button" data-paso="1"><span class="recorrido__numero">48&nbsp;h</span><span class="recorrido__nombre">Demo</span></button></li>
+                      <li><button class="recorrido__parada" type="button" data-paso="2"><span class="recorrido__numero">02</span><span class="recorrido__nombre">Diseño</span></button></li>
+                      <li><button class="recorrido__parada" type="button" data-paso="3"><span class="recorrido__numero">03</span><span class="recorrido__nombre">Construcción</span></button></li>
+                      <li><button class="recorrido__parada" type="button" data-paso="4"><span class="recorrido__numero">04</span><span class="recorrido__nombre">Entrega</span></button></li>
+                    </ol>
+                  </div>
+                  <div class="recorrido__detalle">
+                    <span class="recorrido__icono icono-circulo borde-degradado" data-recorrido-dibujo aria-hidden="true"><span class="icono icono--lupa" data-recorrido-icono></span></span>
+                    <div class="recorrido__texto" data-recorrido-texto aria-live="polite">
+                      <p class="recorrido__titulo" data-recorrido-titulo>Diagnóstico</p>
+                      <p class="recorrido__frase" data-recorrido-frase>Nos contás el problema y vemos cómo lo hacen hoy.</p>
+                    </div>
+                  </div>
+                  <button class="recorrido__reproducir" type="button" data-recorrido-reproducir hidden>
+                    <span class="icono icono--seguir" aria-hidden="true" data-recorrido-reproducir-icono></span><span data-recorrido-reproducir-texto>Ver el recorrido</span>
+                  </button>
+                </div>
+
+                <a class="indice__mas" href="/como-trabajamos/">Ver el proceso completo</a>
+              </div>
+            </details>
+
+            <details class="indice__item" name="indice" data-revelar="bloque">
+              <summary class="indice__enlace">
                 <span class="indice__titulo">Qué automatizamos</span>
                 <span class="indice__texto">Reservas, reportes, mails y planillas que se hacen solos.</span>
                 <span class="indice__icono icono-circulo borde-degradado" aria-hidden="true"><span class="asterisco-icono"></span></span>
-              </a>
-            </li>
-          </ul>
+              </summary>
+              <div class="indice__panel">
+                <p class="indice__explica">Las tareas que hacés igual todas las semanas pueden hacerse solas. <strong>Elegí una y pasá de "A mano" a "Automático".</strong></p>
+
+                <div class="comparador" data-comparador>
+                  <div class="comparador__tareas" role="group" aria-label="Elegí una tarea">
+                    <button class="comparador__tarea" type="button" data-tarea="reservas" aria-pressed="true"><span class="icono icono--calendario" aria-hidden="true"></span>Reservas</button>
+                    <button class="comparador__tarea" type="button" data-tarea="reportes" aria-pressed="false"><span class="icono icono--pdf" aria-hidden="true"></span>Reportes</button>
+                    <button class="comparador__tarea" type="button" data-tarea="mails" aria-pressed="false"><span class="icono icono--mail" aria-hidden="true"></span>Mails</button>
+                    <button class="comparador__tarea" type="button" data-tarea="stock" aria-pressed="false"><span class="icono icono--planilla" aria-hidden="true"></span>Stock</button>
+                  </div>
+
+                  <div class="comparador__escena">
+                    <div class="mini comparador__ventana" data-comparador-ventana>
+                      <div class="mini__cabecera">
+                        <span class="mini__titulo" data-comparador-titulo>Turnos de hoy</span>
+                        <span class="comparador__pendientes" data-comparador-pendientes>Pendientes: 4</span>
+                      </div>
+                      <ul class="comparador__filas" data-comparador-filas>
+                        <li class="comparador__fila"><span class="comparador__texto">Confirmar turno 09:00</span><span class="comparador__estado" aria-hidden="true"></span></li>
+                        <li class="comparador__fila"><span class="comparador__texto">Confirmar turno 10:30</span><span class="comparador__estado" aria-hidden="true"></span></li>
+                        <li class="comparador__fila"><span class="comparador__texto">Recordatorio a Cliente 12</span><span class="comparador__estado" aria-hidden="true"></span></li>
+                        <li class="comparador__fila"><span class="comparador__texto">Avisar una cancelación</span><span class="comparador__estado" aria-hidden="true"></span></li>
+                      </ul>
+                      <span class="comparador__dedo" aria-hidden="true"></span>
+                    </div>
+
+                    <button class="comparador__interruptor" type="button" role="switch" aria-checked="false" data-comparador-interruptor>
+                      <span class="comparador__opcion comparador__opcion--mano">A mano</span>
+                      <span class="comparador__perilla" aria-hidden="true"><span class="asterisco-icono"></span></span>
+                      <span class="comparador__opcion comparador__opcion--auto">Automático</span>
+                    </button>
+                    <p class="comparador__resultado" data-comparador-resultado aria-live="polite">A mano: lo hacés vos, una por una.</p>
+                  </div>
+                </div>
+
+                <a class="indice__mas" href="/que-automatizamos/">Ver todos los ejemplos</a>
+              </div>
+            </details>
+          </div>
         </div>
       </section>
 
@@ -244,23 +317,48 @@
       <section class="seccion diferida" aria-labelledby="seguridad-titulo">
         <div class="contenedor seguridad__grid">
           <h2 class="titulo-seccion" id="seguridad-titulo" data-revelar="palabras">Tus datos, cuidados.</h2>
-          <ul class="compromisos">
-            <li class="compromiso" data-revelar="bloque">
-              <span class="icono-circulo borde-degradado"><span class="icono icono--candado" aria-hidden="true"></span></span>
+          <!-- Cada compromiso con su escena animada (js/seguridad.js). Quieta, cada escena
+               muestra su estado final: un solo permiso encendido, el mensaje que va y vuelve,
+               la galleta tachada. -->
+          <ul class="compromisos" data-compromisos>
+            <li class="compromiso compromiso--acceso" data-revelar="bloque">
+              <span class="escena escena--acceso borde-degradado" aria-hidden="true">
+                <span class="permiso"><span class="permiso__nombre"></span><span class="permiso__llave"></span></span>
+                <span class="permiso permiso--activo"><span class="permiso__nombre"></span><span class="permiso__llave"></span></span>
+                <span class="permiso"><span class="permiso__nombre"></span><span class="permiso__llave"></span></span>
+                <span class="permiso"><span class="permiso__nombre"></span><span class="permiso__llave"></span></span>
+              </span>
               <div>
                 <h3 class="compromiso__titulo">Acceso mínimo</h3>
                 <p class="compromiso__texto">Pedimos acceso solo a lo que hace falta en tus sistemas.</p>
               </div>
             </li>
-            <li class="compromiso" data-revelar="bloque">
-              <span class="icono-circulo borde-degradado"><span class="icono icono--responder" aria-hidden="true"></span></span>
+            <li class="compromiso compromiso--mensaje" data-revelar="bloque">
+              <span class="escena escena--mensaje borde-degradado" aria-hidden="true">
+                <span class="mensaje__via"></span>
+                <span class="mensaje__desvio mensaje__desvio--arriba"></span>
+                <span class="mensaje__desvio mensaje__desvio--abajo"></span>
+                <span class="mensaje__punta mensaje__punta--vos"></span>
+                <span class="mensaje__punta mensaje__punta--nexus"><span class="asterisco-icono"></span></span>
+                <span class="mensaje__sobre mensaje__sobre--ida"><span class="icono icono--mail"></span></span>
+                <span class="mensaje__sobre mensaje__sobre--vuelta"><span class="icono icono--responder"></span></span>
+              </span>
               <div>
                 <h3 class="compromiso__titulo">Lo que nos escribís, solo para responderte</h3>
                 <p class="compromiso__texto">Los datos del formulario los usamos para contestarte y nada más.</p>
               </div>
             </li>
-            <li class="compromiso" data-revelar="bloque">
-              <span class="icono-circulo borde-degradado"><span class="icono icono--sin-rastreo" aria-hidden="true"></span></span>
+            <li class="compromiso compromiso--galleta" data-revelar="bloque">
+              <span class="escena escena--galleta borde-degradado" aria-hidden="true">
+                <span class="radar"></span>
+                <span class="galleta">
+                  <span class="galleta__chip"></span>
+                  <span class="galleta__chip"></span>
+                  <span class="galleta__chip"></span>
+                  <span class="galleta__chip"></span>
+                </span>
+                <span class="galleta__tachado"></span>
+              </span>
               <div>
                 <h3 class="compromiso__titulo">Sin cookies ni rastreadores</h3>
                 <p class="compromiso__texto">Este sitio no usa cookies ni herramientas de seguimiento.</p>

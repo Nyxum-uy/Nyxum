@@ -8,6 +8,7 @@ import './styles/base.css';
 import './styles/componentes.css';
 import './styles/iconos.css';
 import './styles/transiciones.css';
+import './styles/cursor.css';
 import './styles/secciones/nav.css';
 import './styles/secciones/footer.css';
 import 'lenis/dist/lenis.css'; // solo aplica cuando Lenis está activo (clase .lenis)
