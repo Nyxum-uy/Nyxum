@@ -6,6 +6,7 @@
 //   2. Los brazos crecen desde el centro, en blanco, y alcanzan los puntos.
 //   3. "Hoy: …" deja lugar a "Con Nexus: …".
 //   4. El asterisco se tiñe con el degradado y se enciende el resplandor.
+//   5. Ya completo, gira despacio hasta que la sección se suelta.
 //
 // Sin JavaScript o con movimiento reducido queda la versión estática (antes / después).
 
@@ -20,6 +21,15 @@ const RADIO_PUNTA = SVG * 0.47 - ANCHO_BRAZO / 2;
 const ESCALA_PUNTO = ANCHO_BRAZO / 0.23; // el círculo mide el 23 % del cuadrado
 const DESKTOP = '(min-width: 900px)';
 
+// Para interacciones.js: cuánto avanzó la animación (de 0 a 1) y aviso cada vez que cambia
+let disparador = null;
+const avisos = new Set();
+export const progresoCaos = () => disparador?.progress ?? 0;
+/** Llama a aviso(progreso) en cada avance. Devuelve la función para dejar de avisar. */
+export function alAvanzarCaos(aviso) {
+  avisos.add(aviso);
+  return () => avisos.delete(aviso);
+}
 
 export function iniciarCaos() {
   const seccion = document.querySelector('.caos');
@@ -45,7 +55,7 @@ export function iniciarCaos() {
   // recién cuando el scroll llega a ese tramo. Los brazos crecen con --crece, que
   // maneja un scaleX en CSS (con el transform de SVG, GSAP tenía que medir cada
   // brazo al cargar la página).
-  gsap
+  const tl = gsap
     .timeline({
       defaults: { ease: 'none' },
       scrollTrigger: {
@@ -57,6 +67,7 @@ export function iniciarCaos() {
         scrub: 0.8,
         anticipatePin: 1,
         invalidateOnRefresh: true,
+        onUpdate: (self) => avisos.forEach((aviso) => aviso(self.progress)),
       },
     })
     .to(
@@ -79,8 +90,14 @@ export function iniciarCaos() {
     .to(fraseDespues, { opacity: 1, y: 0, filter: 'blur(0px)', duration: 1.4 }, 4.8)
     .to(seccion.querySelector('.caos__brillo'), { opacity: 1, scale: 1, duration: 2 }, 5.8)
     .to(seccion.querySelector('.caos__tinte'), { opacity: 1, duration: 1.8 }, 6)
-    // Pausa final: el asterisco completo antes de soltar la sección
-    .to({}, { duration: 1.5 });
+    // Tramo final: el asterisco ya completo sigue girando despacio hasta soltar la
+    // sección, como un proceso que funciona solo (con 8 brazos, 45° lo dejan derecho)
+    .to(seccion.querySelector('.caos__asterisco'), { rotation: 45, duration: 3.3, ease: 'power1.inOut' }, 6);
 
-  return () => seccion.classList.remove('caos--animado');
+  disparador = tl.scrollTrigger;
+
+  return () => {
+    disparador = null;
+    seccion.classList.remove('caos--animado');
+  };
 }

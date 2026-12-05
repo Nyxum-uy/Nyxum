@@ -58,6 +58,7 @@ src/
   js/asterisco-scroll.js    "Del caos al nexo": sección fijada donde los círculos forman el asterisco
   js/reveals.js             textos que aparecen (data-revelar en el HTML) y parallax
   js/ui-mocks.js            mini-interfaces animadas
+  js/interacciones.js       lo que responde al mouse, al tocar y al scroll: asterisco, "Nexus", botones, tarjetas, navegación
   js/al-acercarse.js        arma cada sección recién cuando se está por ver
   js/hero-shader.js         fondo vivo del hero y de la banda (WebGL 2); carga último y se retira solo si el equipo no da
   shaders/degradado.*       el shader del degradado de marca (modo hero y modo banda)

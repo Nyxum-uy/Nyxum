@@ -13,6 +13,7 @@ import { iniciarScroll } from './scroll.js';
 import { iniciarCaos } from './asterisco-scroll.js';
 import { iniciarReveals, parallaxPasos, pasosMobile } from './reveals.js';
 import { iniciarMiniUIs } from './ui-mocks.js';
+import { iniciarInteracciones } from './interacciones.js';
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
 
@@ -53,6 +54,28 @@ export function iniciarMovimiento() {
   };
   mm.add(`${CON_MOVIMIENTO} and (min-width: 1024px)`, segun(parallaxPasos));
   mm.add(`${CON_MOVIMIENTO} and (max-width: 1023px)`, segun(pasosMobile));
+
+  // Interacciones (asterisco, "Nexus", botones, tarjetas): se rearman si aparece o
+  // desaparece el mouse, o si la pantalla cruza el ancho en que la navegación
+  // muestra sus links. Van después del resto, en una tarea aparte: no corren las
+  // posiciones del pin ni alargan la tarea en la que arranca todo lo demás.
+  const condiciones = {
+    movimiento: CON_MOVIMIENTO,
+    puntero: '(hover: hover) and (pointer: fine)',
+    ancho: '(min-width: 900px)',
+  };
+  setTimeout(() =>
+    mm.add(condiciones, (contexto) => {
+      const { movimiento, puntero, ancho } = contexto.conditions;
+      if (!movimiento) return;
+      const alAcercarse = crearObservador(contexto);
+      const deshacer = iniciarInteracciones(alAcercarse, contexto, { puntero, ancho });
+      return () => {
+        alAcercarse.dejar();
+        deshacer();
+      };
+    }),
+  );
 
   document.documentElement.classList.add('con-movimiento');
 }

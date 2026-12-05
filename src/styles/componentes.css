@@ -64,7 +64,63 @@
   transition:
     background-color var(--dur-corta) var(--ease-power3-out),
     color var(--dur-corta) var(--ease-power3-out),
-    border-color var(--dur-corta) var(--ease-power3-out);
+    border-color var(--dur-corta) var(--ease-power3-out),
+    scale var(--dur-corta) var(--ease-expo-out);
+}
+
+.boton__texto {
+  position: relative;
+}
+
+/* ----- Movimiento de los botones -----
+   Al apretar, el botón se hunde apenas (también en celulares). Al pasar el mouse o
+   llegar con el teclado, el asterisco aparece girando como nota al pie del texto,
+   que se corre un poco para hacerle lugar. El "imán" que lo acerca al mouse está en
+   js/interacciones.js. */
+@media (prefers-reduced-motion: no-preference) {
+  .boton:active {
+    scale: 0.96;
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .boton__texto {
+    transition: transform var(--dur-media) var(--ease-expo-out);
+  }
+
+  .boton__texto::after {
+    content: '';
+    position: absolute;
+    top: -0.22em;
+    left: 100%;
+    width: 0.55em;
+    aspect-ratio: 1;
+    margin-left: 0.1em;
+    background: currentColor;
+    -webkit-mask: url('../assets/asterisco.svg') center / contain no-repeat;
+    mask: url('../assets/asterisco.svg') center / contain no-repeat;
+    transform: scale(0) rotate(-135deg);
+    transition: transform var(--dur-media) var(--ease-expo-out);
+  }
+
+  .boton:hover .boton__texto,
+  .boton:focus-visible .boton__texto {
+    transform: translateX(-0.3em);
+  }
+
+  .boton:hover .boton__texto::after,
+  .boton:focus-visible .boton__texto::after {
+    transform: none;
+  }
+
+  /* Mientras se envía el formulario ya gira el asterisco de la izquierda */
+  .boton[aria-busy='true'] .boton__texto {
+    transform: none;
+  }
+
+  .boton[aria-busy='true'] .boton__texto::after {
+    transform: scale(0) rotate(-135deg);
+  }
 }
 
 .boton--coral {
@@ -143,6 +199,50 @@
 
 .icono-circulo .icono {
   width: 1.35rem;
+}
+
+/* Al pasar el mouse por su tarjeta o renglón, el borde degradé da media vuelta y el
+   ícono queda derecho (gira al revés lo mismo) */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .icono-circulo,
+  .icono-circulo .icono {
+    transition: rotate var(--dur-larga) var(--ease-expo-out);
+  }
+
+  .paso:hover .icono-circulo,
+  .compromiso:hover .icono-circulo {
+    rotate: 180deg;
+  }
+
+  .paso:hover .icono-circulo .icono,
+  .compromiso:hover .icono-circulo .icono {
+    rotate: -180deg;
+  }
+}
+
+/* ---------- Reflejo que sigue al mouse sobre una tarjeta ----------
+   Lo agrega js/interacciones.js; se mueve con transform. */
+.con-reflejo {
+  overflow: hidden;
+}
+
+.reflejo {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: -1;
+  width: 24rem;
+  aspect-ratio: 1;
+  margin: -12rem 0 0 -12rem;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(205 176 242 / 0.16), rgb(205 176 242 / 0.05) 55%, transparent);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dur-media) var(--ease-power3-out);
+}
+
+.con-reflejo:hover .reflejo {
+  opacity: 1;
 }
 
 /* ---------- Píldora con ícono (intercalada en textos grandes) ---------- */

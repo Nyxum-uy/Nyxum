@@ -11,13 +11,16 @@
   border-top: 1px solid var(--linea);
 }
 
-/* Resplandor detrás del wordmark (degradados radiales, sin blur) */
+/* Resplandor detrás del wordmark (degradados radiales, sin blur). Con mouse, sigue
+   al puntero de costado (js/interacciones.js pone --brillo-x): por eso es más ancho
+   que el footer, para que no se le vean los bordes al correrse. */
 .pie::before {
   content: '';
   position: absolute;
-  inset: auto 0 0;
+  inset: auto -10% 0;
   z-index: -1;
   height: 75%;
+  translate: var(--brillo-x, 0px) 0;
   background:
     radial-gradient(45% 70% at 28% 100%, rgb(244 80 46 / 0.5), transparent 72%),
     radial-gradient(40% 65% at 62% 100%, rgb(205 176 242 / 0.4), transparent 72%),

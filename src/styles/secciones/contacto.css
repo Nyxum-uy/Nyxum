@@ -171,6 +171,11 @@ textarea.campo__control {
     animation: estado-aparece 0.9s var(--ease-expo-out) backwards;
   }
 
+  /* La casilla, al marcarla, late una vez */
+  .casilla input:checked {
+    animation: casilla-late 0.5s var(--ease-expo-out);
+  }
+
   /* El asterisco del éxito entra girando */
   .exito:not([hidden]) .asterisco-icono {
     animation: exito-asterisco 1.4s var(--ease-expo-out) 0.1s backwards;
@@ -191,6 +196,12 @@ textarea.campo__control {
   60% { transform: translateX(-3px); }
   80% { transform: translateX(2px); }
   100% { transform: translateX(0); }
+}
+
+@keyframes casilla-late {
+  40% {
+    scale: 1.2;
+  }
 }
 
 @keyframes exito-asterisco {

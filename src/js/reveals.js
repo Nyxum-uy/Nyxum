@@ -123,7 +123,9 @@ function logoBanda(logo) {
         })
         .from(
           logo.querySelector('.asterisco-icono'),
-          { opacity: 0, rotation: -45, scale: 0.5, duration: 1.2, ease: 'expo.out', clearProps: 'all' },
+          // Solo se limpia lo propio: el giro con el scroll y el mouse (interacciones.js)
+          // va en la propiedad rotate y tiene que quedar
+          { opacity: 0, rotation: -45, scale: 0.5, duration: 1.2, ease: 'expo.out', clearProps: 'opacity,transform' },
           0.3,
         ),
   });
@@ -139,7 +141,7 @@ function logoPie(logo) {
         .from(partes.chars, { yPercent: 100, duration: 1.2, ease: 'expo.out', stagger: 0.07, clearProps: 'transform' })
         .from(
           logo.querySelector('.asterisco-icono'),
-          { yPercent: 100, rotation: -45, duration: 1.2, ease: 'expo.out', clearProps: 'all' },
+          { yPercent: 100, rotation: -45, duration: 1.2, ease: 'expo.out', clearProps: 'transform' },
           0.3,
         ),
   });

@@ -188,6 +188,34 @@
   --relleno: 0;
 }
 
+/* Mientras están dispersas, las tareas no se quedan quietas: cada ícono se mece
+   apenas, a su ritmo (en el ícono y no en el círculo, que lo mueve GSAP) */
+.caos--animado .caos__circulo .icono {
+  animation: tarea-inquieta 3.2s ease-in-out infinite alternate;
+}
+
+.caos--animado .caos__circulo:nth-child(2n) .icono {
+  animation-duration: 3.9s;
+  animation-delay: -1.3s;
+}
+
+.caos--animado .caos__circulo:nth-child(3n) .icono {
+  animation-duration: 2.7s;
+  animation-delay: -2.1s;
+}
+
+@keyframes tarea-inquieta {
+  from {
+    translate: 0 -0.12rem;
+    rotate: -5deg;
+  }
+
+  to {
+    translate: 0 0.12rem;
+    rotate: 5deg;
+  }
+}
+
 /* Cada brazo crece desde el centro del asterisco (su borde izquierdo, antes de
    rotarlo): GSAP anima --crece de 0 a 1 */
 .caos--animado .brazo {
