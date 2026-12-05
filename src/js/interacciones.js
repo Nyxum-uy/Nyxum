@@ -8,7 +8,8 @@
 //                 nota al pie y el hundirse al apretar son CSS (componentes.css).
 //   Tarjetas      un reflejo sigue al mouse por adentro; las de vidrio, además, se
 //                 acercan apenas a él.
-//   Navegación    en pantallas anchas, un asterisco chico marca en qué sección estás.
+//   Navegación    en pantallas anchas, un asterisco chico marca la página en la que
+//                 estás y rueda hasta el link que señalás.
 //
 // Lo que depende del mouse se arma solo si hay uno (hover + puntero fino): en celulares
 // queda lo que va con el scroll y con tocar.
@@ -34,8 +35,9 @@ const PALABRAS = [
 // Tarjetas con reflejo, y cuántos px se acercan al mouse como máximo. Se mueven solo
 // en el plano: inclinadas en 3D, en pantallas retina el vidrio (backdrop-filter) se
 // dibujaba cortado en rectángulos y el texto perdía nitidez. Las de "Para quién" son
-// grandes y no se mueven: solo el reflejo.
-const TARJETAS = { '.nota': 5, '.paso': 7, '.publico': 0 };
+// grandes y no se mueven: solo el reflejo (igual que los renglones del inicio que llevan
+// a las otras páginas, el tramo de la demo y la etapa de la demo en Cómo trabajamos).
+const TARJETAS = { '.nota': 5, '.paso': 7, '.publico': 0, '.indice__enlace': 0, '.tramo': 0, '.etapa--demo': 0 };
 
 // Desde qué avance de "Del caos al nexo" el asterisco está completo (los círculos ya
 // se apagaron) y puede girar sin despegarse de ellos
@@ -55,18 +57,15 @@ export function iniciarInteracciones(alAcercarse, contexto, { puntero, ancho }) 
   // Navegación: el asterisco del logo da una vuelta entera a lo largo de la página
   const logo = document.querySelector('.nav__logo');
   const giroLogo = crearGiro(logo?.querySelector('.asterisco-icono'), limpiar);
-  const seccionActual = ancho ? indicadorDeSeccion(entorno) : null;
-  const alScrollear = (st) => {
-    giroLogo?.scroll(st.progress * 360);
-    seccionActual?.elegir(st.scroll());
-  };
+  const paginaActual = ancho ? indicadorDePagina(entorno) : null;
+  const alScrollear = (st) => giroLogo?.scroll(st.progress * 360);
   ScrollTrigger.create({
     start: 0,
     end: 'max',
     onUpdate: alScrollear,
     onRefresh: (st) => {
       alScrollear(st);
-      seccionActual?.reubicar();
+      paginaActual?.reubicar();
     },
   });
   if (puntero && giroLogo) limpiar.escuchar(logo, 'pointerenter', siEsMouse(() => giroLogo.vuelta(90)));
@@ -87,6 +86,8 @@ export function iniciarInteracciones(alAcercarse, contexto, { puntero, ancho }) 
     // Asteriscos chicos que dan un giro cuando pasás por encima
     giraAlPasar('.nota', '.nota__titulo .asterisco-icono', entorno);
     giraAlPasar('.pildora-icono', '.asterisco-icono', entorno);
+    giraAlPasar('.paso--1', '.paso__nota', entorno);
+    giraAlPasar('.cabecera--perdida', '.perdida__asterisco', entorno);
     brilloDelPie(entorno);
   }
 
@@ -181,24 +182,28 @@ function ola(letras) {
 }
 
 // ---------------------------------------------------------------------------
-// Navegación: la sección en la que estás
+// Navegación: la página en la que estás
 // ---------------------------------------------------------------------------
 
 /**
- * Un asterisco chico debajo del link de la sección en la que estás. Al pasar el mouse
- * (o el foco del teclado) por otro link, va hacia ese. Se mueve rodando.
+ * Un asterisco chico debajo del link de la página en la que estás (el que tiene
+ * aria-current="page"). Al pasar el mouse (o el foco del teclado) por otro link, va
+ * hacia ese y, al salir, vuelve. Se mueve rodando. En el inicio no hay link marcado:
+ * aparece solo mientras señalás uno.
  */
-function indicadorDeSeccion({ puntero, limpiar }) {
+function indicadorDePagina({ puntero, limpiar }) {
   const pildora = document.querySelector('.nav__pildora');
   const lista = pildora?.querySelector('.nav__links');
-  const links = [...(lista?.querySelectorAll('a[href^="#"]') ?? [])];
-  const secciones = links.map((link) => document.querySelector(link.getAttribute('href')));
-  if (!links.length || secciones.includes(null)) return null;
+  const links = [...(lista?.querySelectorAll('a') ?? [])];
+  if (!links.length) return null;
+  const actual = links.find((link) => link.getAttribute('aria-current') === 'page') ?? null;
 
   const indicador = document.createElement('span');
   indicador.className = 'nav__indicador';
   indicador.setAttribute('aria-hidden', 'true');
   pildora.append(indicador);
+  // Reemplaza al asterisco fijo de CSS (nav.css)
+  pildora.setAttribute('data-indicador', '');
 
   // Rueda: cuanto más se desplaza, más gira
   const posicion = { x: 0 };
@@ -213,10 +218,6 @@ function indicadorDeSeccion({ puntero, limpiar }) {
     },
   });
 
-  // Cada sección empieza cuando su borde de arriba pasa la mitad de la pantalla
-  const comienzos = secciones.map((seccion) => ScrollTrigger.create({ trigger: seccion, start: 'top 50%' }));
-
-  let activo = null; // link de la sección en la que estás
   let encima = null; // link que tiene el mouse o el foco
   let mostrado = null; // link debajo del que está el indicador
 
@@ -224,7 +225,7 @@ function indicadorDeSeccion({ puntero, limpiar }) {
   const centro = (link) => link.offsetLeft + link.offsetWidth / 2;
 
   const actualizar = () => {
-    const link = encima ?? activo;
+    const link = encima ?? actual;
     if (link === mostrado) return;
     if (!link) {
       gsap.to(indicador, { autoAlpha: 0, scale: 0.3, duration: 0.5, overwrite: 'auto' });
@@ -252,23 +253,12 @@ function indicadorDeSeccion({ puntero, limpiar }) {
   limpiar.despues(() => {
     gsap.killTweensOf([posicion, indicador]);
     indicador.remove();
-    links.forEach((link) => link.removeAttribute('data-activo'));
+    pildora.removeAttribute('data-indicador');
   });
 
+  actualizar();
+
   return {
-    /** y: el scroll actual. Marca el link de la última sección que ya empezó. */
-    elegir(y) {
-      let nuevo = null;
-      comienzos.forEach((comienzo, i) => {
-        if (y >= comienzo.start) nuevo = links[i];
-      });
-      if (nuevo !== activo) {
-        activo?.removeAttribute('data-activo');
-        nuevo?.setAttribute('data-activo', '');
-        activo = nuevo;
-      }
-      actualizar();
-    },
     /** Si cambió el ancho de la ventana, los links pueden haberse movido. */
     reubicar() {
       if (mostrado) ir(centro(mostrado));

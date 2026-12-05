@@ -121,3 +121,13 @@
     forced-color-adjust: none;
   }
 }
+
+.icono--pausa {
+  -webkit-mask-image: url('../assets/iconos/pausa.svg');
+  mask-image: url('../assets/iconos/pausa.svg');
+}
+
+.icono--seguir {
+  -webkit-mask-image: url('../assets/iconos/seguir.svg');
+  mask-image: url('../assets/iconos/seguir.svg');
+}

@@ -1,46 +1,115 @@
 import { test, expect } from '@playwright/test';
-import { vigilar, recorrer, CAPTURAS } from './utilidades.js';
+import { vigilar, recorrer, CAPTURAS, PAGINAS } from './utilidades.js';
 
-test('el movimiento se activa y, al recorrer la página, ningún texto queda escondido', async ({ page }) => {
-  const { errores } = vigilar(page);
-  await page.goto('/');
-
-  // Lenis (scroll suave) y GSAP cargados
-  await expect(page.locator('html')).toHaveClass(/con-movimiento/);
-  await expect(page.locator('html')).toHaveClass(/lenis/);
-
-  await recorrer(page);
-
-  // Todo título y párrafo terminó visible: sin transparencias ni desenfoques pendientes
-  const pendientes = await page.evaluate(() =>
-    [...document.querySelectorAll('main h1, main h2, main h3, main p, .palabra, [data-revelar]')]
-      // "Hoy: …" del caos se apaga a propósito cuando aparece "Con Nexus: …"
-      .filter((el) => !el.closest('[hidden], .mini, .solo-lectores, .trampa, .caos--animado .caos__antes'))
+/** Textos que quedaron transparentes o desenfocados (una entrada que no terminó). */
+const escondidos = (page) =>
+  page.evaluate(() =>
+    [...document.querySelectorAll('main h1, main h2, main h3, main p, main li, .palabra, [data-revelar]')]
+      // "Hoy: …" del caos se apaga a propósito cuando aparece "Con Nexus: …"; las
+      // etapas del proceso que no estás leyendo quedan atenuadas a propósito
+      .filter((el) => !el.closest('[hidden], .mini, .solo-lectores, .trampa, .caos--animado .caos__antes, .proceso--animado .etapa, .cinta, details:not([open])'))
       .filter((el) => {
         const estilo = getComputedStyle(el);
         return estilo.opacity !== '1' || (estilo.filter !== 'none' && estilo.filter !== 'blur(0px)');
       })
       .map((el) => `${el.tagName.toLowerCase()}.${el.className}: "${el.textContent.trim().slice(0, 40)}"`),
   );
-  expect(pendientes, 'textos que quedaron escondidos').toEqual([]);
-  expect(errores, 'errores en la consola').toEqual([]);
-});
+
+for (const { ruta, nombre } of PAGINAS.filter((p) => p.nombre !== 'privacidad')) {
+  test(`${nombre}: el movimiento se activa y, al recorrerla, ningún texto queda escondido`, async ({ page }) => {
+    const { errores } = vigilar(page);
+    await page.goto(ruta);
+
+    // Lenis (scroll suave) y GSAP cargados
+    await expect(page.locator('html')).toHaveClass(/con-movimiento/);
+    await expect(page.locator('html')).toHaveClass(/lenis/);
+
+    await recorrer(page);
+    expect(await escondidos(page), 'textos que quedaron escondidos').toEqual([]);
+    expect(errores, 'errores en la consola').toEqual([]);
+  });
+}
 
 test('los títulos se dividen en palabras sin perder su texto para lectores de pantalla', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('html')).toHaveClass(/con-movimiento/);
-  const titulo = page.locator('#automatiza-titulo');
-  // Cada sección se arma recién cuando se acerca a la pantalla
+  const titulo = page.locator('#demo-titulo');
+  // Cada sección se arma recién cuando se acerca a la pantalla (y lo que ya se ve en ese
+  // momento no se vuelve a esconder): se baja como una persona, primero hasta que el
+  // título está cerca y después hasta verlo
   await expect(titulo.locator('.palabra')).toHaveCount(0);
+  const arriba = await titulo.evaluate((el) => el.getBoundingClientRect().top + window.scrollY - window.innerHeight * 1.3);
+  await page.evaluate((y) => window.scrollTo(0, y), Math.round(arriba));
+  await page.waitForTimeout(800);
   await titulo.scrollIntoViewIfNeeded();
-  await expect(titulo.locator('.palabra')).toHaveCount(2);
-  await expect(page.getByRole('heading', { name: 'Qué automatizamos' })).toBeVisible();
+  await expect(titulo.locator('.palabra').first()).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Una demo con tu problema, en 48 horas.' })).toBeVisible();
   await expect(page.getByRole('heading', { level: 1 })).toHaveAccessibleName(/^Nexus\s+Lo repetitivo, resuelto\.$/);
 });
 
-test('las mini-interfaces se animan solas en pantalla', async ({ page }, info) => {
+test('la demo en 48 horas: el reloj y la línea avanzan con el scroll', async ({ page }, info) => {
   await page.goto('/');
   await expect(page.locator('html')).toHaveClass(/con-movimiento/);
+  const tramo = page.locator('[data-tramo]');
+  const horas = tramo.locator('[data-tramo-horas]');
+  await tramo.scrollIntoViewIfNeeded();
+  await expect(tramo).toHaveClass(/tramo--animado/);
+
+  // Con el tramo apenas asomando abajo, el reloj marca pocas horas
+  const top = await tramo.evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
+  const alto = await page.evaluate(() => window.innerHeight);
+  await page.evaluate((y) => window.scrollTo(0, y), Math.round(top - alto * 0.8));
+  await page.waitForTimeout(1200);
+  const alPrincipio = Number(await horas.textContent());
+  expect(alPrincipio).toBeLessThan(24);
+
+  // Más abajo llega a 48 y se enciende el final
+  await page.evaluate((y) => window.scrollTo(0, y), Math.round(top));
+  await page.waitForTimeout(1500);
+  await expect(horas).toHaveText('48');
+  await expect(tramo).toHaveClass(/tramo--listo/);
+  await tramo.screenshot({ path: `${CAPTURAS}/${info.project.name}-demo-48h.png` });
+});
+
+test('cómo trabajamos: cada etapa se enciende al llegar a ella', async ({ page }) => {
+  await page.goto('/como-trabajamos/');
+  await expect(page.locator('html')).toHaveClass(/con-movimiento/);
+  const lista = page.locator('[data-proceso]');
+  await expect(lista).toHaveClass(/proceso--animado/);
+  const etapas = lista.locator('.etapa');
+  await expect(etapas).toHaveCount(5);
+
+  await etapas.nth(0).scrollIntoViewIfNeeded();
+  await page.evaluate(() => window.scrollBy(0, window.innerHeight * 0.2));
+  await page.waitForTimeout(800);
+  await expect(etapas.nth(0)).toHaveClass(/etapa--activa/);
+  await expect(etapas.nth(4)).not.toHaveClass(/etapa--activa/);
+
+  await page.evaluate(() => window.scrollTo(0, document.querySelector('[data-proceso]').getBoundingClientRect().bottom + window.scrollY));
+  await page.waitForTimeout(1000);
+  for (let i = 0; i < 5; i++) await expect(etapas.nth(i)).toHaveClass(/etapa--activa/);
+});
+
+test('qué automatizamos: la cinta se puede pausar y las mini-interfaces se animan solas', async ({ page }, info) => {
+  await page.goto('/que-automatizamos/');
+  await expect(page.locator('html')).toHaveClass(/con-movimiento/);
+
+  // Cinta: el botón la pausa y la vuelve a poner en marcha (WCAG 2.2.2)
+  const boton = page.locator('[data-cinta-control]');
+  await expect(boton).toBeVisible();
+  await expect(boton).toHaveAttribute('aria-pressed', 'false');
+  await boton.click();
+  await expect(boton).toHaveAttribute('aria-pressed', 'true');
+  await expect(boton).toContainText('Seguir la cinta');
+  const posicion = () => page.locator('.cinta__fila').first().evaluate((el) => getComputedStyle(el.firstElementChild).transform);
+  const quieta = await posicion();
+  await page.waitForTimeout(600);
+  expect(await posicion(), 'la cinta no se mueve en pausa').toBe(quieta);
+  await boton.click();
+  await expect(boton).toHaveAttribute('aria-pressed', 'false');
+  await expect(boton).toContainText('Pausar la cinta');
+
+  // Mini-interfaces
   const celda = page.locator('.celda--reportes');
   await celda.scrollIntoViewIfNeeded();
   await page.waitForTimeout(400);
@@ -48,7 +117,7 @@ test('las mini-interfaces se animan solas en pantalla', async ({ page }, info) =
   await page.waitForTimeout(900);
   const despues = await celda.locator('.barras span').last().evaluate((el) => getComputedStyle(el).transform);
   expect(despues, 'las barras crecen').not.toBe(antes);
-  await page.locator('.automatiza').screenshot({ path: `${CAPTURAS}/${info.project.name}-mini-interfaces.png` });
+  await celda.screenshot({ path: `${CAPTURAS}/${info.project.name}-mini-interfaces.png` });
 });
 
 test('del caos al nexo: la sección se fija y los círculos forman el asterisco', async ({ page }, info) => {
@@ -99,12 +168,14 @@ test('del caos al nexo: la sección se fija y los círculos forman el asterisco'
 test.describe('con movimiento reducido', () => {
   test.use({ reducedMotion: 'reduce' });
 
-  test('no se descarga GSAP ni Lenis y el scroll es el normal', async ({ page }) => {
+  test('no se descarga GSAP ni Lenis y el scroll es el normal, en ninguna página', async ({ page }) => {
     const pedidos = [];
     page.on('request', (r) => pedidos.push(r.url()));
-    await page.goto('/');
-    await page.waitForLoadState('networkidle');
+    for (const { ruta } of PAGINAS) {
+      await page.goto(ruta);
+      await page.waitForLoadState('networkidle');
+      await expect(page.locator('html')).not.toHaveClass(/lenis/);
+    }
     expect(pedidos.filter((url) => /movimiento/.test(url))).toEqual([]);
-    await expect(page.locator('html')).not.toHaveClass(/lenis/);
   });
 });

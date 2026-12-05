@@ -1,0 +1,206 @@
+/* =========================================================
+   Cómo trabajamos: el proceso paso a paso, como una línea de
+   tiempo. Con movimiento (js/proceso.js), la línea se llena al
+   bajar, cada etapa se enciende al llegar a ella y, en pantallas
+   anchas, el número grande del costado muestra en cuál estás.
+   Sin movimiento, todo se ve encendido.
+   ========================================================= */
+
+.proceso__grid {
+  display: grid;
+  gap: var(--esp-xl);
+}
+
+.proceso__lateral .bajada-seccion {
+  margin-top: var(--esp-s);
+}
+
+/* El número grande solo tiene sentido con movimiento y en pantallas anchas */
+.proceso__numero {
+  display: none;
+}
+
+.proceso__lista {
+  --sangria: 2.75rem;
+  position: relative;
+  display: grid;
+  gap: var(--esp-xl);
+  padding: 0 0 0 var(--sangria);
+  list-style: none;
+}
+
+/* La línea: un riel fino y, encima, el tramo recorrido con el degradado.
+   --avance (de 0 a 1) lo pone js/proceso.js; sin JS queda completa. */
+.proceso__lista::before,
+.proceso__lista::after {
+  content: '';
+  position: absolute;
+  top: 0.6rem;
+  bottom: 0.6rem;
+  left: 0.6rem;
+  width: 1px;
+}
+
+.proceso__lista::before {
+  background: var(--linea-fuerte);
+}
+
+.proceso__lista::after {
+  width: 2px;
+  margin-left: -0.5px;
+  background: linear-gradient(to bottom, var(--coral), var(--lila), var(--menta));
+  transform: scaleY(var(--avance, 1));
+  transform-origin: 50% 0;
+}
+
+.etapa {
+  position: relative;
+  display: grid;
+  gap: var(--esp-xs);
+  transition: opacity var(--dur-media) var(--ease-power3-out);
+}
+
+/* El punto de cada etapa, sobre la línea */
+.etapa::before {
+  content: '';
+  position: absolute;
+  top: 0.35rem;
+  left: calc(-1 * var(--sangria) + 0.6rem - 0.5rem);
+  width: 1rem;
+  aspect-ratio: 1;
+  border: 1px solid var(--lila);
+  border-radius: 50%;
+  background: var(--lila);
+  box-shadow: 0 0 0 0.3rem var(--negro);
+  transition:
+    background-color var(--dur-media) var(--ease-power3-out),
+    border-color var(--dur-media) var(--ease-power3-out),
+    scale var(--dur-media) var(--ease-expo-out);
+}
+
+.etapa__titulo {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6em;
+  font-size: var(--titulo-s);
+  font-weight: var(--peso-titulo);
+}
+
+.etapa__numero {
+  color: var(--lila);
+  font-size: 0.6em;
+  font-weight: var(--peso-titulo-fuerte);
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.etapa__numero--demo .asterisco-icono {
+  width: 1em;
+  background: var(--degradado-borde);
+}
+
+.etapa__resumen {
+  max-width: 34ch;
+  font-size: var(--texto-l);
+  color: var(--texto-suave);
+}
+
+.etapa__detalle {
+  display: grid;
+  gap: var(--esp-s);
+  margin-top: var(--esp-2xs);
+  padding-top: var(--esp-s);
+  border-top: 1px solid var(--linea);
+}
+
+.etapa__detalle dt {
+  color: var(--lila);
+  font-size: var(--texto-s);
+  font-weight: var(--peso-texto-medio);
+}
+
+.etapa__detalle dd {
+  margin: 0.15rem 0 0;
+  max-width: 34ch;
+}
+
+/* La demo: el momento distinto del recorrido, con borde degradé */
+.etapa--demo {
+  --fondo-borde: var(--superficie);
+  padding: var(--esp-m);
+  border: 1px solid transparent;
+  border-radius: var(--radio-l);
+  background:
+    linear-gradient(var(--superficie), var(--superficie)) padding-box,
+    var(--degradado-borde) border-box;
+}
+
+/* Su punto es un asterisco con el degradado */
+.etapa--demo::before {
+  top: calc(var(--esp-m) + 0.3rem);
+  left: calc(-1 * var(--sangria) + 0.6rem - 0.65rem);
+  width: 1.3rem;
+  border: 0;
+  border-radius: 0;
+  background: var(--degradado-borde);
+  box-shadow: none;
+  -webkit-mask: url('../../assets/asterisco.svg') center / contain no-repeat;
+  mask: url('../../assets/asterisco.svg') center / contain no-repeat;
+}
+
+/* ----- Con movimiento: las etapas se encienden al llegar ----- */
+.proceso--animado .etapa:not(.etapa--activa) {
+  opacity: 0.4;
+}
+
+.proceso--animado .etapa:not(.etapa--activa)::before {
+  border-color: var(--linea-fuerte);
+  background-color: var(--negro);
+  scale: 0.7;
+}
+
+.proceso--animado .etapa--demo:not(.etapa--activa)::before {
+  background: var(--linea-fuerte);
+}
+
+@media (min-width: 640px) {
+  .etapa__detalle {
+    grid-template-columns: 1fr 1fr;
+    gap: var(--esp-m);
+  }
+}
+
+@media (min-width: 900px) {
+  .proceso__grid {
+    grid-template-columns: 5fr 7fr;
+    gap: clamp(3rem, 6vw, 7rem);
+  }
+
+  /* El costado queda fijo mientras se leen las etapas */
+  .proceso__lateral {
+    position: sticky;
+    top: 7rem;
+    align-self: start;
+  }
+
+  .con-movimiento .proceso__numero {
+    display: block;
+    margin-top: var(--esp-l);
+    overflow: hidden;
+    font-family: var(--font-titulos);
+    font-size: clamp(6rem, 2rem + 9vw, 12rem);
+    font-weight: var(--peso-titulo-fuerte);
+    letter-spacing: var(--tracking-gigante);
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .proceso__numero span {
+    display: inline-block;
+    padding-right: 0.06em; /* que el degradado no corte la última letra */
+    background: var(--degradado-borde);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+}

@@ -3,6 +3,16 @@ import { expect } from '@playwright/test';
 // Las capturas quedan en capturas/ (no se suben al repo) para revisarlas a ojo.
 export const CAPTURAS = 'capturas';
 
+// Las páginas del sitio: dirección, nombre corto (para las capturas) y su título (h1)
+export const PAGINAS = [
+  { ruta: '/', nombre: 'inicio', titulo: /Nexus/ },
+  { ruta: '/como-trabajamos/', nombre: 'como-trabajamos', titulo: /Así\s*trabajamos/ },
+  { ruta: '/que-automatizamos/', nombre: 'que-automatizamos', titulo: /Qué\s*automatizamos/ },
+  { ruta: '/contacto/', nombre: 'contacto', titulo: /Contanos\s*qué\s*te\s*frena/ },
+  { ruta: '/politica-de-privacidad.html', nombre: 'privacidad', titulo: /Política de privacidad/ },
+  { ruta: '/404.html', nombre: '404', titulo: /Esta página no existe/ },
+];
+
 /** Junta errores de consola/página (incluidas violaciones de CSP) y pedidos a otros dominios. */
 export function vigilar(page) {
   const errores = [];

@@ -14,6 +14,7 @@ uniform float uTiempo;     // segundos
 uniform vec2 uResolucion;  // píxeles del lienzo
 uniform vec2 uMouse;       // -1 a 1, suavizado; (0, 0) es el centro
 uniform float uModo;       // 0 hero, 1 banda
+uniform float uVariante;   // qué color va al frente: 0 coral (inicio), 1 lila, 2 menta, 3 coral con menta
 
 out vec4 fragColor;
 
@@ -62,6 +63,21 @@ vec2 deriva(float t, float semilla) {
   return vec2(sin(t * 0.21 + semilla * 1.7), cos(t * 0.17 + semilla * 2.3)) * 0.045;
 }
 
+// Cada página interior pone otro color al frente (las mismas combinaciones que
+// .cabecera__fondo[data-variante] en cabecera.css): el principal es la mancha
+// grande de abajo, el segundo la de arriba a la derecha y el tercero la del borde
+void paleta(out vec3 principal, out vec3 segundo, out vec3 tercero) {
+  if (uVariante < 0.5) {
+    principal = CORAL; segundo = LILA; tercero = MENTA;
+  } else if (uVariante < 1.5) {
+    principal = LILA; segundo = CORAL; tercero = MENTA;
+  } else if (uVariante < 2.5) {
+    principal = MENTA; segundo = LILA; tercero = CORAL;
+  } else {
+    principal = CORAL; segundo = MENTA; tercero = LILA;
+  }
+}
+
 vec3 hero(vec2 uv, float t) {
   // El ruido usa la proporción real del lienzo, para no estirarse
   vec2 p = vec2(uv.x * uResolucion.x / uResolucion.y, uv.y) * 1.4;
@@ -73,13 +89,18 @@ vec3 hero(vec2 uv, float t) {
   vec2 w = uv + (tinta - 0.5) * 0.24;
   vec2 m = uMouse * 0.5;
 
+  vec3 principal, segundo, tercero;
+  paleta(principal, segundo, tercero);
+  // En las páginas interiores el color va un poco más bajo: hay texto encima
+  float fuerza = uVariante < 0.5 ? 1.0 : 0.82;
+
   // Mismas capas que el CSS, de abajo hacia arriba (y = 0 es el borde de abajo)
   vec3 color = NEGRO;
-  color = mix(color, MENTA, 0.5 * mancha(w, vec2(1.02, 0.28) + deriva(t, 1.0) + m * 0.05, vec2(0.26, 0.32)));
-  color = mix(color, LILA, 0.22 * mancha(w, vec2(0.56, 0.48) + deriva(t, 2.0) + m * 0.09, vec2(0.30, 0.36)));
-  color = mix(color, LILA, 0.62 * mancha(w, vec2(0.82, 0.66) + deriva(t, 3.0) + m * 0.06, vec2(0.40, 0.52)));
-  color = mix(color, CORAL, 0.42 * mancha(w, vec2(0.40, -0.04) + deriva(t, 4.0) + m * 0.04, vec2(0.38, 0.44)));
-  color = mix(color, CORAL, 0.78 * mancha(w, vec2(0.74, 0.08) + deriva(t, 5.0) + m * 0.07, vec2(0.42, 0.48)));
+  color = mix(color, tercero, fuerza * 0.5 * mancha(w, vec2(1.02, 0.28) + deriva(t, 1.0) + m * 0.05, vec2(0.26, 0.32)));
+  color = mix(color, segundo, fuerza * 0.22 * mancha(w, vec2(0.56, 0.48) + deriva(t, 2.0) + m * 0.09, vec2(0.30, 0.36)));
+  color = mix(color, segundo, fuerza * 0.62 * mancha(w, vec2(0.82, 0.66) + deriva(t, 3.0) + m * 0.06, vec2(0.40, 0.52)));
+  color = mix(color, principal, fuerza * 0.42 * mancha(w, vec2(0.40, -0.04) + deriva(t, 4.0) + m * 0.04, vec2(0.38, 0.44)));
+  color = mix(color, principal, fuerza * 0.78 * mancha(w, vec2(0.74, 0.08) + deriva(t, 5.0) + m * 0.07, vec2(0.42, 0.48)));
   return color;
 }
 

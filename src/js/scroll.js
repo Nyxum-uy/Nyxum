@@ -32,16 +32,25 @@ export function iniciarScroll() {
 }
 
 /**
- * Links internos (#seccion): viajan suave con Lenis, actualizan la dirección
- * y dejan el foco en la sección de destino (para quien navega con teclado).
+ * Links dentro de la misma página (#seccion): viajan suave con Lenis, actualizan la
+ * dirección y dejan el foco en la sección de destino (para quien navega con teclado).
+ * Un link a la página en la que ya estás (el logo en el inicio, "Contacto" estando en
+ * Contacto) no la vuelve a cargar: sube suave hasta arriba.
  */
 function manejarAnclas(lenis) {
   const alHacerClick = (evento) => {
-    const enlace = evento.target.closest('a[href^="#"]');
+    const enlace = evento.target.closest('a[href]');
     if (!enlace || evento.defaultPrevented || evento.button !== 0) return;
     if (evento.metaKey || evento.ctrlKey || evento.shiftKey || evento.altKey) return;
+    if (enlace.target || enlace.origin !== window.location.origin || enlace.pathname !== window.location.pathname) return;
 
-    const id = enlace.getAttribute('href').slice(1);
+    if (!enlace.hash) {
+      evento.preventDefault();
+      lenis.scrollTo(0, { duration: DURACION_ANCLA, onComplete: () => enfocar(document.getElementById('contenido')) });
+      return;
+    }
+
+    const id = decodeURIComponent(enlace.hash.slice(1));
     const destino = id && document.getElementById(id);
     if (!destino) return;
 

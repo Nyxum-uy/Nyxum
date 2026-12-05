@@ -1,0 +1,235 @@
+/* =========================================================
+   Demo en 48 horas (inicio). El tramo es una regla de 0 a 48
+   horas: con movimiento (js/demo.js), el reloj cuenta y el
+   asterisco viaja de punta a punta al ritmo del scroll. Sin
+   movimiento se ve completo: 48 h y el asterisco al final.
+   ========================================================= */
+
+.demo__cabecera {
+  display: grid;
+  gap: var(--esp-m);
+}
+
+.demo__titulo {
+  max-width: 14ch;
+  font-size: var(--titulo-l);
+  font-weight: var(--peso-titulo-fuerte);
+}
+
+.demo__bajada {
+  max-width: var(--ancho-texto);
+  font-size: var(--texto-l);
+  color: var(--texto-suave);
+}
+
+/* ---------- El tramo ---------- */
+.tramo {
+  --fondo-borde: var(--superficie);
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  gap: var(--esp-m);
+  margin-top: var(--esp-xl);
+  padding: var(--esp-l) var(--esp-m) var(--esp-m);
+  border-radius: var(--radio-l);
+  overflow: hidden;
+}
+
+/* Resplandor que se enciende cuando se llega a las 48 horas */
+.tramo::before {
+  content: '';
+  position: absolute;
+  inset: auto -10% -40% 30%;
+  z-index: -1;
+  height: 120%;
+  background: radial-gradient(closest-side, rgb(205 176 242 / 0.2), rgb(244 80 46 / 0.08) 60%, transparent);
+  opacity: var(--brillo-tramo, 1);
+  transition: opacity var(--dur-larga) var(--ease-power3-out);
+}
+
+.tramo__reloj {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.05em;
+  font-family: var(--font-titulos);
+  font-size: clamp(5rem, 2.5rem + 11vw, 13rem);
+  font-weight: var(--peso-titulo-fuerte);
+  letter-spacing: var(--tracking-gigante);
+  line-height: 0.8;
+  font-variant-numeric: tabular-nums;
+}
+
+.tramo__unidad {
+  margin-top: 0.08em;
+  font-size: 0.32em;
+  letter-spacing: 0;
+  color: var(--lila);
+}
+
+/* Riel de la regla */
+.tramo__linea {
+  position: relative;
+  height: 1.5rem;
+  margin-inline: 0.75rem;
+}
+
+.tramo__linea::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--linea-fuerte);
+}
+
+/* Marcas de 12, 24 y 36 horas */
+.tramo__marcas {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  justify-content: space-evenly;
+  align-items: center;
+}
+
+.tramo__marcas span {
+  width: 1px;
+  height: 0.6rem;
+  background: var(--linea-fuerte);
+}
+
+/* Tramo recorrido: se llena con scaleX (--avance lo pone js/demo.js) */
+.tramo__relleno {
+  position: absolute;
+  top: calc(50% - 1px);
+  left: 0;
+  width: 100%;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(to right, var(--coral), var(--lila), var(--menta));
+  transform: scaleX(var(--avance, 1));
+  transform-origin: 0 50%;
+}
+
+/* El asterisco que viaja: va dentro de una capa del ancho del riel que se corre
+   de -100 % a 0 %, así el asterisco va de la punta izquierda a la derecha */
+.tramo__viajero {
+  position: absolute;
+  inset: 0;
+  transform: translateX(calc((var(--avance, 1) - 1) * 100%));
+}
+
+.tramo__viajero .asterisco-icono {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  width: 1.5rem;
+  margin: -0.75rem -0.75rem 0 0;
+  background: var(--blanco);
+  rotate: calc(var(--avance, 1) * 360deg);
+  transition: background-color var(--dur-media) var(--ease-power3-out);
+}
+
+.tramo--listo .tramo__viajero .asterisco-icono {
+  background: var(--degradado-borde);
+}
+
+.tramo__hitos {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--esp-m);
+  padding: 0;
+  list-style: none;
+}
+
+.tramo__hito {
+  display: grid;
+  gap: 0.15rem;
+  max-width: 16rem;
+  font-size: var(--texto-s);
+  color: var(--texto-suave);
+}
+
+.tramo__hito--final {
+  text-align: right;
+  transition: color var(--dur-media) var(--ease-power3-out);
+}
+
+.tramo__hora {
+  color: var(--blanco);
+  font-family: var(--font-titulos);
+  font-size: var(--texto-l);
+  font-weight: var(--peso-titulo);
+  letter-spacing: -0.01em;
+}
+
+/* Con movimiento, el final está apagado hasta que el asterisco llega */
+.tramo--animado:not(.tramo--listo) .tramo__hito--final {
+  color: var(--texto-tenue);
+}
+
+.tramo--animado:not(.tramo--listo) {
+  --brillo-tramo: 0;
+}
+
+/* ---------- Promesas y botón ---------- */
+.demo__pie {
+  display: grid;
+  gap: var(--esp-l);
+  margin-top: var(--esp-l);
+}
+
+.demo__promesas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-xs);
+  padding: 0;
+  list-style: none;
+}
+
+.demo__promesas li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.6rem 1rem;
+  border: 1px solid var(--linea-fuerte);
+  border-radius: var(--radio-pildora);
+  font-size: var(--texto-s);
+  font-weight: var(--peso-texto-medio);
+}
+
+.demo__promesas .icono {
+  width: 1.1rem;
+  color: var(--menta);
+}
+
+.demo__pie .boton {
+  justify-self: start;
+}
+
+@media (min-width: 900px) {
+  .demo__cabecera {
+    grid-template-columns: 7fr 5fr;
+    align-items: end;
+    gap: var(--esp-xl);
+  }
+
+  .tramo {
+    grid-template-columns: auto 1fr;
+    grid-template-areas:
+      'reloj linea'
+      'reloj hitos';
+    align-items: end;
+    column-gap: clamp(2rem, 5vw, 5rem);
+    padding: var(--esp-xl) var(--esp-l) var(--esp-l);
+  }
+
+  .tramo__reloj { grid-area: reloj; }
+  .tramo__linea { grid-area: linea; }
+  .tramo__hitos { grid-area: hitos; }
+
+  .demo__pie {
+    grid-template-columns: 1fr auto;
+    align-items: center;
+  }
+}

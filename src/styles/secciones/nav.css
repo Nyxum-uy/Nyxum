@@ -81,6 +81,12 @@
   display: block;
 }
 
+/* El panel tapa casi del todo lo de atrás: los links se tienen que leer aunque
+   detrás esté "Nexus" gigante (el vidrio de siempre dejaba verlo demasiado) */
+.nav__links::before {
+  background: rgb(14 14 16 / 0.95);
+}
+
 .nav__links a {
   display: block;
   padding: 0.9rem 0.25rem;
@@ -96,6 +102,25 @@
   border-bottom: 0;
 }
 
+/* La página en la que estás: en el menú mobile, en lila y con su asterisco
+   como superíndice (igual que el logo) */
+.nav__links a[aria-current='page'] {
+  position: relative;
+  color: var(--lila);
+}
+
+.nav__links a[aria-current='page']::after {
+  content: '';
+  display: inline-block;
+  width: 0.32em;
+  aspect-ratio: 1;
+  margin-left: 0.08em;
+  vertical-align: 0.55em;
+  background: currentColor;
+  -webkit-mask: url('../../assets/asterisco.svg') center / contain no-repeat;
+  mask: url('../../assets/asterisco.svg') center / contain no-repeat;
+}
+
 /* ----- Movimiento (todo en CSS, solo transform y opacity) ----- */
 @media (prefers-reduced-motion: no-preference) {
   /* Entra después del logotipo del hero */
@@ -103,6 +128,11 @@
     transform-origin: 50% 0;
     transition: transform var(--dur-media) var(--ease-expo-out);
     animation: nav-entra 1s var(--ease-expo-out) 0.7s backwards;
+  }
+
+  /* Si venís de otra página del sitio, la navegación ya estaba ahí (comun.js) */
+  .llegada-interna .nav__pildora {
+    animation: none;
   }
 
   /* Al bajar, la píldora se achica un poco (nav.js pone data-compacta) */
@@ -218,12 +248,27 @@
     color: var(--blanco);
   }
 
-  /* Link de la sección en la que estás (js/interacciones.js) */
-  .nav__links a[data-activo] {
+  /* La página en la que estás: blanca y con un asterisco chico debajo */
+  .nav__links a[aria-current='page'] {
     color: var(--blanco);
   }
 
-  /* Asterisco chico que rueda hasta debajo de ese link */
+  .nav__links a[aria-current='page']::after {
+    position: absolute;
+    bottom: 0.05rem;
+    left: 50%;
+    width: 0.4rem;
+    margin-left: -0.2rem;
+    vertical-align: baseline;
+    background: var(--lila);
+  }
+
+  /* Con movimiento, ese asterisco lo reemplaza uno que rueda hasta el link
+     que señalás con el mouse (js/interacciones.js) */
+  .nav__pildora[data-indicador] .nav__links a[aria-current='page']::after {
+    display: none;
+  }
+
   .nav__indicador {
     position: absolute;
     bottom: 0.3rem;

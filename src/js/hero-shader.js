@@ -1,4 +1,5 @@
-// Fondo vivo del hero y de la banda de marca: un solo shader con dos modos
+// Fondo vivo del hero (o de la cabecera de cada página) y de la banda de marca: un
+// solo shader con dos modos
 // (src/shaders/degradado.frag). Hay un único lienzo WebGL, que se muda a la sección
 // que esté a la vista, y deja de dibujar cuando no se ve ninguna.
 //
@@ -31,8 +32,11 @@ const ENTRE_CUADROS = TACTIL ? 1000 / 30 - 4 : 0;
 const PRUEBA = { calentamiento: 30, muestras: 60, maximo: 34 };
 
 export function iniciarShader() {
-  const fondoHero = document.querySelector('.hero__fondo');
+  // En el inicio, el hero; en las otras páginas, su cabecera (cada una con su color al
+  // frente: data-variante en el HTML)
+  const fondoHero = document.querySelector('.hero__fondo, .cabecera__fondo');
   const banda = document.querySelector('.banda');
+  const variante = Number(fondoHero?.dataset.variante ?? 0);
   if (!fondoHero) return;
 
   const canvas = document.createElement('canvas');
@@ -122,6 +126,7 @@ export function iniciarShader() {
     gl.viewport(0, 0, ancho, alto);
     gl.uniform2f(u.uResolucion, ancho, alto);
     gl.uniform1f(u.uModo, MODO[lugar]);
+    gl.uniform1f(u.uVariante, lugar === 'hero' ? variante : 0);
     // Un cuadro en el momento, para que nunca se vea el lienzo vacío
     dibujar();
   }
@@ -200,7 +205,7 @@ export function iniciarShader() {
       return retirar();
     }
     gl.useProgram(programa);
-    for (const nombre of ['uTiempo', 'uResolucion', 'uMouse', 'uModo']) u[nombre] = gl.getUniformLocation(programa, nombre);
+    for (const nombre of ['uTiempo', 'uResolucion', 'uMouse', 'uModo', 'uVariante']) u[nombre] = gl.getUniformLocation(programa, nombre);
     listo = true;
     marcar('activo');
     if (lugar) mudar(lugar);

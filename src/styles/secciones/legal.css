@@ -2,37 +2,9 @@
    Política de privacidad: página de texto, sobria y legible.
    ========================================================= */
 
-.legal-cabecera {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--esp-s);
-  padding-block: var(--esp-m);
-}
-
-.legal-cabecera__logo {
-  display: inline-flex;
-  align-items: flex-start;
-  font-family: var(--font-titulos);
-  font-size: 1.75rem;
-  font-weight: var(--peso-titulo-fuerte);
-  letter-spacing: -0.04em;
-  line-height: 1;
-  text-decoration: none;
-}
-
-.legal-cabecera__logo .asterisco-icono {
-  width: 0.42em;
-  margin-left: 0.04em;
-}
-
-.legal-cabecera a:not(.legal-cabecera__logo) {
-  font-size: var(--texto-s);
-  text-underline-offset: 0.2em;
-}
-
+/* Lugar arriba para la navegación fija */
 .legal {
-  padding-block: var(--esp-xl) var(--esp-seccion);
+  padding-block: clamp(8rem, 6.5rem + 5vw, 10rem) var(--esp-seccion);
 }
 
 .legal__titulo {

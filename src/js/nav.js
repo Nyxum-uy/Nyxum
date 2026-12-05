@@ -22,7 +22,7 @@ export function iniciarNav() {
 
   boton.addEventListener('click', () => abrir(!estaAbierto()));
 
-  // Al elegir una sección, el menú se cierra
+  // Al elegir una página, el menú se cierra
   panel.addEventListener('click', (evento) => {
     if (evento.target.closest('a')) abrir(false);
   });
@@ -49,4 +49,32 @@ export function iniciarNav() {
   const compactar = () => nav.toggleAttribute('data-compacta', window.scrollY > ACHICAR_DESDE);
   window.addEventListener('scroll', compactar, { passive: true });
   compactar();
+
+  precargarAlApuntar();
+}
+
+/**
+ * Cuando el mouse se apoya en un link a otra página del sitio (o el dedo lo empieza
+ * a tocar), el navegador ya va pidiendo esa página: al hacer click aparece al instante.
+ * Solo el HTML: los estilos y el JavaScript son los mismos para todas y ya están.
+ */
+function precargarAlApuntar() {
+  const pedidas = new Set([window.location.pathname]);
+  const ahorro = navigator.connection?.saveData;
+  if (ahorro) return;
+
+  const precargar = (evento) => {
+    const enlace = evento.target.closest?.('a[href]');
+    if (!enlace || enlace.target || enlace.origin !== window.location.origin) return;
+    if (pedidas.has(enlace.pathname)) return;
+    pedidas.add(enlace.pathname);
+    const pista = document.createElement('link');
+    pista.rel = 'prefetch';
+    pista.href = enlace.pathname;
+    document.head.append(pista);
+  };
+
+  document.addEventListener('pointerover', precargar, { passive: true });
+  document.addEventListener('touchstart', precargar, { passive: true });
+  document.addEventListener('focusin', precargar);
 }

@@ -1,0 +1,186 @@
+/* =========================================================
+   Cabecera de las páginas interiores (Cómo trabajamos, Qué
+   automatizamos, Contacto y la 404): título gigante sobre el
+   degradado de marca, cada página con su color al frente.
+   El fondo es la versión estática; encima se monta el shader
+   (js/hero-shader.js) con la misma paleta.
+   ========================================================= */
+
+.cabecera {
+  position: relative;
+  isolation: isolate;
+  padding-block: clamp(8rem, 6.5rem + 6vw, 11rem) var(--esp-xl);
+  overflow: hidden;
+}
+
+/* data-variante: 1 lila al frente, 2 menta, 3 coral (el inicio es el 0) */
+.cabecera__fondo {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  --principal: 205 176 242; /* lila */
+  --segundo: 244 80 46; /* coral */
+  --tercero: 166 227 216; /* menta */
+  background:
+    radial-gradient(42% 48% at 74% 92%, rgb(var(--principal) / 0.66), transparent 72%),
+    radial-gradient(38% 44% at 40% 104%, rgb(var(--principal) / 0.34), transparent 70%),
+    radial-gradient(40% 52% at 82% 34%, rgb(var(--segundo) / 0.5), transparent 72%),
+    radial-gradient(30% 36% at 56% 52%, rgb(var(--segundo) / 0.18), transparent 70%),
+    radial-gradient(26% 32% at 102% 72%, rgb(var(--tercero) / 0.45), transparent 72%),
+    var(--negro);
+}
+
+.cabecera__fondo[data-variante='2'] {
+  --principal: 166 227 216;
+  --segundo: 205 176 242;
+  --tercero: 244 80 46;
+}
+
+.cabecera__fondo[data-variante='3'] {
+  --principal: 244 80 46;
+  --segundo: 166 227 216;
+  --tercero: 205 176 242;
+}
+
+/* Grano de película, encima del shader (como en el hero del inicio) */
+.cabecera__fondo::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: url('../../assets/grano.png') repeat;
+  background-size: 128px;
+  opacity: 0.24;
+  /* El grano también se apaga abajo: si no, corta en seco contra el negro */
+  -webkit-mask-image: linear-gradient(to bottom, #000 62%, transparent);
+  mask-image: linear-gradient(to bottom, #000 62%, transparent);
+}
+
+/* Fundido hacia el negro del resto de la página */
+.cabecera__fondo::before {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 1;
+  height: 30%;
+  background: linear-gradient(to bottom, transparent, var(--negro));
+}
+
+/* Lienzo del shader: aparece con un fundido encima del degradado estático */
+.cabecera__fondo .shader {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 1.4s var(--ease-power3-out);
+}
+
+.cabecera__fondo .shader--listo {
+  opacity: 1;
+}
+
+.cabecera__titulo {
+  max-width: 12ch;
+  /* "automatizamos" tiene que entrar en el ancho del celular */
+  font-size: min(var(--titulo-xl), 12.5vw);
+  font-weight: var(--peso-titulo-fuerte);
+  letter-spacing: var(--tracking-gigante);
+  line-height: 0.9;
+}
+
+.cabecera__bajada {
+  max-width: 32rem;
+  margin-top: var(--esp-m);
+  font-size: var(--texto-l);
+  color: var(--texto-suave);
+}
+
+/* ---------- Entrada ----------
+   En CSS, como el hero del inicio: arranca con la primera pintura. Se mueve con la
+   propiedad translate (y no transform) para no pisar el parallax de GSAP. */
+@media (prefers-reduced-motion: no-preference) {
+  .cabecera__fondo {
+    animation: cabecera-fondo 1.6s var(--ease-power3-out) backwards;
+  }
+
+  .cabecera__palabra {
+    display: inline-block;
+    animation: cabecera-palabra 1.2s var(--ease-expo-out) backwards;
+  }
+
+  .cabecera__palabra:nth-child(1) { animation-delay: 0.08s; }
+  .cabecera__palabra:nth-child(2) { animation-delay: 0.16s; }
+  .cabecera__palabra:nth-child(3) { animation-delay: 0.24s; }
+  .cabecera__palabra:nth-child(4) { animation-delay: 0.32s; }
+
+  .cabecera__bajada,
+  .perdida__acciones {
+    animation: cabecera-subir 1s var(--ease-expo-out) 0.5s backwards;
+  }
+
+  .perdida__acciones {
+    animation-delay: 0.62s;
+  }
+}
+
+@keyframes cabecera-fondo {
+  from { opacity: 0; }
+}
+
+@keyframes cabecera-palabra {
+  from {
+    opacity: 0;
+    filter: blur(16px);
+    translate: 0 18%;
+  }
+}
+
+@keyframes cabecera-subir {
+  from {
+    opacity: 0;
+    translate: 0 1.25rem;
+  }
+}
+
+/* ---------- Página no encontrada ---------- */
+.cabecera--perdida {
+  display: grid;
+  align-items: end;
+  min-height: 100svh;
+}
+
+.perdida__asterisco {
+  display: block;
+  width: clamp(4rem, 3rem + 5vw, 8rem);
+  margin-bottom: var(--esp-l);
+  background: var(--degradado-borde);
+}
+
+.perdida__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-xs);
+  margin-top: var(--esp-l);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .perdida__asterisco {
+    animation:
+      cabecera-asterisco 1.4s var(--ease-expo-out) backwards,
+      girar-lento 24s linear 1.4s infinite;
+  }
+}
+
+@keyframes cabecera-asterisco {
+  from {
+    opacity: 0;
+    transform: rotate(-135deg) scale(0.4);
+  }
+}
+
+@keyframes girar-lento {
+  to {
+    transform: rotate(360deg);
+  }
+}

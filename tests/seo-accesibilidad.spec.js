@@ -1,29 +1,30 @@
 import { test, expect } from '@playwright/test';
-import { CAPTURAS } from './utilidades.js';
+import { CAPTURAS, PAGINAS } from './utilidades.js';
+
+const meta = (page, selector) => page.locator(selector).getAttribute('content');
 
 test('buscadores y vista previa al compartir: título, descripción, canonical y Open Graph', async ({ page, request }) => {
   await page.goto('/');
   await expect(page).toHaveTitle('Nexus* · Lo repetitivo, resuelto.');
   await expect(page.locator('html')).toHaveAttribute('lang', 'es-UY');
 
-  const meta = (selector) => page.locator(selector).getAttribute('content');
-  expect((await meta('meta[name="description"]')).length).toBeGreaterThan(70);
+  expect((await meta(page, 'meta[name="description"]')).length).toBeGreaterThan(70);
 
   // Las direcciones van completas (las redes no entienden rutas relativas)
   const canonical = await page.locator('link[rel="canonical"]').getAttribute('href');
   expect(canonical).toMatch(/^https?:\/\/[^/]+\/$/);
-  expect(await meta('meta[property="og:url"]')).toBe(canonical);
-  expect(await meta('meta[property="og:title"]')).toContain('Nexus*');
-  expect(await meta('meta[name="twitter:card"]')).toBe('summary_large_image');
+  expect(await meta(page, 'meta[property="og:url"]')).toBe(canonical);
+  expect(await meta(page, 'meta[property="og:title"]')).toContain('Nexus*');
+  expect(await meta(page, 'meta[name="twitter:card"]')).toBe('summary_large_image');
 
   // La imagen existe, es liviana (WhatsApp no muestra las muy pesadas) y mide 1200 × 630
-  const imagen = await meta('meta[property="og:image"]');
+  const imagen = await meta(page, 'meta[property="og:image"]');
   expect(imagen).toMatch(/^https?:\/\/.+\/og-nexus\.jpg$/);
   const respuesta = await request.get(new URL(imagen).pathname);
   expect(respuesta.ok()).toBe(true);
   expect(respuesta.headers()['content-type']).toContain('image/jpeg');
   expect((await respuesta.body()).length).toBeLessThan(300_000);
-  expect(await meta('meta[property="og:image:width"]')).toBe('1200');
+  expect(await meta(page, 'meta[property="og:image:width"]')).toBe('1200');
 
   // Ícono para guardar el sitio en el celular
   const icono = await page.locator('link[rel="apple-touch-icon"]').getAttribute('href');
@@ -36,24 +37,64 @@ test('buscadores y vista previa al compartir: título, descripción, canonical y
   expect(datos.url).toBe(canonical);
 });
 
-test('un solo h1 y los títulos sin saltar niveles', async ({ page }) => {
-  await page.goto('/');
-  const niveles = await page.locator('h1, h2, h3, h4').evaluateAll((titulos) => titulos.map((t) => Number(t.tagName[1])));
-  expect(niveles.filter((n) => n === 1)).toHaveLength(1);
-  niveles.forEach((nivel, i) => {
-    if (i > 0) expect(nivel - niveles[i - 1], `título ${i} salta de h${niveles[i - 1]} a h${nivel}`).toBeLessThanOrEqual(1);
-  });
+test('cada página tiene su propio título, descripción y dirección', async ({ page }) => {
+  const titulos = new Set();
+  const descripciones = new Set();
+  for (const { ruta } of PAGINAS) {
+    await page.goto(ruta);
+    const titulo = await page.title();
+    const descripcion = await meta(page, 'meta[name="description"]');
+    expect(titulo, `${ruta} sin título`).toContain('Nexus*');
+    expect(descripcion?.length, `${ruta} sin descripción`).toBeGreaterThan(50);
+    titulos.add(titulo);
+    descripciones.add(descripcion);
+
+    if (ruta === '/404.html') {
+      // La 404 no se indexa ni tiene dirección propia
+      await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
+      continue;
+    }
+    const canonical = await page.locator('link[rel="canonical"]').getAttribute('href');
+    expect(new URL(canonical).pathname, `canonical de ${ruta}`).toBe(ruta);
+    expect(await meta(page, 'meta[property="og:url"]')).toBe(canonical);
+    expect(await meta(page, 'meta[property="og:image"]')).toMatch(/^https?:\/\/.+\/og-nexus\.jpg$/);
+  }
+  expect(titulos.size, 'títulos repetidos').toBe(PAGINAS.length);
+  expect(descripciones.size, 'descripciones repetidas').toBe(PAGINAS.length);
+});
+
+test('en cada página, un solo h1 y los títulos sin saltar niveles', async ({ page }) => {
+  for (const { ruta } of PAGINAS) {
+    await page.goto(ruta);
+    const niveles = await page.locator('h1, h2, h3, h4').evaluateAll((titulos) => titulos.map((t) => Number(t.tagName[1])));
+    expect(niveles.filter((n) => n === 1), `${ruta}: cantidad de h1`).toHaveLength(1);
+    niveles.forEach((nivel, i) => {
+      if (i > 0) expect(nivel - niveles[i - 1], `${ruta}: título ${i} salta de h${niveles[i - 1]} a h${nivel}`).toBeLessThanOrEqual(1);
+    });
+  }
 });
 
 test('con teclado, lo primero es "Saltar al contenido" y lleva al contenido', async ({ page }, info) => {
   test.skip(info.project.name === 'mobile', 'en el celular no hay teclado');
-  await page.goto('/');
-  await page.keyboard.press('Tab');
-  const saltar = page.getByRole('link', { name: 'Saltar al contenido' });
-  await expect(saltar).toBeFocused();
-  await expect(saltar).toBeInViewport();
+  for (const ruta of ['/', '/contacto/']) {
+    await page.goto(ruta);
+    await page.keyboard.press('Tab');
+    const saltar = page.getByRole('link', { name: 'Saltar al contenido' });
+    await expect(saltar).toBeFocused();
+    await expect(saltar).toBeInViewport();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('#contenido')).toBeFocused({ timeout: 3000 });
+  }
+});
+
+test('las preguntas frecuentes se abren con teclado', async ({ page }, info) => {
+  test.skip(info.project.name === 'mobile', 'en el celular no hay teclado');
+  await page.goto('/como-trabajamos/');
+  const pregunta = page.locator('details.pregunta').nth(1);
+  await pregunta.locator('summary').focus();
   await page.keyboard.press('Enter');
-  await expect(page.locator('#contenido')).toBeFocused({ timeout: 3000 });
+  await expect(pregunta).toHaveAttribute('open', '');
+  await expect(pregunta.locator('.pregunta__respuesta')).toBeVisible();
 });
 
 test.describe('con alto contraste (colores forzados)', () => {

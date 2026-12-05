@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="es-UY">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Qué automatizamos · Nexus*</title>
+    <meta
+      name="description"
+      content="Reservas y turnos, reportes, mails y mensajes, planillas y stock: ejemplos de tareas repetitivas que Nexus convierte en procesos que se hacen solos."
+    />
+    <meta name="theme-color" content="#0B0B0C" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="canonical" href="__SITIO__/que-automatizamos/" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_UY" />
+    <meta property="og:site_name" content="Nexus*" />
+    <meta property="og:url" content="__SITIO__/que-automatizamos/" />
+    <meta property="og:title" content="Qué automatizamos · Nexus*" />
+    <meta property="og:description" content="Si lo hacés todas las semanas igual, se puede automatizar." />
+    <meta property="og:image" content="__SITIO__/og-nexus.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Nexus*: lo repetitivo, resuelto." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="module" src="/src/paginas/que-automatizamos.js"></script>
+  </head>
+  <body data-pagina="que-automatizamos">
+    <!-- parcial: nav -->
+
+    <main id="contenido">
+      <!-- ===================== Cabecera con la cinta de tareas repetitivas ===================== -->
+      <section class="cabecera cabecera--cinta" aria-labelledby="automatiza-titulo">
+        <div class="cabecera__fondo" data-variante="2" aria-hidden="true"></div>
+        <div class="contenedor cabecera__contenido">
+          <h1 class="cabecera__titulo" id="automatiza-titulo"><span class="cabecera__palabra">Qué</span> <span class="cabecera__palabra">automatizamos</span></h1>
+          <p class="cabecera__bajada">Si lo hacés todas las semanas igual, se puede automatizar.</p>
+          <!-- Pausar la cinta (js/cinta.js): todo lo que se mueve solo tiene que poder frenarse -->
+          <button class="cinta__control" type="button" aria-pressed="false" data-cinta-control>
+            <span class="icono icono--pausa" aria-hidden="true"></span><span data-cinta-texto>Pausar la cinta</span>
+          </button>
+        </div>
+
+        <!-- Tareas que se repiten, en una cinta que no termina nunca. Cada fila va dos
+             veces seguidas para que el loop no tenga corte; la copia es solo visual. -->
+        <div class="cinta" data-cinta>
+          <div class="cinta__fila">
+            <ul class="cinta__grupo" aria-label="Tareas repetitivas que se pueden automatizar">
+              <li><span class="icono icono--planilla" aria-hidden="true"></span>Pasar las ventas a una planilla</li>
+              <li><span class="icono icono--calendario" aria-hidden="true"></span>Confirmar turnos</li>
+              <li><span class="icono icono--chat" aria-hidden="true"></span>Responder la misma consulta</li>
+              <li><span class="icono icono--mail" aria-hidden="true"></span>Mandar el reporte del lunes</li>
+              <li><span class="icono icono--factura" aria-hidden="true"></span>Armar facturas</li>
+              <li><span class="icono icono--alerta" aria-hidden="true"></span>Avisar que falta stock</li>
+              <li><span class="icono icono--reloj" aria-hidden="true"></span>Recordar citas</li>
+              <li><span class="icono icono--responder" aria-hidden="true"></span>Contestar mensajes fuera de hora</li>
+            </ul>
+            <ul class="cinta__grupo" aria-hidden="true">
+              <li><span class="icono icono--planilla"></span>Pasar las ventas a una planilla</li>
+              <li><span class="icono icono--calendario"></span>Confirmar turnos</li>
+              <li><span class="icono icono--chat"></span>Responder la misma consulta</li>
+              <li><span class="icono icono--mail"></span>Mandar el reporte del lunes</li>
+              <li><span class="icono icono--factura"></span>Armar facturas</li>
+              <li><span class="icono icono--alerta"></span>Avisar que falta stock</li>
+              <li><span class="icono icono--reloj"></span>Recordar citas</li>
+              <li><span class="icono icono--responder"></span>Contestar mensajes fuera de hora</li>
+            </ul>
+          </div>
+          <div class="cinta__fila cinta__fila--inversa">
+            <ul class="cinta__grupo" aria-label="Más tareas repetitivas">
+              <li><span class="icono icono--carpeta" aria-hidden="true"></span>Copiar datos de un sistema a otro</li>
+              <li><span class="icono icono--pdf" aria-hidden="true"></span>Generar los mismos PDF</li>
+              <li><span class="icono icono--calendario" aria-hidden="true"></span>Llevar la agenda del equipo</li>
+              <li><span class="icono icono--chat" aria-hidden="true"></span>Avisar al equipo de cada pedido</li>
+              <li><span class="icono icono--planilla" aria-hidden="true"></span>Juntar números de varias planillas</li>
+              <li><span class="icono icono--carpeta" aria-hidden="true"></span>Guardar cada archivo en su carpeta</li>
+              <li><span class="icono icono--check" aria-hidden="true"></span>Cargar pedidos a mano</li>
+              <li><span class="icono icono--mail" aria-hidden="true"></span>Reenviar el mismo mail</li>
+            </ul>
+            <ul class="cinta__grupo" aria-hidden="true">
+              <li><span class="icono icono--carpeta"></span>Copiar datos de un sistema a otro</li>
+              <li><span class="icono icono--pdf"></span>Generar los mismos PDF</li>
+              <li><span class="icono icono--calendario"></span>Llevar la agenda del equipo</li>
+              <li><span class="icono icono--chat"></span>Avisar al equipo de cada pedido</li>
+              <li><span class="icono icono--planilla"></span>Juntar números de varias planillas</li>
+              <li><span class="icono icono--carpeta"></span>Guardar cada archivo en su carpeta</li>
+              <li><span class="icono icono--check"></span>Cargar pedidos a mano</li>
+              <li><span class="icono icono--mail"></span>Reenviar el mismo mail</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================== Cuatro ejemplos, con su mini-interfaz animada ===================== -->
+      <section class="automatiza seccion" aria-labelledby="ejemplos-titulo">
+        <div class="contenedor">
+          <div class="automatiza__cabecera">
+            <h2 class="titulo-seccion" id="ejemplos-titulo" data-revelar="palabras">Algunos ejemplos.</h2>
+            <p class="bajada-seccion" data-revelar="bloque">Así se ve una tarea de todos los días cuando se hace sola. Los datos son de ejemplo.</p>
+          </div>
+
+          <div class="automatiza__lista">
+            <article class="celda celda--reservas" id="reservas">
+              <div class="celda__escena">
+                <div class="mini" role="img" aria-label="Ejemplo: una agenda semanal donde se confirma un turno y sale un mail automático al cliente.">
+                  <div class="mini__cabecera"><span class="mini__titulo">Agenda</span><span class="mini__dato">Semana 14</span></div>
+                  <div class="agenda">
+                    <span class="agenda__dia">Lun</span><span class="agenda__dia">Mar</span><span class="agenda__dia">Mié</span><span class="agenda__dia">Jue</span><span class="agenda__dia">Vie</span>
+                    <span class="agenda__turno agenda__turno--ocupado"></span><span class="agenda__turno"></span><span class="agenda__turno agenda__turno--ocupado"></span><span class="agenda__turno"></span><span class="agenda__turno agenda__turno--ocupado"></span>
+                    <span class="agenda__turno"></span><span class="agenda__turno agenda__turno--ocupado"></span><span class="agenda__turno agenda__turno--confirmado"><span class="agenda__marca">10:30</span></span><span class="agenda__turno agenda__turno--ocupado"></span><span class="agenda__turno"></span>
+                    <span class="agenda__turno agenda__turno--ocupado"></span><span class="agenda__turno"></span><span class="agenda__turno"></span><span class="agenda__turno agenda__turno--ocupado"></span><span class="agenda__turno agenda__turno--ocupado"></span>
+                    <span class="agenda__turno"></span><span class="agenda__turno agenda__turno--ocupado"></span><span class="agenda__turno"></span><span class="agenda__turno"></span><span class="agenda__turno agenda__turno--ocupado"></span>
+                  </div>
+                  <div class="mini__aviso"><span class="icono icono--mail" aria-hidden="true"></span><span>Tu turno está confirmado</span><span class="chip chip--ok">Enviado ✓</span></div>
+                </div>
+              </div>
+              <div class="celda__cuerpo">
+                <h3 class="celda__titulo">Reservas y turnos</h3>
+                <p class="celda__texto">Tus clientes reservan solos y la confirmación les llega al instante.</p>
+                <ul class="celda__lista">
+                  <li>Reservas que se anotan solas en tu agenda.</li>
+                  <li>Confirmación y recordatorio automáticos para cada cliente.</li>
+                  <li>Un aviso cuando alguien cancela, para ofrecer ese lugar.</li>
+                </ul>
+              </div>
+            </article>
+
+            <article class="celda celda--reportes" id="reportes">
+              <div class="celda__escena">
+                <div class="mini" role="img" aria-label="Ejemplo: un gráfico de ventas de la semana que se arma solo y se envía al dueño.">
+                  <div class="mini__cabecera"><span class="mini__titulo">Ventas de la semana</span><span class="mini__dato">Lun a Dom</span></div>
+                  <div class="barras"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+                  <div class="barras__dias"><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span></div>
+                  <div class="mini__aviso"><span class="icono icono--mail" aria-hidden="true"></span><span>Reporte semanal</span><span class="chip chip--ok">Enviado al dueño ✓</span></div>
+                </div>
+              </div>
+              <div class="celda__cuerpo">
+                <h3 class="celda__titulo">Reportes automáticos</h3>
+                <p class="celda__texto">Los números de la semana se arman solos y te llegan al mail.</p>
+                <ul class="celda__lista">
+                  <li>Ventas, gastos o turnos resumidos sin armar la planilla a mano.</li>
+                  <li>El reporte te llega el día y a la hora que elijas.</li>
+                  <li>Números de varias planillas, juntos en un solo lugar.</li>
+                </ul>
+              </div>
+            </article>
+
+            <article class="celda celda--mensajes" id="mensajes">
+              <div class="celda__escena">
+                <div class="mini" role="img" aria-label="Ejemplo: una bandeja de entrada donde las consultas de siempre se responden solas y lo importante queda arriba.">
+                  <div class="mini__cabecera"><span class="mini__titulo">Bandeja</span><span class="mini__dato">4 nuevos</span></div>
+                  <ul class="bandeja">
+                    <li class="bandeja__fila bandeja__fila--importante"><span class="bandeja__avatar">C</span><span class="bandeja__asunto">Reclamo por un pedido<small>Cliente 312</small></span><span class="chip chip--alerta">Para revisar</span></li>
+                    <li class="bandeja__fila"><span class="bandeja__avatar">C</span><span class="bandeja__asunto">Consulta de precios<small>Cliente 128</small></span><span class="chip chip--ok">Respondido</span></li>
+                    <li class="bandeja__fila"><span class="bandeja__avatar">C</span><span class="bandeja__asunto">Pedido de turno<small>Cliente 74</small></span><span class="chip chip--ok">Respondido</span></li>
+                    <li class="bandeja__fila"><span class="bandeja__avatar">P</span><span class="bandeja__asunto">Factura de proveedor<small>Proveedor B</small></span><span class="chip">Archivado</span></li>
+                  </ul>
+                </div>
+              </div>
+              <div class="celda__cuerpo">
+                <h3 class="celda__titulo">Mails y mensajes</h3>
+                <p class="celda__texto">Las consultas de siempre se responden solas. Las importantes quedan arriba.</p>
+                <ul class="celda__lista">
+                  <li>Respuestas automáticas a las preguntas de siempre.</li>
+                  <li>Los mensajes se ordenan solos: lo urgente queda primero.</li>
+                  <li>Cada consulta le llega a la persona que corresponde.</li>
+                </ul>
+              </div>
+            </article>
+
+            <article class="celda celda--planillas" id="planillas">
+              <div class="celda__escena">
+                <div class="mini" role="img" aria-label="Ejemplo: una planilla de stock que se completa sola con las ventas del día.">
+                  <div class="mini__cabecera"><span class="mini__titulo">Stock</span><span class="mini__dato">Hace 1 min</span></div>
+                  <div class="planilla">
+                    <span class="planilla__encabezado">Producto</span><span class="planilla__encabezado">Stock</span><span class="planilla__encabezado">Estado</span>
+                    <span class="planilla__producto">Producto A</span><span>24</span><span><span class="chip chip--ok">Al día</span></span>
+                    <span class="planilla__producto">Producto B</span><span>3</span><span><span class="chip chip--alerta">Reponer</span></span>
+                    <span class="planilla__producto">Producto C</span><span>12</span><span><span class="chip chip--ok">Al día</span></span>
+                    <span class="planilla__producto planilla__nueva">Producto D</span><span class="planilla__nueva">18</span><span class="planilla__nueva"><span class="chip chip--lila">Recién cargado</span></span>
+                  </div>
+                </div>
+              </div>
+              <div class="celda__cuerpo">
+                <h3 class="celda__titulo">Planillas y stock</h3>
+                <p class="celda__texto">Cada venta descuenta stock y te llega un aviso antes de quedarte sin nada.</p>
+                <ul class="celda__lista">
+                  <li>Las planillas se completan solas, sin copiar y pegar.</li>
+                  <li>Un aviso cuando un producto está por terminarse.</li>
+                  <li>Los datos pasan de un sistema a otro sin cargarlos dos veces.</li>
+                </ul>
+              </div>
+            </article>
+          </div>
+
+          <p class="automatiza__otro" data-revelar="bloque">
+            ¿Lo tuyo no está acá? <a href="/contacto/">Contanos qué tarea se repite</a> y vemos si se puede automatizar.
+          </p>
+        </div>
+      </section>
+
+      <!-- parcial: cierre -->
+    </main>
+
+    <!-- parcial: pie -->
+  </body>
+</html>

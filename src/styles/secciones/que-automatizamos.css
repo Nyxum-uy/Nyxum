@@ -1,6 +1,8 @@
 /* =========================================================
-   5.6 Qué automatizamos: grilla 2x2 con divisores finos y
-   una mini-interfaz hecha en HTML/CSS en cada celda.
+   Qué automatizamos (página): cuatro ejemplos, cada uno con su
+   mini-interfaz hecha en HTML/CSS (js/ui-mocks.js la anima en
+   loop mientras se ve) y una lista de lo que se puede hacer.
+   En pantallas anchas van en zigzag: escena y texto se alternan.
    ========================================================= */
 
 .automatiza__cabecera {
@@ -8,28 +10,24 @@
   gap: var(--esp-m);
 }
 
-.automatiza__grilla {
+.automatiza__lista {
   display: grid;
   margin-top: var(--esp-xl);
 }
 
 .celda {
   display: grid;
-  align-content: start;
-  gap: var(--esp-s);
-  padding-block: var(--esp-l);
-  border-bottom: 1px solid var(--linea);
-}
-
-.celda:last-child {
-  border-bottom: 0;
+  gap: var(--esp-l);
+  padding-block: var(--esp-xl);
+  border-top: 1px solid var(--linea);
+  /* Al llegar desde un link con #reservas, etc., que no quede debajo de la navegación */
+  scroll-margin-top: 5rem;
 }
 
 .celda__escena {
   display: grid;
   place-items: center;
-  min-height: 20rem; /* igual en todas las celdas, para que los títulos queden alineados */
-  margin-bottom: var(--esp-xs);
+  min-height: 20rem;
   padding: var(--esp-m) var(--esp-s);
   border-radius: var(--radio-l);
   background: radial-gradient(60% 65% at 50% 62%, var(--brillo, rgb(244 80 46 / 0.16)), transparent);
@@ -39,14 +37,62 @@
 .celda--mensajes .celda__escena { --brillo: rgb(166 227 216 / 0.12); }
 .celda--planillas .celda__escena { --brillo: rgb(205 176 242 / 0.14); }
 
+.celda__cuerpo {
+  display: grid;
+  align-content: center;
+  gap: var(--esp-s);
+}
+
 .celda__titulo {
-  font-size: var(--titulo-s);
+  font-size: var(--titulo-m);
   font-weight: var(--peso-titulo);
 }
 
 .celda__texto {
-  max-width: 36ch;
+  max-width: 34ch;
+  font-size: var(--texto-l);
   color: var(--texto-suave);
+}
+
+/* Lo que se puede hacer, con un check menta */
+.celda__lista {
+  display: grid;
+  gap: 0.65rem;
+  max-width: 40ch;
+  margin-top: var(--esp-2xs);
+  padding: 0;
+  list-style: none;
+}
+
+.celda__lista li {
+  display: flex;
+  gap: 0.65rem;
+}
+
+.celda__lista li::before {
+  content: '';
+  flex-shrink: 0;
+  align-self: flex-start; /* junto al primer renglón */
+  width: 1.15rem;
+  aspect-ratio: 1;
+  margin-top: 0.2em;
+  background: var(--menta);
+  -webkit-mask: url('../../assets/iconos/check.svg') center / contain no-repeat;
+  mask: url('../../assets/iconos/check.svg') center / contain no-repeat;
+}
+
+.automatiza__otro {
+  margin-top: var(--esp-l);
+  padding-top: var(--esp-l);
+  border-top: 1px solid var(--linea);
+  font-size: var(--texto-l);
+  color: var(--texto-suave);
+}
+
+.automatiza__otro a {
+  color: var(--blanco);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
 }
 
 @media (min-width: 900px) {
@@ -55,31 +101,22 @@
     align-items: end;
   }
 
-  .automatiza__grilla {
-    grid-template-columns: 1fr 1fr;
-  }
-
   .celda {
-    padding: var(--esp-l) clamp(1.5rem, 3.5vw, 3.5rem);
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: clamp(3rem, 6vw, 7rem);
   }
 
-  .celda:nth-child(odd) {
-    padding-left: 0;
-    border-right: 1px solid var(--linea);
+  /* Zigzag: en las pares, la escena va a la derecha */
+  .celda:nth-child(even) .celda__escena {
+    order: 2;
   }
 
-  .celda:nth-child(even) {
-    padding-right: 0;
-  }
-
-  .celda:nth-child(-n + 2) {
-    border-bottom: 1px solid var(--linea);
-  }
-
-  .celda:nth-child(n + 3) {
-    border-bottom: 0;
+  .celda__escena {
+    min-height: 24rem;
   }
 }
+
 
 /* ---------- Mini-interfaz: agenda ---------- */
 .agenda {

@@ -10,6 +10,7 @@ const MARGEN = '25% 0px 60% 0px'; // se arma un poco antes de entrar, de arriba 
 /**
  * Devuelve alAcercarse(seccion, iniciar): corre iniciar(seccion) una sola vez,
  * dentro del contexto de gsap.matchMedia (así se deshace junto con todo lo demás).
+ * Si seccion no existe en esta página, no hace nada.
  */
 export function crearObservador(contexto) {
   const tareas = new Map();
@@ -21,7 +22,12 @@ export function crearObservador(contexto) {
         observador.unobserve(entrada.target);
         const pendientes = tareas.get(entrada.target) ?? [];
         tareas.delete(entrada.target);
-        contexto.add(() => pendientes.forEach((iniciar) => iniciar(entrada.target)));
+        // Si iniciar devuelve una función, se llama al deshacer (para volver atrás
+        // lo que no es de GSAP: clases, variables CSS, textos)
+        contexto.add(() => {
+          const deshacer = pendientes.map((iniciar) => iniciar(entrada.target)).filter((f) => typeof f === 'function');
+          return () => deshacer.forEach((f) => f());
+        });
       }
     },
     { rootMargin: MARGEN },
@@ -41,3 +47,13 @@ export function crearObservador(contexto) {
 
 /** true si el elemento ya quedó arriba de la pantalla (no tiene sentido "revelarlo"). */
 export const yaPaso = (elemento) => elemento.getBoundingClientRect().bottom < 0;
+
+/**
+ * true si el elemento ya se está viendo. Pasa al cargar una página con algo para
+ * revelar ya a la vista (por ejemplo, el costado del formulario de Contacto): eso
+ * se deja como está, porque esconderlo para mostrarlo de nuevo sería un parpadeo.
+ */
+export const yaSeVe = (elemento) => {
+  const caja = elemento.getBoundingClientRect();
+  return caja.top < window.innerHeight && caja.bottom > 0;
+};

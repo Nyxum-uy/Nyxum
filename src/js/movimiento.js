@@ -1,4 +1,5 @@
-// Todo el movimiento del sitio. Se carga aparte desde main.js.
+// Todo el movimiento del sitio. Se carga aparte desde comun.js, en todas las páginas:
+// cada parte busca lo suyo y, si en esta página no está, no hace nada.
 //
 // gsap.matchMedia() arma cada parte solo cuando corresponde y la deshace sola
 // si cambia la condición: si la persona activa "reducir movimiento" con la
@@ -13,6 +14,8 @@ import { iniciarScroll } from './scroll.js';
 import { iniciarCaos } from './asterisco-scroll.js';
 import { iniciarReveals, parallaxPasos, pasosMobile } from './reveals.js';
 import { iniciarMiniUIs } from './ui-mocks.js';
+import { iniciarDemo } from './demo.js';
+import { iniciarProceso } from './proceso.js';
 import { iniciarInteracciones } from './interacciones.js';
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
@@ -37,6 +40,8 @@ export function iniciarMovimiento() {
     const alAcercarse = crearObservador(contexto);
     iniciarReveals(alAcercarse);
     iniciarMiniUIs(alAcercarse);
+    iniciarDemo(alAcercarse);
+    iniciarProceso(alAcercarse);
     return () => {
       alAcercarse.dejar();
       deshacerCaos?.();
@@ -44,16 +49,18 @@ export function iniciarMovimiento() {
     };
   });
 
-  // Tarjetas de "Así trabajamos": flotan con parallax en pantallas grandes;
-  // en mobile, apiladas, solo aparecen
-  const pasos = document.querySelector('#como-trabajamos');
-  const segun = (iniciar) => (contexto) => {
-    const alAcercarse = crearObservador(contexto);
-    alAcercarse(pasos, iniciar);
-    return () => alAcercarse.dejar();
-  };
-  mm.add(`${CON_MOVIMIENTO} and (min-width: 1024px)`, segun(parallaxPasos));
-  mm.add(`${CON_MOVIMIENTO} and (max-width: 1023px)`, segun(pasosMobile));
+  // Tarjetas de "Así trabajamos" (cabecera de Cómo trabajamos): flotan con parallax
+  // en pantallas grandes; en mobile, apiladas, solo aparecen
+  const pasos = document.querySelector('.pasos');
+  if (pasos) {
+    const segun = (iniciar) => (contexto) => {
+      const alAcercarse = crearObservador(contexto);
+      alAcercarse(pasos, iniciar);
+      return () => alAcercarse.dejar();
+    };
+    mm.add(`${CON_MOVIMIENTO} and (min-width: 1024px)`, segun(parallaxPasos));
+    mm.add(`${CON_MOVIMIENTO} and (max-width: 1023px)`, segun(pasosMobile));
+  }
 
   // Interacciones (asterisco, "Nexus", botones, tarjetas): se rearman si aparece o
   // desaparece el mouse, o si la pantalla cruza el ancho en que la navegación

@@ -1,0 +1,55 @@
+/* =========================================================
+   Cierre de las páginas: la invitación a escribirnos.
+   Título grande a la izquierda; texto, botón y mail a la derecha.
+   ========================================================= */
+
+.cierre__grid {
+  display: grid;
+  gap: var(--esp-l);
+}
+
+.cierre__titulo {
+  max-width: 10ch;
+  font-size: var(--titulo-xl);
+  font-weight: var(--peso-titulo-fuerte);
+  letter-spacing: var(--tracking-gigante);
+  line-height: 0.9;
+}
+
+.cierre__texto {
+  display: grid;
+  align-content: end;
+  gap: var(--esp-m);
+}
+
+.cierre__bajada {
+  max-width: 30rem;
+  font-size: var(--texto-l);
+  color: var(--texto-suave);
+}
+
+.cierre__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--esp-s) var(--esp-m);
+}
+
+.cierre__mail {
+  color: var(--texto-suave);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  transition: color var(--dur-corta) var(--ease-power3-out);
+}
+
+.cierre__mail:hover {
+  color: var(--blanco);
+}
+
+@media (min-width: 900px) {
+  .cierre__grid {
+    grid-template-columns: 7fr 5fr;
+    align-items: end;
+    gap: var(--esp-xl);
+  }
+}

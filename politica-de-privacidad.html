@@ -20,15 +20,12 @@
     <meta property="og:title" content="Política de privacidad · Nexus*" />
     <meta property="og:image" content="__SITIO__/og-nexus.jpg" />
     <meta name="twitter:card" content="summary_large_image" />
-    <script type="module" src="/src/legal.js"></script>
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <script type="module" src="/src/paginas/privacidad.js"></script>
   </head>
-  <body>
-    <a class="saltar" href="#contenido">Saltar al contenido</a>
-
-    <header class="contenedor legal-cabecera">
-      <a class="legal-cabecera__logo" href="/" aria-label="Nexus, ir al inicio">Nexus<span class="asterisco-icono" aria-hidden="true"></span></a>
-      <a href="/">Volver al inicio</a>
-    </header>
+  <body data-pagina="privacidad">
+    <!-- parcial: nav -->
 
     <main class="contenedor legal" id="contenido">
       <h1 class="legal__titulo">Política de privacidad</h1>
@@ -59,7 +56,7 @@
 
         <h2>Para qué los usamos</h2>
         <p>
-          Solo para responderte y, si querés, coordinar una charla. No los usamos para publicidad, no los
+          Solo para responderte y, si querés, preparar la demo con tu problema. No los usamos para publicidad, no los
           vendemos y no los compartimos con nadie más.
         </p>
 
@@ -99,16 +96,6 @@
       </div>
     </main>
 
-    <footer class="pie">
-      <div class="contenedor pie__arriba">
-        <p class="pie__eslogan">Lo repetitivo, resuelto.</p>
-        <ul class="pie__contacto">
-          <li><a href="mailto:somosnexus.uy@gmail.com">somosnexus.uy@gmail.com</a></li>
-          <li><a href="https://www.instagram.com/nexus_uru/" target="_blank" rel="noopener">Instagram @nexus_uru<span class="solo-lectores"> (se abre en otra pestaña)</span></a></li>
-        </ul>
-      </div>
-      <p class="contenedor pie__legal">© 2026 Nexus · <a href="/politica-de-privacidad.html">Política de privacidad</a></p>
-      <div class="pie__wordmark" aria-hidden="true">NEXUS<span class="asterisco-icono"></span></div>
-    </footer>
+    <!-- parcial: pie -->
   </body>
 </html>

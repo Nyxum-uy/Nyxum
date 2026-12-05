@@ -1,20 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
-import { vigilar, sinDesborde, recorrer, CAPTURAS } from './utilidades.js';
-
-// Secciones del one-page, en orden, con el nombre de su captura.
-const SECCIONES = [
-  ['01-hero', '#inicio'],
-  ['02-caos', '.caos'],
-  ['03-manifiesto', '.manifiesto'],
-  ['04-como-trabajamos', '#como-trabajamos'],
-  ['05-que-automatizamos', '#que-automatizamos'],
-  ['06-para-quien', '[aria-labelledby="para-quien-titulo"]'],
-  ['07-seguridad', '[aria-labelledby="seguridad-titulo"]'],
-  ['08-banda', '.banda'],
-  ['09-contacto', '#contacto'],
-  ['10-footer', '.pie'],
-];
+import { vigilar, sinDesborde, recorrer, CAPTURAS, PAGINAS } from './utilidades.js';
 
 test('inicio: carga sin errores (ni de CSP), con fuentes propias y sin pedidos externos', async ({ page }, info) => {
   const { errores, externos } = vigilar(page);
@@ -47,47 +33,66 @@ test('inicio: carga sin errores (ni de CSP), con fuentes propias y sin pedidos e
   await page.waitForTimeout(1800); // entrada del hero
   await page.screenshot({ path: `${CAPTURAS}/${info.project.name}-inicio.png` });
 
-  // Recorrer toda la página no tiene que dar errores ni sacar nada de la pantalla
-  await recorrer(page);
-  await sinDesborde(page);
-
   expect(errores, 'errores en la consola').toEqual([]);
   expect(externos, 'pedidos a otros dominios (CDNs, fuentes externas)').toEqual([]);
 });
 
-test('capturas de cada sección', async ({ page }, info) => {
-  await page.goto('/');
-  await recorrer(page); // dispara todas las entradas una vez
-  for (const [nombre, selector] of SECCIONES) {
-    const seccion = page.locator(selector).first();
-    await expect(seccion, `falta la sección ${nombre}`).toBeVisible();
-    await seccion.evaluate((el) => el.scrollIntoView({ block: "start" }));
-    await page.waitForTimeout(1300); // que se acomoden el parallax y las mini-interfaces
-    await seccion.screenshot({ path: `${CAPTURAS}/${info.project.name}-${nombre}.png` });
-  }
-});
+// Cada página: responde, su título es el que corresponde, se recorre entera sin errores
+// ni pedidos externos, nada se sale de la pantalla, y queda una captura de cada sección.
+for (const { ruta, nombre, titulo } of PAGINAS) {
+  test(`${nombre}: se recorre entera sin errores ni desbordes`, async ({ page }, info) => {
+    const { errores, externos } = vigilar(page);
+    const respuesta = await page.goto(ruta);
+    expect(respuesta.status()).toBe(200);
+    await expect(page.locator('h1')).toHaveCount(1);
+    await expect(page.locator('h1')).toHaveText(titulo);
 
-test('política de privacidad: responde, sin errores y se puede volver al inicio', async ({ page }, info) => {
-  const { errores, externos } = vigilar(page);
-  const respuesta = await page.goto('/politica-de-privacidad.html');
-  expect(respuesta.status()).toBe(200);
-  await expect(page.locator('h1')).toHaveText('Política de privacidad');
+    await recorrer(page);
+    await sinDesborde(page);
+
+    // Capturas sección por sección (la de página entera no sirve con pins y parallax)
+    const secciones = page.locator('main > section, main > header, .pie');
+    const cantidad = await secciones.count();
+    for (let i = 0; i < cantidad; i++) {
+      const seccion = secciones.nth(i);
+      await seccion.evaluate((el) => el.scrollIntoView({ block: 'start' }));
+      await page.waitForTimeout(900);
+      await page.screenshot({ path: `${CAPTURAS}/${info.project.name}-${nombre}-${String(i + 1).padStart(2, '0')}.png` });
+    }
+
+    expect(errores, 'errores en la consola').toEqual([]);
+    expect(externos, 'pedidos a otros dominios').toEqual([]);
+  });
+}
+
+test('política de privacidad: menciona la ley y tiene la navegación del sitio', async ({ page }) => {
+  await page.goto('/politica-de-privacidad.html');
   await expect(page.getByText('Ley N.º 18.331')).toBeVisible();
-
-  await sinDesborde(page);
-  await page.screenshot({ path: `${CAPTURAS}/${info.project.name}-privacidad.png`, fullPage: true });
-
-  await page.getByRole('link', { name: 'Volver al inicio' }).click();
-  await expect(page).toHaveURL(/\/$/);
-  expect(errores, 'errores en la consola').toEqual([]);
-  expect(externos, 'pedidos a otros dominios').toEqual([]);
+  await expect(page.locator('.nav').getByRole('link', { name: /Nexus/ })).toHaveAttribute('href', '/');
 });
 
-test('recursos fijos: favicon y robots.txt', async ({ request }) => {
+test('página no encontrada: ofrece volver al inicio y no se indexa', async ({ page }) => {
+  await page.goto('/404.html');
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
+  await page.locator('main').getByRole('link', { name: 'Ir al inicio' }).click();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.locator('h1')).toContainText('Nexus');
+});
+
+test('recursos fijos: favicon, robots.txt y mapa del sitio', async ({ request }) => {
   expect((await request.get('/favicon.svg')).status()).toBe(200);
+
   const robots = await request.get('/robots.txt');
   expect(robots.status()).toBe(200);
-  expect(await robots.text()).toContain('User-agent');
+  expect(await robots.text()).toMatch(/User-agent[\s\S]*Sitemap: .*\/sitemap\.xml/);
+
+  const mapa = await request.get('/sitemap.xml');
+  expect(mapa.status()).toBe(200);
+  const xml = await mapa.text();
+  for (const ruta of ['/', '/como-trabajamos/', '/que-automatizamos/', '/contacto/', '/politica-de-privacidad.html']) {
+    expect(xml).toContain(`${ruta}</loc>`);
+  }
+  expect(xml, 'la 404 no va en el mapa').not.toContain('404');
 });
 
 test('el asterisco tiene 8 brazos iguales', async ({}, info) => {

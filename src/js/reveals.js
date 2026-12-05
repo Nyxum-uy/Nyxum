@@ -2,14 +2,14 @@
 //   data-revelar="palabras"   título que aparece palabra por palabra, de borroso a nítido
 //   data-revelar="bloque"     párrafo o tarjeta que aparece subiendo apenas
 //   data-revelar="manifiesto" la frase del manifiesto, que se revela al ritmo del scroll
-//   data-parallax="110"       (Así trabajamos) cuántos px se desplaza al cruzar la pantalla
+//   data-parallax="110"       (Así trabajamos) cuántos px sube mientras se va la cabecera
 //
 // Cada sección se arma cuando se está por ver (al-acercarse.js).
 
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
-import { yaPaso } from './al-acercarse.js';
+import { yaPaso, yaSeVe } from './al-acercarse.js';
 
 // clamp(): aunque algo quede muy abajo en la página, igual llega a aparecer
 const AL_ENTRAR = 'clamp(top 85%)';
@@ -20,8 +20,9 @@ export function iniciarReveals(alAcercarse) {
 }
 
 function revelarSeccion(seccion) {
-  // Lo que ya quedó arriba (por ejemplo, al volver subiendo) se deja como está
-  const pendientes = (selector) => [...seccion.querySelectorAll(selector)].filter((el) => !yaPaso(el));
+  // Lo que ya quedó arriba (por ejemplo, al volver subiendo) o ya se está viendo
+  // (al cargar la página) se deja como está
+  const pendientes = (selector) => [...seccion.querySelectorAll(selector)].filter((el) => !yaPaso(el) && !yaSeVe(el));
 
   pendientes('[data-revelar="palabras"]').forEach(tituloPorPalabras);
 
@@ -147,27 +148,25 @@ function logoPie(logo) {
   });
 }
 
-/** Desktop: las 4 tarjetas y el título flotan a distintas velocidades. */
+/**
+ * Desktop: las 4 tarjetas y el título de la cabecera de Cómo trabajamos flotan a
+ * distintas velocidades al bajar. Arrancan en su lugar (la página carga arriba de todo)
+ * y se van separando mientras la cabecera se va.
+ */
 export function parallaxPasos(seccion) {
-  const escena = seccion.querySelector('.pasos__escena');
-  escena.querySelectorAll('[data-parallax]').forEach((elemento) => {
-    const distancia = Number(elemento.dataset.parallax);
-    gsap.fromTo(
-      elemento,
-      { y: distancia },
-      {
-        y: -distancia,
-        ease: 'none',
-        scrollTrigger: { trigger: escena, start: 'top bottom', end: 'bottom top', scrub: true },
-      },
-    );
+  seccion.querySelectorAll('[data-parallax]').forEach((elemento) => {
+    gsap.to(elemento, {
+      y: -Number(elemento.dataset.parallax),
+      ease: 'none',
+      scrollTrigger: { trigger: seccion, start: 'top top', end: 'bottom top', scrub: true },
+    });
   });
 }
 
-/** Mobile: las tarjetas apiladas aparecen de a una. */
+/** Mobile: las tarjetas apiladas que todavía no se ven aparecen de a una. */
 export function pasosMobile(seccion) {
   seccion.querySelectorAll('.paso').forEach((paso) => {
-    if (yaPaso(paso)) return;
+    if (yaPaso(paso) || yaSeVe(paso)) return;
     gsap.from(paso, {
       opacity: 0,
       y: 32,

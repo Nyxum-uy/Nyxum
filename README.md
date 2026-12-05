@@ -1,7 +1,25 @@
 # Nexus\* · sitio web
 
-Lo repetitivo, resuelto. One-page de Nexus hecho con Vite, HTML, CSS y JavaScript (sin frameworks).
+Lo repetitivo, resuelto. Sitio de Nexus hecho con Vite, HTML, CSS y JavaScript (sin frameworks).
 El brief completo y las fases de trabajo están en [CLAUDE.md](CLAUDE.md).
+
+## Páginas
+
+| Dirección | Archivo | Qué tiene |
+|---|---|---|
+| `/` | `index.html` | Hero, del caos al nexo, manifiesto, la demo en 48 horas, links a las otras páginas, para quién, seguridad, banda |
+| `/como-trabajamos/` | `como-trabajamos/index.html` | Las 4 tarjetas, el proceso paso a paso (con la demo) y preguntas frecuentes |
+| `/que-automatizamos/` | `que-automatizamos/index.html` | Cinta de tareas y los 4 ejemplos con sus mini-interfaces |
+| `/contacto/` | `contacto/index.html` | Formulario (Netlify Forms) y qué pasa después |
+| `/politica-de-privacidad.html` | `politica-de-privacidad.html` | Política de privacidad |
+| (cualquier otra) | `404.html` | Página no encontrada (Netlify la muestra sola) |
+
+La navegación, el footer y el cierre ("Contanos qué te frena") son iguales en todas: están una sola vez
+en `src/parciales/` y Vite los pega en cada página al armar (`<!-- parcial: nav -->` en el HTML).
+El link de la página en la que estás queda marcado solo (`aria-current`).
+
+Para sumar una página: crear su HTML (copiando una interior), su entrada en `src/paginas/`, y agregarla
+a `PAGINAS` (y a `EN_EL_MAPA` si va en el mapa del sitio) en `vite.config.js`.
 
 ## Requisitos
 
@@ -38,37 +56,47 @@ le indica a Live Server que muestre `dist/`, el sitio ya armado.
 
 El formulario no envía desde Go Live (eso lo hace Netlify ya publicado); para probarlo está `npm test`.
 
+Si cambia `vite.config.js` (por ejemplo, al sumar una página), hay que cortar `npm run go-live`
+(Ctrl + C) y volver a correrlo: la configuración se lee solo al arrancar.
+
 ## Estructura
 
 ```
-index.html                  página principal
-politica-de-privacidad.html
+index.html, como-trabajamos/, que-automatizamos/, contacto/, politica-de-privacidad.html, 404.html
 netlify.toml                build y cabeceras de seguridad
+vite.config.js              lista de páginas, parciales, mapa del sitio y robots.txt
 src/
-  main.js                   entrada del one-page: fuentes, estilos y JS
-  legal.js                  entrada liviana de la política de privacidad
+  comun.js                  lo de todas las páginas: fuentes, estilos base, navegación y arranque del movimiento
+  paginas/*.js              entrada de cada página: suma los estilos y el JS de sus secciones
+  parciales/                navegación, footer y cierre, compartidos
   styles/tokens.css         colores, tipografía, espacios y movimiento
   styles/base.css           reset y estilos globales
   styles/componentes.css    botones, vidrio, borde degradé, mini-interfaces
   styles/iconos.css         un ícono por clase (.icono--mail, etc.)
-  styles/secciones/         un CSS por sección
+  styles/transiciones.css   el paso suave de una página a otra (View Transitions)
+  styles/secciones/         un CSS por sección (cabecera.css: la de las páginas interiores)
   js/nav.js, formulario.js  menú y formulario (livianos, cargan siempre)
+  js/cinta.js               la cinta de tareas de "Qué automatizamos" y su botón de pausa
   js/movimiento.js          entrada del movimiento: se descarga aparte y no con movimiento reducido
   js/scroll.js              scroll suave (Lenis) sincronizado con ScrollTrigger
   js/asterisco-scroll.js    "Del caos al nexo": sección fijada donde los círculos forman el asterisco
+  js/demo.js                el reloj de 0 a 48 horas de la demo, atado al scroll
+  js/proceso.js             el paso a paso de "Cómo trabajamos": la línea se llena y cada etapa se enciende
   js/reveals.js             textos que aparecen (data-revelar en el HTML) y parallax
   js/ui-mocks.js            mini-interfaces animadas
   js/interacciones.js       lo que responde al mouse, al tocar y al scroll: asterisco, "Nexus", botones, tarjetas, navegación
   js/al-acercarse.js        arma cada sección recién cuando se está por ver
-  js/hero-shader.js         fondo vivo del hero y de la banda (WebGL 2); carga último y se retira solo si el equipo no da
-  shaders/degradado.*       el shader del degradado de marca (modo hero y modo banda)
+  js/hero-shader.js         fondo vivo del hero, de las cabeceras y de la banda (WebGL 2); arranca con el primer gesto y se retira solo si el equipo no da
+  shaders/degradado.*       el shader del degradado de marca (modo hero y modo banda; cada página con su color al frente)
   assets/asterisco.svg      el asterisco de 8 puntas
   assets/iconos/            íconos de línea propios
   assets/grano.png          textura de grano (generada por scripts/generar-grano.mjs)
-public/                     favicon, ícono para iPhone, vista previa para compartir y robots.txt
+public/                     favicon, ícono para iPhone y vista previa para compartir
 scripts/                    scripts de apoyo
 tests/                      pruebas de Playwright
 ```
+
+`sitemap.xml` y `robots.txt` no están en el repo: los genera el build con la dirección del sitio.
 
 ## Publicación en Netlify
 

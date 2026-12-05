@@ -1,0 +1,137 @@
+/* =========================================================
+   Qué automatizamos: la cinta de tareas repetitivas. Dos filas
+   que no terminan nunca, en direcciones opuestas: lo repetitivo,
+   literal. Se frena al pasar el mouse y con el botón "Pausar";
+   al scrollear se acelera apenas (js/cinta.js). Con movimiento
+   reducido queda quieta.
+   ========================================================= */
+
+.cinta {
+  display: grid;
+  gap: var(--esp-xs);
+  margin-top: var(--esp-xl);
+  overflow: hidden;
+  /* Las puntas se desvanecen */
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent);
+}
+
+.cinta__fila {
+  display: flex;
+  width: max-content;
+}
+
+/* Cada fila tiene dos grupos iguales: al correrse medio ancho, el segundo
+   queda justo donde estaba el primero y el loop no tiene corte */
+.cinta__grupo {
+  display: flex;
+  gap: var(--esp-xs);
+  padding: 0 var(--esp-xs) 0 0;
+  list-style: none;
+}
+
+.cinta__grupo li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.75rem 1.15rem;
+  border: 1px solid var(--vidrio-borde);
+  border-radius: var(--radio-pildora);
+  background: rgb(14 14 16 / 0.62);
+  font-size: var(--texto-s);
+  font-weight: var(--peso-texto-medio);
+  white-space: nowrap;
+}
+
+.cinta__grupo .icono {
+  width: 1.15rem;
+  color: var(--menta);
+}
+
+.cinta__fila--inversa .cinta__grupo .icono {
+  color: var(--lila);
+}
+
+/* Botón para pausar: solo hace falta si la cinta se mueve */
+.cinta__control {
+  display: none;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 2.5rem;
+  margin-top: var(--esp-m);
+  padding: 0 1rem 0 0.8rem;
+  border: 1px solid var(--vidrio-borde);
+  border-radius: var(--radio-pildora);
+  background: rgb(14 14 16 / 0.5);
+  font-size: var(--texto-s);
+  font-weight: var(--peso-texto-medio);
+  transition: border-color var(--dur-corta) var(--ease-power3-out);
+}
+
+.cinta__control:hover {
+  border-color: rgb(255 255 255 / 0.4);
+}
+
+.cinta__control .icono {
+  width: 1.1rem;
+}
+
+.cinta__control[aria-pressed='true'] .icono {
+  -webkit-mask-image: url('../../assets/iconos/seguir.svg');
+  mask-image: url('../../assets/iconos/seguir.svg');
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cinta__control {
+    display: inline-flex;
+    animation: cabecera-subir 1s var(--ease-expo-out) 0.6s backwards;
+  }
+
+  .cinta {
+    animation: cabecera-subir 1.2s var(--ease-expo-out) 0.7s backwards;
+  }
+
+  .cinta__fila {
+    animation: cinta-avanza 55s linear infinite;
+  }
+
+  .cinta__fila--inversa {
+    animation-duration: 65s;
+    animation-direction: reverse;
+  }
+
+  /* Se frena al pasar el mouse, con el botón o cuando no se ve (js/cinta.js) */
+  .cinta:hover .cinta__fila,
+  .cinta--pausada .cinta__fila {
+    animation-play-state: paused;
+  }
+}
+
+/* Con movimiento reducido: las tareas quedan quietas, en varias líneas */
+@media (prefers-reduced-motion: reduce) {
+  .cinta {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  .cinta__fila,
+  .cinta__grupo {
+    width: auto;
+    flex-wrap: wrap;
+    padding-inline: var(--margen-lateral);
+  }
+
+  .cinta__grupo {
+    padding: 0;
+  }
+
+  .cinta__grupo[aria-hidden='true'] {
+    display: none;
+  }
+}
+
+@keyframes cinta-avanza {
+  to {
+    transform: translateX(-50%);
+  }
+}

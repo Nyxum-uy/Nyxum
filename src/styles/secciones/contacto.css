@@ -1,19 +1,71 @@
 /* =========================================================
-   5.10 Contacto: formulario (Netlify Forms) + alternativa directa.
+   Contacto (página): formulario (Netlify Forms) y, al costado,
+   qué pasa después de escribirnos y la alternativa directa.
+   El título está en la cabecera (cabecera.css).
    ========================================================= */
 
-.contacto__titulo {
-  max-width: 12ch;
-  font-size: var(--titulo-xl);
-  font-weight: var(--peso-titulo-fuerte);
-  letter-spacing: var(--tracking-gigante);
-  line-height: 0.9;
+/* El formulario va pegado a la cabecera */
+.contacto.seccion {
+  padding-top: var(--esp-l);
 }
 
 .contacto__grid {
   display: grid;
   gap: var(--esp-xl);
-  margin-top: var(--esp-xl);
+}
+
+/* ---------- Qué pasa después ---------- */
+.contacto__lateral {
+  display: grid;
+  align-content: start;
+  gap: var(--esp-xl);
+}
+
+.despues__titulo {
+  font-size: var(--titulo-s);
+  font-weight: var(--peso-titulo);
+}
+
+.despues__lista {
+  display: grid;
+  margin-top: var(--esp-m);
+  padding: 0;
+  list-style: none;
+}
+
+.despues__paso {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-s);
+  padding-block: var(--esp-s);
+  border-top: 1px solid var(--linea);
+}
+
+.despues__numero {
+  --fondo-borde: var(--negro);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 2.25rem;
+  aspect-ratio: 1;
+  border: 1px solid var(--linea-fuerte);
+  border-radius: 50%;
+  font-family: var(--font-titulos);
+  font-weight: var(--peso-titulo);
+  font-variant-numeric: tabular-nums;
+}
+
+/* El último paso es la demo: borde degradé y asterisco */
+.despues__paso--demo .despues__numero {
+  border-color: transparent;
+  background:
+    linear-gradient(var(--negro), var(--negro)) padding-box,
+    var(--degradado-borde) border-box;
+}
+
+.despues__paso--demo .asterisco-icono {
+  width: 0.95rem;
+  background: var(--degradado-borde);
 }
 
 /* ---------- Formulario ---------- */

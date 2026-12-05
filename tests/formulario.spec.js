@@ -22,7 +22,7 @@ async function completar(page, { mail = 'nombre@empresa.com' } = {}) {
 }
 
 test('tiene lo que Netlify Forms necesita y la trampa para bots está oculta', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/contacto/');
   const form = formulario(page);
   await expect(form).toHaveAttribute('data-netlify', 'true');
   await expect(form).toHaveAttribute('netlify-honeypot', 'bot-field');
@@ -32,7 +32,7 @@ test('tiene lo que Netlify Forms necesita y la trampa para bots está oculta', a
 
 test('con los campos vacíos muestra un error en cada campo obligatorio', async ({ page }, info) => {
   const envios = await simularNetlify(page, 200);
-  await page.goto('/#contacto');
+  await page.goto('/contacto/');
   const form = formulario(page);
   await form.getByRole('button', { name: 'Enviar mensaje' }).click();
 
@@ -51,7 +51,7 @@ test('con los campos vacíos muestra un error en cada campo obligatorio', async 
 
 test('con un mail inválido no envía y explica cómo escribirlo', async ({ page }) => {
   const envios = await simularNetlify(page, 200);
-  await page.goto('/#contacto');
+  await page.goto('/contacto/');
   await completar(page, { mail: 'ana@empresa' });
   await formulario(page).getByRole('button', { name: 'Enviar mensaje' }).click();
 
@@ -66,7 +66,7 @@ test('con un mail inválido no envía y explica cómo escribirlo', async ({ page
 
 test('si el envío sale bien, muestra "Mensaje enviado."', async ({ page }, info) => {
   const envios = await simularNetlify(page, 200);
-  await page.goto('/#contacto');
+  await page.goto('/contacto/');
   await completar(page);
   await formulario(page).getByRole('button', { name: 'Enviar mensaje' }).click();
 
@@ -86,7 +86,7 @@ test('si el envío sale bien, muestra "Mensaje enviado."', async ({ page }, info
 
 test('si el envío falla, avisa y deja el mail como alternativa', async ({ page }) => {
   await simularNetlify(page, 500);
-  await page.goto('/#contacto');
+  await page.goto('/contacto/');
   await completar(page);
   await formulario(page).getByRole('button', { name: 'Enviar mensaje' }).click();
 
@@ -104,7 +104,7 @@ test('mientras se envía, el botón avisa y el asterisco gira', async ({ page })
     await new Promise((listo) => setTimeout(listo, 800));
     await route.fulfill({ status: 200, body: '' });
   });
-  await page.goto('/#contacto');
+  await page.goto('/contacto/');
   await completar(page);
   const boton = formulario(page).locator('[type="submit"]');
   await boton.click();

@@ -15,8 +15,8 @@ const giro = (locator) => locator.evaluate((el) => parseFloat(el.style.rotate) |
 /** Desplazamiento vertical escrito en la propiedad translate (0 si no tiene). */
 const alzada = (locator) => locator.evaluate((el) => parseFloat(el.style.translate.split(' ')[1]) || 0);
 
-async function cargar(page) {
-  await page.goto('/');
+async function cargar(page, ruta = '/') {
+  await page.goto(ruta);
   await expect(page.locator('html')).toHaveClass(/con-movimiento/);
   await esperarEntrada(page);
 }
@@ -96,7 +96,7 @@ test.describe('con mouse', () => {
   });
 
   test('las tarjetas de "Así trabajamos" se acercan al mouse, con reflejo', async ({ page }) => {
-    await cargar(page);
+    await cargar(page, '/como-trabajamos/');
     const tarjeta = page.locator('.paso--2');
     await tarjeta.scrollIntoViewIfNeeded();
     await page.waitForTimeout(800);
@@ -115,31 +115,38 @@ test.describe('con mouse', () => {
     await page.locator('.pasos').screenshot({ path: `${CAPTURAS}/desktop-interaccion-tarjeta.png` });
   });
 
-  test('navegación: el asterisco del logo gira al bajar y otro chico marca la sección', async ({ page }) => {
+  test('navegación: un asterisco chico marca la página y sigue al mouse; el del logo gira al bajar', async ({ page }) => {
     const { errores } = vigilar(page);
+
+    // En el inicio no hay página marcada
     await cargar(page);
+    await expect(page.locator('.nav__indicador')).toBeHidden();
+
+    await cargar(page, '/que-automatizamos/');
     const indicador = page.locator('.nav__indicador');
-    await expect(indicador).toBeHidden();
-
-    await page.locator('#que-automatizamos').scrollIntoViewIfNeeded();
-    await page.evaluate(() => window.scrollBy(0, window.innerHeight * 0.3));
-    await page.waitForTimeout(1500);
-
-    const link = page.locator('.nav__links a[href="#que-automatizamos"]');
-    await expect(link).toHaveAttribute('data-activo', '');
+    const link = page.locator('.nav__links a[href="/que-automatizamos/"]');
+    await expect(link).toHaveAttribute('aria-current', 'page');
     await expect(indicador).toBeVisible();
+    await page.waitForTimeout(1000);
     const debajo = await centro(indicador);
     const delLink = await centro(link);
     expect(Math.abs(debajo.x - delLink.x), 'el indicador queda debajo del link').toBeLessThan(2);
     expect(debajo.y).toBeGreaterThan(delLink.y);
-    expect(await giro(page.locator('.nav__logo .asterisco-icono')), 'el logo giró con el scroll').toBeGreaterThan(10);
 
-    // Pasar el mouse por otro link lo lleva hasta ahí
-    const otro = page.locator('.nav__links a[href="#contacto"]');
+    // Pasar el mouse por otro link lo lleva hasta ahí; al salir, vuelve a la página actual
+    const otro = page.locator('.nav__links a[href="/contacto/"]');
     await otro.hover();
     await page.waitForTimeout(1200);
     expect(Math.abs((await centro(indicador)).x - (await centro(otro)).x)).toBeLessThan(2);
     await page.locator('.nav').screenshot({ path: `${CAPTURAS}/desktop-interaccion-nav.png` });
+    await page.mouse.move(700, 600);
+    await page.waitForTimeout(1200);
+    expect(Math.abs((await centro(indicador)).x - (await centro(link)).x)).toBeLessThan(2);
+
+    // El asterisco del logo gira con el scroll
+    await page.evaluate(() => window.scrollTo(0, 1200));
+    await page.waitForTimeout(1000);
+    expect(await giro(page.locator('.nav__logo .asterisco-icono')), 'el logo giró con el scroll').toBeGreaterThan(10);
     expect(errores).toEqual([]);
   });
 });

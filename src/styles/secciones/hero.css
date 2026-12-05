@@ -41,6 +41,9 @@
   background: url('../../assets/grano.png') repeat;
   background-size: 128px;
   opacity: 0.26;
+  /* El grano también se apaga abajo: si no, corta en seco contra el negro */
+  -webkit-mask-image: linear-gradient(to bottom, #000 78%, transparent);
+  mask-image: linear-gradient(to bottom, #000 78%, transparent);
 }
 
 /* Fundido hacia la sección siguiente */
@@ -146,8 +149,11 @@
 }
 
 .nota__titulo .asterisco-icono {
+  /* Al lado del primer renglón, no en el medio de los dos */
+  flex: none;
+  align-self: flex-start;
   width: 0.5em;
-  margin-top: 0.05em;
+  margin-top: 0.22em;
   color: var(--lila);
 }
 

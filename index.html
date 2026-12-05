@@ -6,7 +6,7 @@
     <title>Nexus* · Lo repetitivo, resuelto.</title>
     <meta
       name="description"
-      content="Automatizamos las tareas repetitivas de tu empresa: reservas, reportes, mails y planillas que se hacen solos. Desde Montevideo, Uruguay."
+      content="Automatizamos las tareas repetitivas de tu empresa: reservas, reportes, mails y planillas que se hacen solos. Te mostramos una demo con tu problema en 48 horas, sin costo."
     />
     <meta name="theme-color" content="#0B0B0C" />
     <meta name="color-scheme" content="dark" />
@@ -43,29 +43,10 @@
         "sameAs": ["https://www.instagram.com/nexus_uru/"]
       }
     </script>
-    <script type="module" src="/src/main.js"></script>
+    <script type="module" src="/src/paginas/inicio.js"></script>
   </head>
-  <body>
-    <a class="saltar" href="#contenido">Saltar al contenido</a>
-
-    <!-- ===================== 5.1 Navegación ===================== -->
-    <header class="nav" data-nav>
-      <nav class="nav__pildora vidrio" aria-label="Principal">
-        <a class="nav__logo" href="#inicio" aria-label="Nexus, ir al inicio">N<span class="asterisco-icono" aria-hidden="true"></span></a>
-        <ul class="nav__links vidrio vidrio--oscuro" id="nav-links" data-nav-panel>
-          <li><a href="#como-trabajamos">Cómo trabajamos</a></li>
-          <li><a href="#que-automatizamos">Qué automatizamos</a></li>
-          <li><a href="#contacto">Contacto</a></li>
-        </ul>
-        <div class="nav__acciones">
-          <a class="boton boton--coral boton--chico" href="#contacto"><span class="boton__texto">Hablemos</span></a>
-          <button class="nav__menu" type="button" aria-expanded="false" aria-controls="nav-links" data-nav-boton>
-            <span class="icono icono--menu" aria-hidden="true"></span>
-            <span>Menú</span>
-          </button>
-        </div>
-      </nav>
-    </header>
+  <body data-pagina="inicio">
+    <!-- parcial: nav -->
 
     <main id="contenido">
       <!-- ===================== 5.2 Hero ===================== -->
@@ -80,12 +61,12 @@
           </h1>
           <div class="hero__texto">
             <p class="hero__bajada">Automatizamos las tareas que le roban horas a tu empresa.</p>
-            <a class="boton boton--coral boton--grande" href="#contacto"><span class="boton__texto">Contanos qué te frena</span></a>
+            <a class="boton boton--coral boton--grande" href="/contacto/"><span class="boton__texto">Contanos qué te frena</span></a>
           </div>
-          <aside class="nota vidrio" aria-label="Primera charla">
-            <p class="nota__titulo"><span class="asterisco-icono" aria-hidden="true"></span>Primera charla sin costo.</p>
-            <p class="nota__texto">Nos contás qué te frena y vemos juntos si se puede automatizar.</p>
-            <a class="boton boton--blanco boton--chico" href="#contacto"><span class="boton__texto">Agendar</span></a>
+          <aside class="nota vidrio" aria-label="Demo sin costo">
+            <p class="nota__titulo"><span class="asterisco-icono" aria-hidden="true"></span>Demo en 48 horas, sin costo.</p>
+            <p class="nota__texto">Nos contás qué te frena y te mostramos la automatización funcionando con tu problema.</p>
+            <a class="boton boton--blanco boton--chico" href="#demo"><span class="boton__texto">Cómo funciona</span></a>
           </aside>
         </div>
       </section>
@@ -160,120 +141,62 @@
         </div>
       </section>
 
-      <!-- ===================== 5.5 Cómo trabajamos ===================== -->
-      <section class="pasos seccion diferida" id="como-trabajamos" aria-labelledby="pasos-titulo">
-        <div class="contenedor pasos__escena">
-          <h2 class="pasos__titulo" id="pasos-titulo" data-revelar="palabras" data-parallax="-40"><span>Así</span> <span>trabajamos</span></h2>
-          <ol class="pasos__lista">
-            <li class="paso paso--1 vidrio vidrio--oscuro" data-parallax="110">
-              <div class="paso__cabecera">
-                <span class="paso__numero" aria-hidden="true">01</span>
-                <span class="paso__icono icono-circulo borde-degradado"><span class="icono icono--lupa" aria-hidden="true"></span></span>
-              </div>
-              <h3 class="paso__titulo">Diagnóstico</h3>
-              <p class="paso__texto">Nos contás el problema y vemos cómo lo hacen hoy.</p>
-            </li>
-            <li class="paso paso--2 vidrio vidrio--oscuro" data-parallax="170">
-              <div class="paso__cabecera">
-                <span class="paso__numero" aria-hidden="true">02</span>
-                <span class="paso__icono icono-circulo borde-degradado"><span class="icono icono--lapiz" aria-hidden="true"></span></span>
-              </div>
-              <h3 class="paso__titulo">Diseño</h3>
-              <p class="paso__texto">Te proponemos la solución en lenguaje claro, con tiempos y costo.</p>
-            </li>
-            <li class="paso paso--3 vidrio vidrio--oscuro" data-parallax="70">
-              <div class="paso__cabecera">
-                <span class="paso__numero" aria-hidden="true">03</span>
-                <span class="paso__icono icono-circulo borde-degradado"><span class="icono icono--engranaje" aria-hidden="true"></span></span>
-              </div>
-              <h3 class="paso__titulo">Construcción y pruebas</h3>
-              <p class="paso__texto">La programamos y la probamos a fondo antes de entregarla.</p>
-            </li>
-            <li class="paso paso--4 vidrio vidrio--oscuro" data-parallax="140">
-              <div class="paso__cabecera">
-                <span class="paso__numero" aria-hidden="true">04</span>
-                <span class="paso__icono icono-circulo borde-degradado"><span class="icono icono--check" aria-hidden="true"></span></span>
-              </div>
-              <h3 class="paso__titulo">Entrega y acompañamiento</h3>
-              <p class="paso__texto">La dejamos andando y te enseñamos a usarla.</p>
-            </li>
-          </ol>
+      <!-- ===================== Demo en 48 horas ===================== -->
+      <section class="demo seccion diferida" id="demo" aria-labelledby="demo-titulo">
+        <div class="contenedor">
+          <div class="demo__cabecera">
+            <h2 class="demo__titulo" id="demo-titulo" data-revelar="palabras">Una demo con tu problema, en 48&nbsp;horas.</h2>
+            <p class="demo__bajada" data-revelar="bloque">
+              Nos contás qué te frena y te aseguramos una demo funcionando en 48 horas, armada con tu caso.
+              Sin costo. Así la ves andar antes de decidir.
+            </p>
+          </div>
+
+          <!-- El tramo de 48 horas: con movimiento, el reloj cuenta y el asterisco viaja al ritmo del scroll (js/demo.js) -->
+          <div class="tramo borde-degradado" data-tramo>
+            <p class="tramo__reloj" aria-hidden="true"><span data-tramo-horas>48</span><span class="tramo__unidad">h</span></p>
+            <div class="tramo__linea" aria-hidden="true">
+              <span class="tramo__marcas"><span></span><span></span><span></span></span>
+              <span class="tramo__relleno"></span>
+              <span class="tramo__viajero"><span class="asterisco-icono"></span></span>
+            </div>
+            <ol class="tramo__hitos">
+              <li class="tramo__hito"><span class="tramo__hora">Hora 0</span>Nos contás el problema.</li>
+              <li class="tramo__hito tramo__hito--final"><span class="tramo__hora">Hora 48</span>Ves la demo funcionando.</li>
+            </ol>
+          </div>
+
+          <div class="demo__pie">
+            <ul class="demo__promesas">
+              <li data-revelar="bloque"><span class="icono icono--check" aria-hidden="true"></span>Sin costo</li>
+              <li data-revelar="bloque"><span class="icono icono--check" aria-hidden="true"></span>Con tu problema real</li>
+              <li data-revelar="bloque"><span class="icono icono--check" aria-hidden="true"></span>Asegurada en 48 horas</li>
+            </ul>
+            <a class="boton boton--coral boton--grande" href="/contacto/"><span class="boton__texto">Pedí tu demo</span></a>
+          </div>
         </div>
       </section>
 
-      <!-- ===================== 5.6 Qué automatizamos ===================== -->
-      <section class="automatiza seccion diferida" id="que-automatizamos" aria-labelledby="automatiza-titulo">
+      <!-- ===================== Las otras páginas ===================== -->
+      <section class="indice seccion diferida" aria-labelledby="indice-titulo">
         <div class="contenedor">
-          <div class="automatiza__cabecera">
-            <h2 class="titulo-seccion" id="automatiza-titulo" data-revelar="palabras">Qué automatizamos</h2>
-            <p class="bajada-seccion" data-revelar="bloque">Si lo hacés todas las semanas igual, se puede automatizar. Algunos ejemplos:</p>
-          </div>
-
-          <div class="automatiza__grilla">
-            <article class="celda celda--reservas">
-              <div class="celda__escena">
-                <div class="mini" role="img" aria-label="Ejemplo: una agenda semanal donde se confirma un turno y sale un mail automático al cliente.">
-                  <div class="mini__cabecera"><span class="mini__titulo">Agenda</span><span class="mini__dato">Semana 14</span></div>
-                  <div class="agenda">
-                    <span class="agenda__dia">Lun</span><span class="agenda__dia">Mar</span><span class="agenda__dia">Mié</span><span class="agenda__dia">Jue</span><span class="agenda__dia">Vie</span>
-                    <span class="agenda__turno agenda__turno--ocupado"></span><span class="agenda__turno"></span><span class="agenda__turno agenda__turno--ocupado"></span><span class="agenda__turno"></span><span class="agenda__turno agenda__turno--ocupado"></span>
-                    <span class="agenda__turno"></span><span class="agenda__turno agenda__turno--ocupado"></span><span class="agenda__turno agenda__turno--confirmado"><span class="agenda__marca">10:30</span></span><span class="agenda__turno agenda__turno--ocupado"></span><span class="agenda__turno"></span>
-                    <span class="agenda__turno agenda__turno--ocupado"></span><span class="agenda__turno"></span><span class="agenda__turno"></span><span class="agenda__turno agenda__turno--ocupado"></span><span class="agenda__turno agenda__turno--ocupado"></span>
-                    <span class="agenda__turno"></span><span class="agenda__turno agenda__turno--ocupado"></span><span class="agenda__turno"></span><span class="agenda__turno"></span><span class="agenda__turno agenda__turno--ocupado"></span>
-                  </div>
-                  <div class="mini__aviso"><span class="icono icono--mail" aria-hidden="true"></span><span>Tu turno está confirmado</span><span class="chip chip--ok">Enviado ✓</span></div>
-                </div>
-              </div>
-              <h3 class="celda__titulo">Reservas y turnos</h3>
-              <p class="celda__texto">Tus clientes reservan solos y la confirmación les llega al instante.</p>
-            </article>
-
-            <article class="celda celda--reportes">
-              <div class="celda__escena">
-                <div class="mini" role="img" aria-label="Ejemplo: un gráfico de ventas de la semana que se arma solo y se envía al dueño.">
-                  <div class="mini__cabecera"><span class="mini__titulo">Ventas de la semana</span><span class="mini__dato">Lun a Dom</span></div>
-                  <div class="barras"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
-                  <div class="barras__dias"><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span></div>
-                  <div class="mini__aviso"><span class="icono icono--mail" aria-hidden="true"></span><span>Reporte semanal</span><span class="chip chip--ok">Enviado al dueño ✓</span></div>
-                </div>
-              </div>
-              <h3 class="celda__titulo">Reportes automáticos</h3>
-              <p class="celda__texto">Los números de la semana se arman solos y te llegan al mail.</p>
-            </article>
-
-            <article class="celda celda--mensajes">
-              <div class="celda__escena">
-                <div class="mini" role="img" aria-label="Ejemplo: una bandeja de entrada donde las consultas de siempre se responden solas y lo importante queda arriba.">
-                  <div class="mini__cabecera"><span class="mini__titulo">Bandeja</span><span class="mini__dato">4 nuevos</span></div>
-                  <ul class="bandeja">
-                    <li class="bandeja__fila bandeja__fila--importante"><span class="bandeja__avatar">C</span><span class="bandeja__asunto">Reclamo por un pedido<small>Cliente 312</small></span><span class="chip chip--alerta">Para revisar</span></li>
-                    <li class="bandeja__fila"><span class="bandeja__avatar">C</span><span class="bandeja__asunto">Consulta de precios<small>Cliente 128</small></span><span class="chip chip--ok">Respondido</span></li>
-                    <li class="bandeja__fila"><span class="bandeja__avatar">C</span><span class="bandeja__asunto">Pedido de turno<small>Cliente 74</small></span><span class="chip chip--ok">Respondido</span></li>
-                    <li class="bandeja__fila"><span class="bandeja__avatar">P</span><span class="bandeja__asunto">Factura de proveedor<small>Proveedor B</small></span><span class="chip">Archivado</span></li>
-                  </ul>
-                </div>
-              </div>
-              <h3 class="celda__titulo">Mails y mensajes</h3>
-              <p class="celda__texto">Las consultas de siempre se responden solas. Las importantes quedan arriba.</p>
-            </article>
-
-            <article class="celda celda--planillas">
-              <div class="celda__escena">
-                <div class="mini" role="img" aria-label="Ejemplo: una planilla de stock que se completa sola con las ventas del día.">
-                  <div class="mini__cabecera"><span class="mini__titulo">Stock</span><span class="mini__dato">Hace 1 min</span></div>
-                  <div class="planilla">
-                    <span class="planilla__encabezado">Producto</span><span class="planilla__encabezado">Stock</span><span class="planilla__encabezado">Estado</span>
-                    <span class="planilla__producto">Producto A</span><span>24</span><span><span class="chip chip--ok">Al día</span></span>
-                    <span class="planilla__producto">Producto B</span><span>3</span><span><span class="chip chip--alerta">Reponer</span></span>
-                    <span class="planilla__producto">Producto C</span><span>12</span><span><span class="chip chip--ok">Al día</span></span>
-                    <span class="planilla__producto planilla__nueva">Producto D</span><span class="planilla__nueva">18</span><span class="planilla__nueva"><span class="chip chip--lila">Recién cargado</span></span>
-                  </div>
-                </div>
-              </div>
-              <h3 class="celda__titulo">Planillas y stock</h3>
-              <p class="celda__texto">Cada venta descuenta stock y te llega un aviso antes de quedarte sin nada.</p>
-            </article>
-          </div>
+          <h2 class="solo-lectores" id="indice-titulo">Conocé más de Nexus</h2>
+          <ul class="indice__lista">
+            <li data-revelar="bloque">
+              <a class="indice__enlace" href="/como-trabajamos/">
+                <span class="indice__titulo">Cómo trabajamos</span>
+                <span class="indice__texto">Del diagnóstico a la entrega, en cuatro pasos y en lenguaje claro.</span>
+                <span class="indice__icono icono-circulo borde-degradado" aria-hidden="true"><span class="asterisco-icono"></span></span>
+              </a>
+            </li>
+            <li data-revelar="bloque">
+              <a class="indice__enlace" href="/que-automatizamos/">
+                <span class="indice__titulo">Qué automatizamos</span>
+                <span class="indice__texto">Reservas, reportes, mails y planillas que se hacen solos.</span>
+                <span class="indice__icono icono-circulo borde-degradado" aria-hidden="true"><span class="asterisco-icono"></span></span>
+              </a>
+            </li>
+          </ul>
         </div>
       </section>
 
@@ -377,96 +300,9 @@
         <span class="banda__wordmark">Nexus<span class="asterisco-icono"></span></span>
       </div>
 
-      <!-- ===================== 5.10 Contacto ===================== -->
-      <section class="seccion diferida" id="contacto" aria-labelledby="contacto-titulo">
-        <div class="contenedor">
-          <h2 class="contacto__titulo" id="contacto-titulo" data-revelar="palabras">Contanos qué te frena.</h2>
-
-          <div class="contacto__grid">
-            <div>
-              <form
-                class="formulario"
-                name="contacto"
-                method="POST"
-                data-netlify="true"
-                netlify-honeypot="bot-field"
-                data-formulario
-              >
-                <input type="hidden" name="form-name" value="contacto" />
-                <p class="trampa" aria-hidden="true">
-                  <label>No completes este campo: <input name="bot-field" tabindex="-1" autocomplete="off" /></label>
-                </p>
-
-                <div class="formulario__fila">
-                  <div class="campo">
-                    <label class="campo__etiqueta" for="nombre">Nombre</label>
-                    <input class="campo__control" id="nombre" name="nombre" type="text" autocomplete="name" required aria-describedby="error-nombre" data-validar />
-                    <p class="campo__error" id="error-nombre" hidden><span class="icono icono--alerta" aria-hidden="true"></span><span data-texto></span></p>
-                  </div>
-                  <div class="campo">
-                    <label class="campo__etiqueta" for="empresa">Empresa <span class="campo__opcional">(opcional)</span></label>
-                    <input class="campo__control" id="empresa" name="empresa" type="text" autocomplete="organization" />
-                  </div>
-                </div>
-
-                <div class="campo">
-                  <label class="campo__etiqueta" for="email">Mail</label>
-                  <input class="campo__control" id="email" name="email" type="email" autocomplete="email" inputmode="email" required aria-describedby="error-email" data-validar />
-                  <p class="campo__error" id="error-email" hidden><span class="icono icono--alerta" aria-hidden="true"></span><span data-texto></span></p>
-                </div>
-
-                <div class="campo">
-                  <label class="campo__etiqueta" for="mensaje">¿Qué tarea te gustaría dejar de hacer?</label>
-                  <textarea class="campo__control" id="mensaje" name="mensaje" rows="5" required aria-describedby="error-mensaje" placeholder="Por ejemplo: todos los lunes paso las ventas de la semana a una planilla." data-validar></textarea>
-                  <p class="campo__error" id="error-mensaje" hidden><span class="icono icono--alerta" aria-hidden="true"></span><span data-texto></span></p>
-                </div>
-
-                <div class="campo campo--casilla">
-                  <label class="casilla">
-                    <input type="checkbox" name="privacidad" value="acepto" required aria-describedby="error-privacidad" data-validar />
-                    <span>Leí y acepto la <a href="/politica-de-privacidad.html" target="_blank">política de privacidad<span class="solo-lectores"> (se abre en otra pestaña)</span></a>.</span>
-                  </label>
-                  <p class="campo__error" id="error-privacidad" hidden><span class="icono icono--alerta" aria-hidden="true"></span><span data-texto></span></p>
-                </div>
-
-                <p class="formulario__estado" role="alert" hidden data-estado>
-                  <span class="icono icono--alerta" aria-hidden="true"></span>
-                  <span>No pudimos enviar el mensaje. Probá de nuevo o escribinos a <a href="mailto:somosnexus.uy@gmail.com">somosnexus.uy@gmail.com</a>.</span>
-                </p>
-
-                <button class="boton boton--coral boton--grande formulario__enviar" type="submit"><span class="asterisco-icono formulario__giro" aria-hidden="true"></span><span class="boton__texto" data-boton-texto>Enviar mensaje</span></button>
-              </form>
-
-              <div class="exito borde-degradado" tabindex="-1" hidden data-exito>
-                <span class="asterisco-icono" aria-hidden="true"></span>
-                <p class="exito__titulo">Mensaje enviado.</p>
-                <p class="exito__texto">Te respondemos a tu mail.</p>
-              </div>
-            </div>
-
-            <aside class="contacto__directo" aria-label="Otras formas de contacto" data-revelar="bloque">
-              <p>¿Preferís escribirnos directo?</p>
-              <ul class="contacto__enlaces">
-                <li><a href="mailto:somosnexus.uy@gmail.com"><span class="icono icono--mail" aria-hidden="true"></span>somosnexus.uy@gmail.com</a></li>
-                <li><a href="https://www.instagram.com/nexus_uru/" target="_blank" rel="noopener"><span class="icono icono--camara" aria-hidden="true"></span>@nexus_uru<span class="solo-lectores"> en Instagram (se abre en otra pestaña)</span></a></li>
-              </ul>
-            </aside>
-          </div>
-        </div>
-      </section>
+      <!-- parcial: cierre -->
     </main>
 
-    <!-- ===================== 5.11 Footer ===================== -->
-    <footer class="pie diferida">
-      <div class="contenedor pie__arriba">
-        <p class="pie__eslogan">Lo repetitivo, resuelto.</p>
-        <ul class="pie__contacto">
-          <li><a href="mailto:somosnexus.uy@gmail.com">somosnexus.uy@gmail.com</a></li>
-          <li><a href="https://www.instagram.com/nexus_uru/" target="_blank" rel="noopener">Instagram @nexus_uru<span class="solo-lectores"> (se abre en otra pestaña)</span></a></li>
-        </ul>
-      </div>
-      <p class="contenedor pie__legal">© 2026 Nexus · <a href="/politica-de-privacidad.html">Política de privacidad</a></p>
-      <div class="pie__wordmark" aria-hidden="true">NEXUS<span class="asterisco-icono"></span></div>
-    </footer>
+    <!-- parcial: pie -->
   </body>
 </html>

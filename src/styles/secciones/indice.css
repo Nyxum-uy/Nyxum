@@ -1,0 +1,121 @@
+/* =========================================================
+   Inicio: links grandes a las otras páginas. Renglones con
+   líneas finas; al pasar el mouse, una franja con el degradado
+   se desliza por debajo, el título se corre y el asterisco gira.
+   ========================================================= */
+
+.indice__lista {
+  display: grid;
+  padding: 0;
+  list-style: none;
+  border-bottom: 1px solid var(--linea);
+}
+
+.indice__enlace {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    'titulo icono'
+    'texto icono';
+  align-items: center;
+  column-gap: var(--esp-m);
+  row-gap: 0.4rem;
+  padding: var(--esp-l) var(--esp-2xs);
+  border-top: 1px solid var(--linea);
+  text-decoration: none;
+  overflow: hidden;
+}
+
+/* Franja de color que entra desde la izquierda */
+.indice__enlace::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(100deg, rgb(244 80 46 / 0.14), rgb(205 176 242 / 0.12) 55%, rgb(166 227 216 / 0.06));
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+}
+
+.indice__titulo {
+  grid-area: titulo;
+  font-family: var(--font-titulos);
+  /* "automatizamos" tiene que entrar en el celular al lado del ícono */
+  font-size: min(var(--titulo-l), 9.5vw);
+  font-weight: var(--peso-titulo-fuerte);
+  letter-spacing: var(--tracking-titulo);
+  line-height: 0.95;
+}
+
+.indice__texto {
+  grid-area: texto;
+  max-width: 40ch;
+  color: var(--texto-suave);
+}
+
+.indice__icono {
+  grid-area: icono;
+  width: clamp(3rem, 2.5rem + 2vw, 4.5rem);
+}
+
+.indice__icono .asterisco-icono {
+  width: 40%;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .indice__enlace::before {
+    transition: transform var(--dur-larga) var(--ease-expo-out);
+  }
+
+  .indice__titulo,
+  .indice__texto {
+    transition: translate var(--dur-larga) var(--ease-expo-out);
+  }
+
+  .indice__icono {
+    transition: rotate var(--dur-larga) var(--ease-expo-out);
+  }
+
+  .indice__enlace:hover::before,
+  .indice__enlace:focus-visible::before {
+    transform: none;
+  }
+
+  .indice__enlace:hover .indice__titulo,
+  .indice__enlace:focus-visible .indice__titulo {
+    translate: 0.6rem 0;
+  }
+
+  .indice__enlace:hover .indice__texto,
+  .indice__enlace:focus-visible .indice__texto {
+    translate: 0.35rem 0;
+  }
+
+  .indice__enlace:hover .indice__icono,
+  .indice__enlace:focus-visible .indice__icono {
+    rotate: 135deg;
+  }
+}
+
+/* Sin mouse: la franja queda apenas visible, para que se note que es un link */
+@media (hover: none) {
+  .indice__enlace::before {
+    transform: none;
+    opacity: 0.5;
+  }
+}
+
+@media (min-width: 900px) {
+  .indice__enlace {
+    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr) auto;
+    grid-template-areas: 'titulo texto icono';
+    padding: var(--esp-xl) var(--esp-xs);
+  }
+
+  /* "automatizamos" entero en su columna, sin tocar el texto de al lado */
+  .indice__titulo {
+    font-size: min(var(--titulo-l), 4.4vw);
+  }
+}
