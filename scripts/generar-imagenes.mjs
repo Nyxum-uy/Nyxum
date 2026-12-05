@@ -1,0 +1,116 @@
+// Genera las imágenes para compartir y para la pantalla de inicio del celular:
+//   public/og-nexus.jpg          1200 × 630: la vista previa al compartir el link (WhatsApp, redes)
+//   public/apple-touch-icon.png  180 × 180: el ícono al guardar el sitio en un iPhone
+//
+// Se arman con HTML y CSS (las mismas fuentes, colores y grano del sitio) y se sacan
+// con el Chromium de Playwright. Nada de imágenes de stock.
+//
+// Uso: npm run imagenes   (necesita `npx playwright install chromium` la primera vez)
+
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { chromium } from '@playwright/test';
+
+const raiz = resolve(import.meta.dirname, '..');
+const enBase64 = (ruta) => readFileSync(resolve(raiz, ruta)).toString('base64');
+
+const fuente = (archivo) => `url(data:font/woff2;base64,${enBase64(`node_modules/@fontsource/bricolage-grotesque/files/${archivo}`)}) format('woff2')`;
+const grano = `url(data:image/png;base64,${enBase64('src/assets/grano.png')})`;
+const asterisco = `url(data:image/svg+xml;base64,${enBase64('src/assets/asterisco.svg')})`;
+
+// Lo mismo que tokens.css y el fondo del hero
+const estilosBase = `
+  @font-face { font-family: 'Bricolage'; font-weight: 700; src: ${fuente('bricolage-grotesque-latin-700-normal.woff2')}; }
+  @font-face { font-family: 'Bricolage'; font-weight: 800; src: ${fuente('bricolage-grotesque-latin-800-normal.woff2')}; }
+  * { margin: 0; box-sizing: border-box; }
+  html, body { width: 100%; height: 100%; }
+  body {
+    position: relative;
+    overflow: hidden;
+    color: #fff;
+    font-family: 'Bricolage', sans-serif;
+    background:
+      radial-gradient(46% 62% at 78% 96%, rgb(244 80 46 / 0.82), transparent 72%),
+      radial-gradient(40% 50% at 38% 108%, rgb(244 80 46 / 0.4), transparent 70%),
+      radial-gradient(42% 62% at 84% 26%, rgb(205 176 242 / 0.66), transparent 72%),
+      radial-gradient(28% 44% at 102% 70%, rgb(166 227 216 / 0.52), transparent 72%),
+      #0B0B0C;
+  }
+  body::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: ${grano} repeat;
+    background-size: 128px;
+    opacity: 0.26;
+  }
+  .asterisco {
+    display: inline-block;
+    aspect-ratio: 1;
+    background: currentColor;
+    mask: ${asterisco} center / contain no-repeat;
+  }
+`;
+
+const og = `
+  <style>
+    ${estilosBase}
+    main {
+      position: absolute;
+      inset: auto 72px 64px;
+      display: flex;
+      flex-direction: column;
+      gap: 26px;
+    }
+    .wordmark {
+      display: inline-flex;
+      align-items: flex-start;
+      margin-left: -0.04em;
+      font-size: 268px;
+      font-weight: 800;
+      letter-spacing: -0.055em;
+      line-height: 0.82;
+    }
+    .wordmark .asterisco { width: 0.34em; margin: 0.01em 0 0 0.02em; }
+    .eslogan { font-size: 60px; font-weight: 700; letter-spacing: -0.035em; line-height: 1; }
+  </style>
+  <main>
+    <span class="wordmark">Nexus<span class="asterisco"></span></span>
+    <span class="eslogan">Lo repetitivo, resuelto.</span>
+  </main>
+`;
+
+// Isotipo "N*" (iOS le redondea las esquinas solo)
+const icono = `
+  <style>
+    ${estilosBase}
+    body { display: grid; place-items: center; }
+    .isotipo {
+      display: inline-flex;
+      align-items: flex-start;
+      font-size: 104px;
+      font-weight: 800;
+      letter-spacing: -0.055em;
+      line-height: 0.82;
+      transform: translate(-3px, 4px);
+    }
+    .isotipo .asterisco { width: 0.4em; margin: -0.02em 0 0 0.03em; }
+  </style>
+  <span class="isotipo">N<span class="asterisco"></span></span>
+`;
+
+const navegador = await chromium.launch();
+for (const [archivo, html, ancho, alto] of [
+  ['public/og-nexus.jpg', og, 1200, 630],
+  ['public/apple-touch-icon.png', icono, 180, 180],
+]) {
+  const pagina = await navegador.newPage({ viewport: { width: ancho, height: alto } });
+  await pagina.setContent(`<!doctype html><html lang="es"><body>${html}</body></html>`);
+  await pagina.evaluate(() => document.fonts.ready);
+  // La vista previa va en JPEG: con el grano, un PNG pesa ~800 KB y WhatsApp puede no mostrarlo
+  const jpeg = archivo.endsWith('.jpg');
+  await pagina.screenshot({ path: resolve(raiz, archivo), type: jpeg ? 'jpeg' : 'png', quality: jpeg ? 84 : undefined });
+  await pagina.close();
+  console.log(`✓ ${archivo}`);
+}
+await navegador.close();

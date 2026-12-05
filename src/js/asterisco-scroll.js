@@ -42,8 +42,9 @@ export function iniciarCaos() {
   };
 
   // El estado inicial está en caos.css: acá solo hay .to(), que leen sus valores
-  // recién cuando el scroll llega a ese tramo (cargar la página no cuesta nada).
-  // Los brazos son la excepción: arrancan en cero desde el centro del SVG.
+  // recién cuando el scroll llega a ese tramo. Los brazos crecen con --crece, que
+  // maneja un scaleX en CSS (con el transform de SVG, GSAP tenía que medir cada
+  // brazo al cargar la página).
   gsap
     .timeline({
       defaults: { ease: 'none' },
@@ -72,12 +73,7 @@ export function iniciarCaos() {
     )
     .to(escena.querySelectorAll('.icono, .caos__etiqueta'), { opacity: 0, duration: 1.6 }, 0.6)
     .to(circulos, { '--relleno': 1, duration: 1.4 }, 2.6)
-    .fromTo(
-      seccion.querySelectorAll('.brazo'),
-      { scaleX: 0, svgOrigin: '50 50' },
-      { scaleX: 1, svgOrigin: '50 50', duration: 2.2, ease: 'power3.out', stagger: 0.06 },
-      3.6,
-    )
+    .to(seccion.querySelectorAll('.brazo'), { '--crece': 1, duration: 2.2, ease: 'power3.out', stagger: 0.06 }, 3.6)
     .to(fraseAntes, { opacity: 0, y: -24, filter: 'blur(8px)', duration: 1.2 }, 3.8)
     .to(circulos, { opacity: 0, duration: 1 }, 5)
     .to(fraseDespues, { opacity: 1, y: 0, filter: 'blur(0px)', duration: 1.4 }, 4.8)

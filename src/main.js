@@ -33,30 +33,40 @@ if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
   // acomoda una sola vez, antes de que llegue GSAP (si no carga, vuelve a la estática)
   const caos = document.querySelector('.caos');
   caos?.classList.add('caos--animado');
-  import('./js/movimiento.js')
+  const movimiento = import('./js/movimiento.js')
     // Cargar las librerías y ponerlas en marcha van en dos tareas separadas,
     // para no trabar la página en una sola tarea larga
     .then(({ iniciarMovimiento }) => new Promise((listo) => setTimeout(() => listo(iniciarMovimiento()))))
     .catch(() => caos?.classList.remove('caos--animado'));
 
-  cargarShader();
+  cargarShader(movimiento);
 }
 
-// El fondo vivo del hero y la banda (WebGL) llega último: cuando la página ya cargó
-// y está quieta. Mientras tanto (o si no llega) se ve el degradado estático de CSS.
+// El fondo vivo del hero y la banda (WebGL) llega último: cuando la página ya cargó,
+// el movimiento está armado (ScrollTrigger mide todo en el cuadro siguiente) y no hay
+// nada más que hacer. Crear el contexto WebGL y compilar el shader compite por el
+// procesador; sin GPU (como en Lighthouse) eso lleva cientos de milisegundos.
+// Mientras tanto (o si no llega) se ve el degradado estático de CSS.
 // Ni se descarga si el dispositivo pide ahorrar datos o tiene muy poca memoria.
-function cargarShader() {
+function cargarShader(movimiento) {
   const ahorro = navigator.connection?.saveData;
   const pocaMemoria = (navigator.deviceMemory ?? 8) < 4 || (navigator.hardwareConcurrency ?? 8) < 4;
   if (ahorro || pocaMemoria) return;
 
-  const arrancar = () =>
-    import('./js/hero-shader.js')
-      .then(({ iniciarShader }) => iniciarShader())
-      .catch(() => {});
-  const enReposo = () =>
-    'requestIdleCallback' in window ? requestIdleCallback(arrancar, { timeout: 2000 }) : setTimeout(arrancar, 300);
+  const cargada = new Promise((listo) => {
+    if (document.readyState === 'complete') listo();
+    else window.addEventListener('load', listo, { once: true });
+  });
+  const cuadro = () => new Promise((listo) => requestAnimationFrame(() => setTimeout(listo)));
+  const reposo = () =>
+    new Promise((listo) =>
+      'requestIdleCallback' in window ? requestIdleCallback(listo, { timeout: 3000 }) : setTimeout(listo, 500),
+    );
 
-  if (document.readyState === 'complete') enReposo();
-  else window.addEventListener('load', enReposo, { once: true });
+  Promise.all([cargada, movimiento])
+    .then(cuadro)
+    .then(reposo)
+    .then(() => import('./js/hero-shader.js'))
+    .then(({ iniciarShader }) => iniciarShader())
+    .catch(() => {});
 }

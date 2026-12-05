@@ -37,8 +37,21 @@ function precargarFuentes() {
   };
 }
 
+// Dirección pública del sitio, para las etiquetas que la necesitan completa (canonical,
+// Open Graph). En Netlify sale de la variable URL, que es la dirección principal del sitio
+// (el dominio propio, cuando se configure); en local, la del preview.
+const SITIO = (process.env.URL || 'http://localhost:4173').replace(/\/$/, '');
+
+function completarDireccion() {
+  return {
+    name: 'nexus:direccion-del-sitio',
+    // "pre": antes de que Vite procese las URLs del HTML (si no, intenta resolver __SITIO__ como archivo)
+    transformIndexHtml: { order: 'pre', handler: (html) => html.replaceAll('__SITIO__', SITIO) },
+  };
+}
+
 export default defineConfig({
-  plugins: [precargarFuentes()],
+  plugins: [completarDireccion(), precargarFuentes()],
   preview: {
     headers: csp ? { 'Content-Security-Policy': csp } : {},
   },

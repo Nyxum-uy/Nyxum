@@ -111,3 +111,13 @@
   -webkit-mask-image: url('../assets/iconos/camara.svg');
   mask-image: url('../assets/iconos/camara.svg');
 }
+
+/* Alto contraste (colores forzados de Windows): el sistema pisa los fondos, y como
+   los íconos son un fondo recortado con una máscara, desaparecerían. Así conservan
+   su fondo, que toma el color de texto que eligió el sistema. */
+@media (forced-colors: active) {
+  .icono,
+  .asterisco-icono {
+    forced-color-adjust: none;
+  }
+}

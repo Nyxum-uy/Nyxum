@@ -56,7 +56,16 @@ test('del caos al nexo: la sección se fija y los círculos forman el asterisco'
   await expect(page.locator('html')).toHaveClass(/con-movimiento/);
   await expect(page.locator('.caos')).toHaveClass(/caos--animado/);
 
-  // Dónde empieza el tramo fijado y cuánto dura (ScrollTrigger envuelve la sección en un espaciador)
+  // ScrollTrigger envuelve la sección en un espaciador y le da el alto del tramo
+  // fijado en el cuadro siguiente a armarse: se espera a que lo tenga
+  await page
+    .waitForFunction(() => {
+      const seccion = document.querySelector('.caos');
+      return seccion.parentElement.offsetHeight > seccion.offsetHeight;
+    })
+    .catch(() => {});
+
+  // Dónde empieza el tramo fijado y cuánto dura
   const { inicio, largo } = await page.evaluate(() => {
     const seccion = document.querySelector('.caos');
     const espaciador = seccion.parentElement;

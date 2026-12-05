@@ -188,6 +188,15 @@
   --relleno: 0;
 }
 
+/* Cada brazo crece desde el centro del asterisco (su borde izquierdo, antes de
+   rotarlo): GSAP anima --crece de 0 a 1 */
+.caos--animado .brazo {
+  --crece: 0;
+  transform-box: fill-box;
+  transform-origin: left center;
+  transform: scaleX(var(--crece));
+}
+
 /* Relleno blanco que aparece cuando el círculo llega a la punta de su brazo
    (GSAP anima --relleno, porque un pseudo-elemento no se puede animar directo) */
 .caos--animado .caos__circulo::after {

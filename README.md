@@ -18,6 +18,7 @@ npm run build     # genera el sitio final en dist/
 npm run preview   # sirve dist/ para verlo como va a quedar publicado
 npm test          # pruebas con Playwright (desktop 1440px y mobile 390px)
 npm run grano     # regenera src/assets/grano.png (textura de grano del hero)
+npm run imagenes  # regenera la vista previa para compartir y el ícono para iPhone (public/)
 ```
 
 `npm run preview` manda la misma Content-Security-Policy que Netlify (la lee de `netlify.toml`),
@@ -51,12 +52,34 @@ src/
   assets/asterisco.svg      el asterisco de 8 puntas
   assets/iconos/            íconos de línea propios
   assets/grano.png          textura de grano (generada por scripts/generar-grano.mjs)
-public/                     favicon y robots.txt
+public/                     favicon, ícono para iPhone, vista previa para compartir y robots.txt
 scripts/                    scripts de apoyo
 tests/                      pruebas de Playwright
 ```
 
-## Publicación
+## Publicación en Netlify
 
-Netlify (plan gratis) conectado a este repo: una vez conectado (Fase 5), cada push a `main` publica el sitio.
-El formulario usa Netlify Forms. No hay claves ni datos sensibles en el código.
+El sitio se publica en Netlify (plan gratis), conectado a este repo: cada push a `main` publica una versión nueva.
+No hay claves ni datos sensibles en el código; Netlify no necesita ninguna variable de entorno.
+
+**La primera vez:**
+
+1. Subir el repo a GitHub (`git push`).
+2. En Netlify: **Add new site → Import an existing project → GitHub** y elegir este repo.
+   El comando (`npm run build`), la carpeta (`dist`) y las cabeceras de seguridad ya están en `netlify.toml`;
+   la versión de Node la toma de `.nvmrc`. Tocar **Deploy**.
+3. **Formulario:** en *Site configuration → Forms*, tocar **Enable form detection** (en los sitios nuevos viene apagado)
+   y volver a publicar (*Deploys → Trigger deploy*). Después, en *Forms → Form notifications*, agregar un aviso por mail
+   a somosnexus.uy@gmail.com para enterarse de cada mensaje.
+4. Probar el formulario en el sitio publicado y ver que el mensaje llegue (en *Forms → contacto*).
+5. **Dominio propio (cuando lo tengan):** en *Domain management* agregar el dominio y volver a publicar.
+   La dirección completa que usan el canonical y la vista previa al compartir sale de la variable `URL` de Netlify,
+   así que se actualiza sola en esa publicación.
+
+**Antes de difundir el link:**
+
+- Revisar la política de privacidad con alguien que sepa y completar los `[datos pendientes]`.
+- Mirar la vista previa del link pegándolo en un chat de WhatsApp.
+
+La imagen de la vista previa (`public/og-nexus.jpg`) y el ícono para iPhone (`public/apple-touch-icon.png`)
+se generan con `npm run imagenes`; hay que volver a correrlo solo si cambia el logo o el eslogan.

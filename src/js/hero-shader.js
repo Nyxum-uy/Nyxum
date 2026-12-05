@@ -191,7 +191,7 @@ export function iniciarShader() {
   }
 
   // ---------- Arranque ----------
-  // Si el navegador puede, el shader se compila en segundo plano y no traba la página
+  // El shader se compila en segundo plano: el programa se usa recién cuando está listo
   esperarCompilacion(gl, programa).then(() => {
     if (retirado) return;
     if (!gl.getProgramParameter(programa, gl.LINK_STATUS)) {
@@ -221,16 +221,27 @@ function crearPrograma(gl) {
     gl.attachShader(programa, shader);
   }
   gl.linkProgram(programa);
+  // Que la GPU arranque ya, mientras la página sigue con lo suyo
+  gl.flush();
   return programa;
 }
 
-// Con KHR_parallel_shader_compile la compilación sigue en otro hilo y se consulta
-// cada cuadro; sin la extensión, preguntar el resultado espera a que termine.
+// La GPU compila el shader por su lado, pero la primera vez que la página usa el
+// programa (o pregunta si compiló) se queda esperando a que termine. Con
+// KHR_parallel_shader_compile se puede preguntar si ya terminó sin esperar, cada
+// cuadro. Sin la extensión (por ejemplo, sin GPU, donde compilar lleva cientos de
+// milisegundos) se le da un tiempo antes de tocarlo.
+const ESPERA_SIN_EXTENSION = 1000;
+
 function esperarCompilacion(gl, programa) {
   const paralelo = gl.getExtension('KHR_parallel_shader_compile');
   return new Promise((listo) => {
+    if (!paralelo) {
+      setTimeout(listo, ESPERA_SIN_EXTENSION);
+      return;
+    }
     const mirar = () =>
-      !paralelo || gl.getProgramParameter(programa, paralelo.COMPLETION_STATUS_KHR) ? listo() : requestAnimationFrame(mirar);
+      gl.getProgramParameter(programa, paralelo.COMPLETION_STATUS_KHR) ? listo() : requestAnimationFrame(mirar);
     mirar();
   });
 }
