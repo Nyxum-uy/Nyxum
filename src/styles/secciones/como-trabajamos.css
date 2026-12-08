@@ -1,0 +1,157 @@
+/* =========================================================
+   Cómo trabajamos (cabecera): "Así trabajamos" gigante y las 4
+   tarjetas de vidrio flotando alrededor, sobre el degradado vivo.
+   En pantallas anchas flotan con parallax (js/reveals.js).
+   ========================================================= */
+
+.pasos__titulo {
+  font-size: var(--titulo-xl);
+  font-weight: var(--peso-titulo-fuerte);
+  letter-spacing: var(--tracking-gigante);
+  line-height: 0.86;
+}
+
+.pasos__titulo > span {
+  display: block;
+}
+
+.pasos__lista {
+  display: grid;
+  gap: var(--esp-s);
+  margin-top: var(--esp-l);
+  padding: 0;
+  list-style: none;
+}
+
+.paso {
+  display: grid;
+  gap: var(--esp-xs);
+  max-width: 22rem;
+  padding: var(--esp-m);
+  border-radius: var(--radio-l);
+}
+
+/* En mobile, un leve desfase para que no parezca una lista de formulario */
+.paso:nth-child(even) {
+  margin-left: auto;
+}
+
+.paso__cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--esp-xs);
+}
+
+.paso__numero {
+  font-family: var(--font-titulos);
+  font-size: var(--titulo-m);
+  font-weight: var(--peso-titulo-fuerte);
+  letter-spacing: var(--tracking-titulo);
+  line-height: 0.9;
+  color: var(--lila);
+}
+
+.paso__icono {
+  --fondo-borde: var(--superficie);
+}
+
+.paso__titulo {
+  font-size: var(--titulo-s);
+  font-weight: var(--peso-titulo);
+  line-height: 1.05;
+}
+
+/* El asterisco de "Diagnóstico*": remite a la nota al pie (la demo en 48 horas) */
+.paso__nota {
+  width: 0.42em;
+  margin-left: 0.06em;
+  vertical-align: 0.55em;
+  color: var(--lila);
+}
+
+.paso__texto {
+  font-size: var(--texto-s);
+  color: var(--texto-suave);
+}
+
+/* Nota al pie de la escena */
+.pasos__nota {
+  display: flex;
+  gap: 0.6rem;
+  margin-top: var(--esp-l);
+  font-size: var(--texto-m);
+  color: var(--texto-suave);
+}
+
+.pasos__nota .asterisco-icono {
+  flex-shrink: 0;
+  align-self: flex-start;
+  width: 0.8em;
+  margin-top: 0.25em;
+  color: var(--lila);
+}
+
+.pasos__nota strong {
+  color: var(--blanco);
+  font-weight: var(--peso-texto-medio);
+}
+
+/* Entrada: las tarjetas suben escalonadas después del título */
+@media (prefers-reduced-motion: no-preference) {
+  .paso,
+  .pasos__nota {
+    animation: cabecera-subir 1s var(--ease-expo-out) backwards;
+  }
+
+  .paso--1 { animation-delay: 0.45s; }
+  .paso--2 { animation-delay: 0.55s; }
+  .paso--3 { animation-delay: 0.65s; }
+  .paso--4 { animation-delay: 0.75s; }
+  .pasos__nota { animation-delay: 0.9s; }
+}
+
+/* ----- Desktop: tarjetas flotando alrededor del título ----- */
+@media (min-width: 1024px) {
+  .pasos__escena {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-height: clamp(40rem, 34rem + 10vw, 50rem);
+  }
+
+  /* "trabajamos" tiene que entrar en el ancho: ~5,5em de largo */
+  .pasos__titulo {
+    font-size: min(15vw, 15rem);
+    text-align: center;
+    /* Un poco más arriba que el centro: las tarjetas de abajo solo rozan
+       "trabajamos", que es el título de la página y se tiene que leer */
+    margin-bottom: clamp(5rem, 8vw, 8rem);
+  }
+
+  .pasos__lista {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+  }
+
+  .paso {
+    position: absolute;
+    width: clamp(17rem, 14rem + 5vw, 20.5rem);
+    margin: 0;
+  }
+
+  .paso__titulo {
+    font-size: clamp(1.375rem, 1.1rem + 0.6vw, 1.75rem);
+  }
+
+  .paso--1 { top: 0; left: 1%; }
+  .paso--2 { top: 6%; right: 0; }
+  .paso--3 { bottom: 4%; left: 7%; }
+  .paso--4 { bottom: 0; right: 5%; }
+
+  .pasos__nota {
+    justify-content: center;
+    text-align: left;
+  }
+}

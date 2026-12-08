@@ -1,0 +1,325 @@
+/* =========================================================
+   5.8 Seguridad: corta y sobria. Lista con líneas, sin tarjetas.
+   Cada compromiso tiene una escena chica que lo muestra
+   (js/seguridad.js la anima). Quieta, cada escena ya cuenta lo
+   suyo: un solo permiso encendido, un mensaje que va y vuelve sin
+   desviarse, una galleta tachada.
+   ========================================================= */
+
+.seguridad__grid {
+  display: grid;
+  gap: var(--esp-l);
+}
+
+.compromisos {
+  display: grid;
+  padding: 0;
+  list-style: none;
+}
+
+.compromiso {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: var(--esp-m);
+  padding-block: var(--esp-m);
+  border-top: 1px solid var(--linea);
+}
+
+.compromiso:last-child {
+  border-bottom: 1px solid var(--linea);
+}
+
+.compromiso__titulo {
+  font-size: var(--texto-l);
+  font-weight: var(--peso-titulo);
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+
+.compromiso__texto {
+  margin-top: 0.25rem;
+  color: var(--texto-suave);
+}
+
+/* ---------- La escena de cada compromiso ---------- */
+.escena {
+  --fondo-borde: var(--superficie);
+  position: relative;
+  display: block;
+  width: 4.75rem;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: var(--radio-m);
+}
+
+/* Acceso mínimo: cuatro permisos y solo uno encendido */
+.escena--acceso {
+  display: grid;
+  align-content: center;
+  gap: 0.4rem;
+  padding: 0.7rem;
+}
+
+.permiso {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.permiso__nombre {
+  flex: 1;
+  height: 0.3rem;
+  border-radius: var(--radio-pildora);
+  background: rgb(255 255 255 / 0.18);
+}
+
+.permiso:nth-child(odd) .permiso__nombre {
+  margin-right: 0.45rem;
+}
+
+.permiso--activo .permiso__nombre {
+  background: rgb(255 255 255 / 0.6);
+}
+
+.permiso__llave {
+  position: relative;
+  isolation: isolate;
+  flex: none;
+  width: 1.15rem;
+  height: 0.7rem;
+  border: 1px solid var(--linea-fuerte);
+  border-radius: var(--radio-pildora);
+}
+
+.permiso__llave::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--menta);
+  opacity: 0;
+}
+
+.permiso__llave::after {
+  content: '';
+  position: absolute;
+  top: calc(50% - 0.2rem);
+  left: 0.1rem;
+  width: 0.4rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--blanco);
+  opacity: 0.55;
+}
+
+.permiso--activo .permiso__llave::before {
+  opacity: 1;
+}
+
+.permiso--activo .permiso__llave::after {
+  opacity: 1;
+  transform: translateX(0.43rem);
+  filter: brightness(0);
+}
+
+/* Lo que nos escribís: va de vos a Nexus y vuelve; los desvíos están cortados */
+.mensaje__via {
+  position: absolute;
+  top: 50%;
+  left: 20%;
+  right: 22%;
+  height: 1px;
+  background: var(--linea-fuerte);
+}
+
+.mensaje__punta {
+  position: absolute;
+  top: 50%;
+}
+
+.mensaje__punta--vos {
+  left: 14%;
+  width: 0.5rem;
+  aspect-ratio: 1;
+  margin-top: -0.25rem;
+  border-radius: 50%;
+  background: var(--blanco);
+}
+
+.mensaje__punta--nexus {
+  right: 11%;
+  width: 1rem;
+  margin-top: -0.5rem;
+}
+
+.mensaje__punta--nexus .asterisco-icono {
+  display: block;
+  width: 100%;
+  background: var(--degradado-borde);
+}
+
+/* Dos caminos que salen del medio y terminan en una barrera coral */
+.mensaje__desvio {
+  position: absolute;
+  left: 46%;
+  width: 1.2rem;
+  height: 0;
+  border-top: 1px dashed var(--linea-fuerte);
+  transform-origin: 0 0;
+}
+
+.mensaje__desvio--arriba {
+  top: 50%;
+  transform: rotate(-50deg);
+}
+
+.mensaje__desvio--abajo {
+  top: 50%;
+  transform: rotate(50deg);
+}
+
+.mensaje__desvio::after {
+  content: '';
+  position: absolute;
+  top: -0.3rem;
+  right: -1px;
+  width: 2px;
+  height: 0.6rem;
+  border-radius: 1px;
+  background: var(--coral);
+  opacity: 0.7;
+}
+
+.mensaje__sobre {
+  position: absolute;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: 1.15rem;
+  aspect-ratio: 1;
+  margin: -0.575rem 0 0 -0.575rem;
+  border-radius: 50%;
+  background: var(--superficie-alta);
+  box-shadow: 0 0 0 1px var(--linea-fuerte);
+}
+
+.mensaje__sobre .icono {
+  width: 0.7rem;
+}
+
+.mensaje__sobre--ida {
+  left: 34%;
+  color: var(--blanco);
+}
+
+.mensaje__sobre--vuelta {
+  left: 62%;
+  color: var(--menta);
+}
+
+/* Animada: los dos sobres arrancan en la punta de vos y el JS los hace viajar */
+.escena--viva .mensaje__sobre {
+  left: 20%;
+}
+
+/* Sin cookies ni rastreadores: la galleta tachada y el radar apagado */
+.galleta {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 2.5rem;
+  aspect-ratio: 1;
+  margin: -1.25rem 0 0 -1.25rem;
+  border-radius: 50%;
+  background: var(--arena);
+  opacity: 0.45;
+  /* El mordisco */
+  -webkit-mask: radial-gradient(circle at 92% 12%, transparent 0.62rem, #000 0.64rem);
+  mask: radial-gradient(circle at 92% 12%, transparent 0.62rem, #000 0.64rem);
+}
+
+.galleta__chip {
+  position: absolute;
+  width: 0.32rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--negro);
+}
+
+.galleta__chip:nth-child(1) {
+  top: 28%;
+  left: 26%;
+}
+
+.galleta__chip:nth-child(2) {
+  top: 56%;
+  left: 18%;
+}
+
+.galleta__chip:nth-child(3) {
+  top: 62%;
+  left: 54%;
+}
+
+.galleta__chip:nth-child(4) {
+  top: 40%;
+  left: 48%;
+  width: 0.24rem;
+}
+
+.galleta__tachado {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 3.4rem;
+  height: 2px;
+  margin: -1px 0 0 -1.7rem;
+  border-radius: 1px;
+  background: var(--coral);
+  transform: rotate(-45deg);
+}
+
+.radar {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 3.6rem;
+  aspect-ratio: 1;
+  margin: -1.8rem 0 0 -1.8rem;
+  border: 1px solid var(--lila);
+  border-radius: 50%;
+  opacity: 0;
+}
+
+@media (min-width: 900px) {
+  .seguridad__grid {
+    grid-template-columns: 5fr 7fr;
+    gap: var(--esp-xl);
+  }
+
+  .escena {
+    width: 5.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .permiso__llave::before {
+    transition: opacity var(--dur-corta) var(--ease-power3-out);
+  }
+
+  .permiso__llave::after {
+    transition:
+      transform var(--dur-corta) var(--ease-expo-out),
+      opacity var(--dur-corta) var(--ease-power3-out),
+      filter var(--dur-corta) var(--ease-power3-out);
+  }
+}
+
+@media (forced-colors: active) {
+  .escena,
+  .escena * {
+    forced-color-adjust: none;
+  }
+}

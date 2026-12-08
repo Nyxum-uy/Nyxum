@@ -1,0 +1,46 @@
+/* =========================================================
+   Transición entre páginas (View Transitions entre documentos).
+   Al ir de una página a otra del sitio, la que se va se apaga
+   apenas desenfocándose y la nueva sube suave. La navegación
+   queda quieta en su lugar. En navegadores que no lo soportan,
+   se pasa de página como siempre. Con movimiento reducido, no hay transición.
+   ========================================================= */
+
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+
+  /* La navegación es la misma en todas las páginas: se queda donde está */
+  .nav {
+    view-transition-name: nav;
+  }
+
+  ::view-transition-old(root) {
+    animation: pagina-sale 0.4s var(--ease-power3-out) both;
+  }
+
+  ::view-transition-new(root) {
+    animation: pagina-entra 0.8s var(--ease-expo-out) both;
+  }
+
+  ::view-transition-group(nav) {
+    animation-duration: 0.6s;
+    animation-timing-function: var(--ease-expo-out);
+  }
+}
+
+@keyframes pagina-sale {
+  to {
+    opacity: 0;
+    filter: blur(6px);
+    transform: scale(0.985);
+  }
+}
+
+@keyframes pagina-entra {
+  from {
+    opacity: 0;
+    transform: translateY(1.5rem);
+  }
+}

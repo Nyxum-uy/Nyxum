@@ -1,0 +1,23 @@
+/* =========================================================
+   5.4 Manifiesto
+   ========================================================= */
+
+.manifiesto__frase {
+  max-width: 15em;
+  font-size: var(--titulo-l);
+  font-weight: var(--peso-titulo-fuerte);
+  line-height: 1.02;
+}
+
+.manifiesto__texto {
+  max-width: 30rem;
+  margin-top: var(--esp-xl);
+  font-size: var(--texto-l);
+  color: var(--texto-suave);
+}
+
+@media (min-width: 900px) {
+  .manifiesto__texto {
+    margin-left: auto;
+  }
+}

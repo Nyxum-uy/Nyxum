@@ -1,0 +1,140 @@
+// Scroll suave con Lenis, sincronizado con ScrollTrigger en un único
+// requestAnimationFrame (el ticker de GSAP).
+
+import Lenis from 'lenis';
+import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+const DURACION_ANCLA = 1.4; // segundos del viaje al tocar un link interno
+
+export function iniciarScroll() {
+  const lenis = new Lenis({ autoRaf: false });
+
+  // Lenis avisa cada movimiento y ScrollTrigger se actualiza en el mismo cuadro
+  lenis.on('scroll', ScrollTrigger.update);
+  const cuadro = (tiempo) => lenis.raf(tiempo * 1000);
+  gsap.ticker.add(cuadro);
+  gsap.ticker.lagSmoothing(0);
+
+  const quitarAnclas = manejarAnclas(lenis);
+  const quitarDiferidas = recalcularAlDibujar();
+  const quitarDesplegables = recalcularAlDesplegar();
+
+  // Pedidos de otras partes del sitio para bajar suave hasta un punto
+  // (por ejemplo, js/explicadores.js al abrir un renglón al pie de la pantalla)
+  const alPedir = (evento) => {
+    evento.preventDefault();
+    lenis.scrollTo(evento.detail.y, { duration: 1.1 });
+  };
+  document.addEventListener('nexus:desplazar', alPedir);
+
+  return {
+    lenis,
+    destruir() {
+      quitarAnclas();
+      quitarDiferidas();
+      quitarDesplegables();
+      document.removeEventListener('nexus:desplazar', alPedir);
+      gsap.ticker.remove(cuadro);
+      gsap.ticker.lagSmoothing(500, 33);
+      lenis.destroy();
+    },
+  };
+}
+
+/**
+ * Links dentro de la misma página (#seccion): viajan suave con Lenis, actualizan la
+ * dirección y dejan el foco en la sección de destino (para quien navega con teclado).
+ * Un link a la página en la que ya estás (el logo en el inicio, "Contacto" estando en
+ * Contacto) no la vuelve a cargar: sube suave hasta arriba.
+ */
+function manejarAnclas(lenis) {
+  const alHacerClick = (evento) => {
+    const enlace = evento.target.closest('a[href]');
+    if (!enlace || evento.defaultPrevented || evento.button !== 0) return;
+    if (evento.metaKey || evento.ctrlKey || evento.shiftKey || evento.altKey) return;
+    if (enlace.target || enlace.origin !== window.location.origin || enlace.pathname !== window.location.pathname) return;
+
+    if (!enlace.hash) {
+      evento.preventDefault();
+      lenis.scrollTo(0, { duration: DURACION_ANCLA, onComplete: () => enfocar(document.getElementById('contenido')) });
+      return;
+    }
+
+    const id = decodeURIComponent(enlace.hash.slice(1));
+    const destino = id && document.getElementById(id);
+    if (!destino) return;
+
+    evento.preventDefault();
+    dibujarTodo();
+    lenis.scrollTo(destino, {
+      duration: DURACION_ANCLA,
+      onComplete: () => enfocar(destino),
+    });
+    if (window.location.hash !== `#${id}`) window.history.pushState(null, '', `#${id}`);
+  };
+
+  document.addEventListener('click', alHacerClick);
+  return () => document.removeEventListener('click', alHacerClick);
+}
+
+function enfocar(destino) {
+  if (!destino.matches('a, button, input, select, textarea, [tabindex]')) {
+    destino.setAttribute('tabindex', '-1');
+  }
+  destino.focus({ preventScroll: true });
+}
+
+/**
+ * Las secciones de abajo se dibujan recién cuando te acercás (content-visibility).
+ * Para un viaje largo hay que dibujarlas antes: si no, el destino se corre mientras
+ * Lenis viaja, porque cada sección cambia de alto al dibujarse.
+ */
+function dibujarTodo() {
+  const raiz = document.documentElement;
+  if (raiz.classList.contains('sin-diferir')) return;
+  raiz.classList.add('sin-diferir');
+  ScrollTrigger.refresh();
+}
+
+/**
+ * Cuando una sección diferida se dibuja por primera vez, cambia de alto:
+ * ScrollTrigger recalcula las posiciones (una vez, agrupando los cambios).
+ */
+function recalcularAlDibujar() {
+  const dibujadas = new WeakSet();
+  let espera;
+
+  const alCambiar = (evento) => {
+    if (evento.skipped || dibujadas.has(evento.target)) return;
+    dibujadas.add(evento.target);
+    clearTimeout(espera);
+    espera = setTimeout(() => ScrollTrigger.refresh(), 200);
+  };
+
+  const secciones = document.querySelectorAll('.diferida');
+  secciones.forEach((s) => s.addEventListener('contentvisibilityautostatechange', alCambiar));
+  return () => {
+    clearTimeout(espera);
+    secciones.forEach((s) => s.removeEventListener('contentvisibilityautostatechange', alCambiar));
+  };
+}
+
+/**
+ * Al abrir o cerrar un desplegable (los renglones del índice, las preguntas frecuentes)
+ * cambia el alto de la página: ScrollTrigger recalcula cuando terminó el movimiento.
+ */
+function recalcularAlDesplegar() {
+  let espera;
+  const alCambiar = (evento) => {
+    if (!(evento.target instanceof HTMLDetailsElement)) return;
+    clearTimeout(espera);
+    espera = setTimeout(() => ScrollTrigger.refresh(), 900);
+  };
+  // "toggle" no sube por el documento: se escucha en la fase de captura
+  document.addEventListener('toggle', alCambiar, true);
+  return () => {
+    clearTimeout(espera);
+    document.removeEventListener('toggle', alCambiar, true);
+  };
+}

@@ -1,0 +1,282 @@
+/* =========================================================
+   Qué automatizamos (página): cuatro ejemplos, cada uno con su
+   mini-interfaz hecha en HTML/CSS (js/ui-mocks.js la anima en
+   loop mientras se ve) y una lista de lo que se puede hacer.
+   En pantallas anchas van en zigzag: escena y texto se alternan.
+   ========================================================= */
+
+.automatiza__cabecera {
+  display: grid;
+  gap: var(--esp-m);
+}
+
+/* minmax(0, 1fr): en pantallas de 320 px, la mini-interfaz no empuja la columna
+   más allá del borde */
+.automatiza__lista {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  margin-top: var(--esp-xl);
+}
+
+.celda {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--esp-l);
+  padding-block: var(--esp-xl);
+  border-top: 1px solid var(--linea);
+  /* Al llegar desde un link con #reservas, etc., que no quede debajo de la navegación */
+  scroll-margin-top: 5rem;
+}
+
+.celda__escena {
+  display: grid;
+  place-items: center;
+  min-height: 20rem;
+  padding: var(--esp-m) var(--esp-s);
+  border-radius: var(--radio-l);
+  background: radial-gradient(60% 65% at 50% 62%, var(--brillo, rgb(244 80 46 / 0.16)), transparent);
+}
+
+.celda--reportes .celda__escena { --brillo: rgb(205 176 242 / 0.16); }
+.celda--mensajes .celda__escena { --brillo: rgb(166 227 216 / 0.12); }
+.celda--planillas .celda__escena { --brillo: rgb(205 176 242 / 0.14); }
+
+.celda__cuerpo {
+  display: grid;
+  align-content: center;
+  gap: var(--esp-s);
+}
+
+.celda__titulo {
+  font-size: var(--titulo-m);
+  font-weight: var(--peso-titulo);
+}
+
+.celda__texto {
+  max-width: 34ch;
+  font-size: var(--texto-l);
+  color: var(--texto-suave);
+}
+
+/* Lo que se puede hacer, con un check menta */
+.celda__lista {
+  display: grid;
+  gap: 0.65rem;
+  max-width: 40ch;
+  margin-top: var(--esp-2xs);
+  padding: 0;
+  list-style: none;
+}
+
+.celda__lista li {
+  display: flex;
+  gap: 0.65rem;
+}
+
+.celda__lista li::before {
+  content: '';
+  flex-shrink: 0;
+  align-self: flex-start; /* junto al primer renglón */
+  width: 1.15rem;
+  aspect-ratio: 1;
+  margin-top: 0.2em;
+  background: var(--menta);
+  -webkit-mask: url('../../assets/iconos/check.svg') center / contain no-repeat;
+  mask: url('../../assets/iconos/check.svg') center / contain no-repeat;
+}
+
+.automatiza__otro {
+  margin-top: var(--esp-l);
+  padding-top: var(--esp-l);
+  border-top: 1px solid var(--linea);
+  font-size: var(--texto-l);
+  color: var(--texto-suave);
+}
+
+.automatiza__otro a {
+  color: var(--blanco);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+@media (min-width: 900px) {
+  .automatiza__cabecera {
+    grid-template-columns: 1fr 1fr;
+    align-items: end;
+  }
+
+  .celda {
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: clamp(3rem, 6vw, 7rem);
+  }
+
+  /* Zigzag: en las pares, la escena va a la derecha */
+  .celda:nth-child(even) .celda__escena {
+    order: 2;
+  }
+
+  .celda__escena {
+    min-height: 24rem;
+  }
+}
+
+
+/* ---------- Mini-interfaz: agenda ---------- */
+.agenda {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0.3rem;
+  text-align: center;
+}
+
+.agenda__dia {
+  padding-bottom: 0.2rem;
+  color: var(--texto-tenue);
+  font-size: 0.6875rem;
+}
+
+.agenda__turno {
+  display: grid;
+  place-items: center;
+  height: 1.75rem;
+  border-radius: 6px;
+  background: rgb(255 255 255 / 0.04);
+  font-size: 0.6875rem;
+}
+
+.agenda__turno--ocupado {
+  background: rgb(255 255 255 / 0.12);
+}
+
+/* El turno confirmado es un hueco libre con una marca coral encima:
+   ui-mocks.js anima la marca para que se vea la confirmación */
+.agenda__turno--confirmado {
+  position: relative;
+}
+
+.agenda__marca {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: inherit;
+  background: var(--coral);
+  color: var(--negro);
+  font-weight: var(--peso-texto-medio);
+}
+
+/* ---------- Mini-interfaz: reporte ---------- */
+.barras {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.45rem;
+  height: 7.5rem;
+  border-bottom: 1px solid var(--linea);
+}
+
+.barras span {
+  flex: 1;
+  transform-origin: 50% 100%; /* crecen desde la base */
+  border-radius: 4px 4px 0 0;
+  background: linear-gradient(to top, rgb(244 80 46 / 0.9), var(--lila));
+}
+
+.barras span:nth-child(1) { height: 42%; }
+.barras span:nth-child(2) { height: 58%; }
+.barras span:nth-child(3) { height: 50%; }
+.barras span:nth-child(4) { height: 74%; }
+.barras span:nth-child(5) { height: 88%; }
+.barras span:nth-child(6) { height: 100%; }
+.barras span:nth-child(7) { height: 34%; }
+
+.barras__dias {
+  display: flex;
+  gap: 0.45rem;
+  padding-top: 0.3rem;
+  color: var(--texto-tenue);
+  font-size: 0.6875rem;
+  text-align: center;
+}
+
+.barras__dias span {
+  flex: 1;
+}
+
+/* ---------- Mini-interfaz: bandeja ---------- */
+.bandeja {
+  display: grid;
+  padding: 0;
+  list-style: none;
+}
+
+.bandeja__fila {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.55rem 0.4rem;
+  border-top: 1px solid var(--linea);
+}
+
+/* Fondo opaco y por encima: al ordenarse la bandeja, esta fila sube
+   pasando por encima de las otras (ui-mocks.js) */
+.bandeja__fila--importante {
+  position: relative;
+  z-index: 1;
+  border-top: 0;
+  border-radius: var(--radio-s);
+  background: linear-gradient(rgb(244 80 46 / 0.1), rgb(244 80 46 / 0.1)), var(--superficie);
+}
+
+.bandeja__avatar {
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--superficie-alta);
+  color: var(--blanco);
+  font-size: 0.6875rem;
+  font-weight: var(--peso-texto-medio);
+}
+
+.bandeja__asunto {
+  display: grid;
+  min-width: 0;
+  color: var(--blanco);
+}
+
+.bandeja__asunto small {
+  color: var(--texto-tenue);
+  font-size: 0.6875rem;
+}
+
+/* ---------- Mini-interfaz: planilla ---------- */
+.planilla {
+  display: grid;
+  grid-template-columns: 1.5fr 0.7fr 1fr;
+}
+
+.planilla > span {
+  display: flex;
+  align-items: center;
+  min-height: 2.1rem;
+  padding: 0 0.4rem;
+  border-top: 1px solid var(--linea);
+}
+
+.planilla__encabezado {
+  border-top: 0 !important;
+  color: var(--texto-tenue);
+  font-size: 0.6875rem;
+}
+
+.planilla__producto {
+  color: var(--blanco);
+}
+
+/* La fila que se acaba de completar sola */
+.planilla__nueva {
+  background: rgb(205 176 242 / 0.08);
+}

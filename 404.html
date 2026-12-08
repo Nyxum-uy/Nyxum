@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="es-UY">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Página no encontrada · Nexus*</title>
+    <meta name="description" content="Esta página no existe. Volvé al inicio de Nexus o contanos qué te frena." />
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#0B0B0C" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <!-- Netlify la muestra sola cuando alguien entra a una dirección que no existe -->
+    <script type="module" src="/src/paginas/no-encontrada.js"></script>
+  </head>
+  <body data-pagina="no-encontrada">
+    <!-- parcial: nav -->
+
+    <main id="contenido">
+      <section class="cabecera cabecera--perdida" aria-labelledby="perdida-titulo">
+        <div class="cabecera__fondo" data-variante="1" aria-hidden="true"></div>
+        <div class="contenedor cabecera__contenido">
+          <span class="perdida__asterisco asterisco-icono" aria-hidden="true"></span>
+          <h1 class="cabecera__titulo" id="perdida-titulo">
+            <span class="cabecera__palabra">Esta</span> <span class="cabecera__palabra">página</span> <span class="cabecera__palabra">no</span> <span class="cabecera__palabra">existe.</span>
+          </h1>
+          <p class="cabecera__bajada">Puede que el link esté mal escrito o que la página ya no esté. Siempre hay algo más para resolver: seguí por acá.</p>
+          <div class="perdida__acciones">
+            <a class="boton boton--coral boton--grande" href="/"><span class="boton__texto">Ir al inicio</span></a>
+            <a class="boton boton--blanco boton--grande" href="/contacto/"><span class="boton__texto">Contanos qué te frena</span></a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- parcial: pie -->
+  </body>
+</html>

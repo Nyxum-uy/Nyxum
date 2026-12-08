@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="es-UY">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Contacto · Nexus*</title>
+    <meta
+      name="description"
+      content="Contanos qué tarea te gustaría dejar de hacer. Te respondemos al mail y en 48 horas te mostramos una demo con tu problema, sin costo."
+    />
+    <meta name="theme-color" content="#0B0B0C" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="canonical" href="__SITIO__/contacto/" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_UY" />
+    <meta property="og:site_name" content="Nexus*" />
+    <meta property="og:url" content="__SITIO__/contacto/" />
+    <meta property="og:title" content="Contacto · Nexus*" />
+    <meta property="og:description" content="Contanos qué te frena: en 48 horas te mostramos una demo con tu problema, sin costo." />
+    <meta property="og:image" content="__SITIO__/og-nexus.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Nexus*: lo repetitivo, resuelto." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="module" src="/src/paginas/contacto.js"></script>
+  </head>
+  <body data-pagina="contacto">
+    <!-- parcial: nav -->
+
+    <main id="contenido">
+      <!-- ===================== Cabecera ===================== -->
+      <section class="cabecera cabecera--contacto" aria-labelledby="contacto-titulo">
+        <div class="cabecera__fondo" data-variante="3" aria-hidden="true"></div>
+        <div class="contenedor cabecera__contenido">
+          <h1 class="cabecera__titulo" id="contacto-titulo">
+            <span class="cabecera__palabra">Contanos</span> <span class="cabecera__palabra">qué</span> <span class="cabecera__palabra">te</span> <span class="cabecera__palabra">frena.</span>
+          </h1>
+          <p class="cabecera__bajada">Te respondemos al mail y en 48 horas te mostramos una demo con tu problema. Sin costo.</p>
+        </div>
+      </section>
+
+      <!-- ===================== Formulario y otras formas de contacto ===================== -->
+      <section class="contacto seccion" id="formulario" aria-label="Formulario de contacto">
+        <div class="contenedor contacto__grid">
+          <div class="contacto__principal">
+            <form
+              class="formulario"
+              name="contacto"
+              method="POST"
+              data-netlify="true"
+              netlify-honeypot="bot-field"
+              data-formulario
+            >
+              <input type="hidden" name="form-name" value="contacto" />
+              <p class="trampa" aria-hidden="true">
+                <label>No completes este campo: <input name="bot-field" tabindex="-1" autocomplete="off" /></label>
+              </p>
+
+              <div class="formulario__fila">
+                <div class="campo">
+                  <label class="campo__etiqueta" for="nombre">Nombre</label>
+                  <input class="campo__control" id="nombre" name="nombre" type="text" autocomplete="name" required aria-describedby="error-nombre" data-validar />
+                  <p class="campo__error" id="error-nombre" hidden><span class="icono icono--alerta" aria-hidden="true"></span><span data-texto></span></p>
+                </div>
+                <div class="campo">
+                  <label class="campo__etiqueta" for="empresa">Empresa <span class="campo__opcional">(opcional)</span></label>
+                  <input class="campo__control" id="empresa" name="empresa" type="text" autocomplete="organization" />
+                </div>
+              </div>
+
+              <div class="campo">
+                <label class="campo__etiqueta" for="email">Mail</label>
+                <input class="campo__control" id="email" name="email" type="email" autocomplete="email" inputmode="email" required aria-describedby="error-email" data-validar />
+                <p class="campo__error" id="error-email" hidden><span class="icono icono--alerta" aria-hidden="true"></span><span data-texto></span></p>
+              </div>
+
+              <div class="campo">
+                <label class="campo__etiqueta" for="mensaje">¿Qué tarea te gustaría dejar de hacer?</label>
+                <textarea class="campo__control" id="mensaje" name="mensaje" rows="5" required aria-describedby="error-mensaje" placeholder="Por ejemplo: todos los lunes paso las ventas de la semana a una planilla." data-validar></textarea>
+                <p class="campo__error" id="error-mensaje" hidden><span class="icono icono--alerta" aria-hidden="true"></span><span data-texto></span></p>
+              </div>
+
+              <div class="campo campo--casilla">
+                <label class="casilla">
+                  <input type="checkbox" name="privacidad" value="acepto" required aria-describedby="error-privacidad" data-validar />
+                  <span>Leí y acepto la <a href="/politica-de-privacidad.html" target="_blank" rel="noopener">política de privacidad<span class="solo-lectores"> (se abre en otra pestaña)</span></a>.</span>
+                </label>
+                <p class="campo__error" id="error-privacidad" hidden><span class="icono icono--alerta" aria-hidden="true"></span><span data-texto></span></p>
+              </div>
+
+              <p class="formulario__estado" role="alert" hidden data-estado>
+                <span class="icono icono--alerta" aria-hidden="true"></span>
+                <span>No pudimos enviar el mensaje. Probá de nuevo o escribinos a <a href="mailto:somosnexus.uy@gmail.com">somosnexus.uy@gmail.com</a>.</span>
+              </p>
+
+              <button class="boton boton--coral boton--grande formulario__enviar" type="submit"><span class="asterisco-icono formulario__giro" aria-hidden="true"></span><span class="boton__texto" data-boton-texto>Enviar mensaje</span></button>
+            </form>
+
+            <div class="exito borde-degradado" tabindex="-1" hidden data-exito>
+              <span class="asterisco-icono" aria-hidden="true"></span>
+              <p class="exito__titulo">Mensaje enviado.</p>
+              <p class="exito__texto">Te respondemos a tu mail para arrancar con tu demo.</p>
+            </div>
+          </div>
+
+          <aside class="contacto__lateral" aria-label="Qué pasa después y otras formas de contacto">
+            <div class="despues">
+              <h2 class="despues__titulo">Qué pasa después</h2>
+              <ol class="despues__lista">
+                <li class="despues__paso" data-revelar="bloque"><span class="despues__numero" aria-hidden="true">1</span>Te respondemos al mail.</li>
+                <li class="despues__paso" data-revelar="bloque"><span class="despues__numero" aria-hidden="true">2</span>Nos contás los detalles de la tarea.</li>
+                <li class="despues__paso despues__paso--demo" data-revelar="bloque"><span class="despues__numero" aria-hidden="true"><span class="asterisco-icono"></span></span>En 48 horas ves la demo funcionando. Sin costo.</li>
+              </ol>
+            </div>
+
+            <div class="contacto__directo" data-revelar="bloque">
+              <p>¿Preferís escribirnos directo?</p>
+              <ul class="contacto__enlaces">
+                <li><a href="mailto:somosnexus.uy@gmail.com"><span class="icono icono--mail" aria-hidden="true"></span>somosnexus.uy@gmail.com</a></li>
+                <li><a href="https://www.instagram.com/nexus_uru/" target="_blank" rel="noopener"><span class="icono icono--camara" aria-hidden="true"></span>@nexus_uru<span class="solo-lectores"> en Instagram (se abre en otra pestaña)</span></a></li>
+              </ul>
+            </div>
+          </aside>
+        </div>
+      </section>
+    </main>
+
+    <!-- parcial: pie -->
+  </body>
+</html>

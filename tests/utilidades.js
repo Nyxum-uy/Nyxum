@@ -1,0 +1,66 @@
+import { expect } from '@playwright/test';
+
+// Las capturas quedan en capturas/ (no se suben al repo) para revisarlas a ojo.
+export const CAPTURAS = 'capturas';
+
+// Las páginas del sitio: dirección, nombre corto (para las capturas) y su título (h1)
+export const PAGINAS = [
+  { ruta: '/', nombre: 'inicio', titulo: /Nexus/ },
+  { ruta: '/como-trabajamos/', nombre: 'como-trabajamos', titulo: /Así\s*trabajamos/ },
+  { ruta: '/que-automatizamos/', nombre: 'que-automatizamos', titulo: /Qué\s*automatizamos/ },
+  { ruta: '/contacto/', nombre: 'contacto', titulo: /Contanos\s*qué\s*te\s*frena/ },
+  { ruta: '/politica-de-privacidad.html', nombre: 'privacidad', titulo: /Política de privacidad/ },
+  { ruta: '/404.html', nombre: '404', titulo: /Esta página no existe/ },
+];
+
+/** Junta errores de consola/página (incluidas violaciones de CSP) y pedidos a otros dominios. */
+export function vigilar(page) {
+  const errores = [];
+  const externos = [];
+  page.on('console', (msg) => {
+    if (msg.type() === 'error') errores.push(msg.text());
+  });
+  page.on('pageerror', (err) => errores.push(err.message));
+  page.on('request', (req) => {
+    const url = new URL(req.url());
+    const esHttp = url.protocol.startsWith('http');
+    if (esHttp && !['localhost', '127.0.0.1'].includes(url.hostname)) externos.push(req.url());
+  });
+  return { errores, externos };
+}
+
+/** Espera a que terminen las animaciones CSS de entrada (hero y navegación). */
+export async function esperarEntrada(page) {
+  await page.evaluate(() => document.fonts.ready);
+  await page.waitForFunction(() =>
+    document
+      .getAnimations()
+      .filter((a) => a.effect?.getComputedTiming().iterations !== Infinity)
+      .every((a) => a.playState === 'finished'),
+  );
+}
+
+/**
+ * Baja por toda la página de a poco, como una persona, para que se disparen
+ * todas las animaciones de entrada. Termina abajo de todo.
+ */
+export async function recorrer(page) {
+  await page.evaluate(() => document.fonts.ready);
+  const paso = await page.evaluate(() => Math.round(window.innerHeight * 0.5));
+  // El alto se mide en cada paso: las secciones cambian de alto al dibujarse
+  for (let y = 0; y <= (await page.evaluate(() => document.documentElement.scrollHeight)); y += paso) {
+    await page.evaluate((destino) => window.scrollTo(0, destino), y);
+    await page.waitForTimeout(90);
+  }
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  await page.waitForTimeout(1600); // que terminen las últimas entradas
+}
+
+/** Sin scroll horizontal: nada se sale de la pantalla. */
+export async function sinDesborde(page) {
+  const { ancho, contenido } = await page.evaluate(() => ({
+    ancho: window.innerWidth,
+    contenido: document.documentElement.scrollWidth,
+  }));
+  expect(contenido, 'hay contenido que se sale de la pantalla').toBeLessThanOrEqual(ancho);
+}

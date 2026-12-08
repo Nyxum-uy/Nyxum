@@ -12,6 +12,11 @@
   margin: 0;
 }
 
+/* `hidden` siempre oculta, aunque el componente tenga su propio display */
+[hidden] {
+  display: none !important;
+}
+
 html {
   color-scheme: dark;
   -webkit-text-size-adjust: 100%;
@@ -95,6 +100,25 @@ p {
   border: 0;
 }
 
+/* Link "Saltar al contenido": visible solo con teclado */
+.saltar {
+  position: absolute;
+  top: var(--esp-s);
+  left: var(--esp-s);
+  z-index: 100;
+  padding: 0.7rem 1rem;
+  border-radius: var(--radio-s);
+  background: var(--blanco);
+  color: var(--negro);
+  font-weight: var(--peso-texto-medio);
+  text-decoration: none;
+  transform: translateY(-200%);
+}
+
+.saltar:focus {
+  transform: none;
+}
+
 /* Asterisco como ícono reutilizable: toma el color del texto
    (o un degradado, cambiando el background). */
 .asterisco-icono {
@@ -104,6 +128,25 @@ p {
   background: currentColor;
   -webkit-mask: url('../assets/asterisco.svg') center / contain no-repeat;
   mask: url('../assets/asterisco.svg') center / contain no-repeat;
+}
+
+/* Palabras y letras que separa SplitText (js/reveals.js): necesitan ser
+   inline-block para poder moverse */
+.palabra,
+.letra {
+  display: inline-block;
+}
+
+/* Palabra + signo que no se pueden separar en dos líneas
+   (al dividir en palabras, la coma queda como pieza aparte) */
+.sin-corte {
+  white-space: nowrap;
+}
+
+/* Secciones que reciben el foco al llegar desde un link interno
+   (js/scroll.js): el foco sirve para el teclado, no hace falta el borde */
+[tabindex='-1']:focus {
+  outline: none;
 }
 
 /* Movimiento reducido: todo quieto y legible */

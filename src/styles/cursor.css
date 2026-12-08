@@ -1,0 +1,65 @@
+/* =========================================================
+   Cursor propio (js/cursor.js): el asterisco de Nexus en línea
+   fina alrededor de un punto. Solo existe con mouse y con
+   movimiento; mientras está, el cursor del sistema se esconde,
+   salvo en los campos de texto.
+   ========================================================= */
+
+html.con-cursor,
+html.con-cursor * {
+  cursor: none !important;
+}
+
+html.con-cursor :is(input:not([type='checkbox'], [type='radio'], [type='submit'], [type='button']), textarea, [contenteditable]) {
+  cursor: text !important;
+}
+
+.cursor-halo,
+.cursor-punto {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 1000;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.cursor-halo {
+  width: 2.25rem;
+  aspect-ratio: 1;
+}
+
+.cursor-halo__giro,
+.cursor-halo__asterisco {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.cursor-halo__asterisco {
+  overflow: visible;
+  animation: cursor-vuelta 18s linear infinite;
+}
+
+/* El punto invierte lo que tiene abajo: se ve igual sobre negro, sobre el degradado
+   o sobre un botón blanco */
+.cursor-punto {
+  width: 6px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--blanco);
+  mix-blend-mode: difference;
+}
+
+@keyframes cursor-vuelta {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media print {
+  .cursor-halo,
+  .cursor-punto {
+    display: none;
+  }
+}

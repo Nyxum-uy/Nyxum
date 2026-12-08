@@ -1,0 +1,247 @@
+/* =========================================================
+   5.2 Hero. El fondo es la versión estática del degradado de
+   marca; encima se monta el shader WebGL (js/hero-shader.js).
+   La versión estática queda para movimiento reducido, ahorro de
+   datos, dispositivos lentos o sin WebGL.
+   ========================================================= */
+
+.hero {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 100svh;
+  padding: 6.5rem var(--margen-lateral) var(--esp-l);
+  overflow: hidden;
+}
+
+/* Degradado de marca: negro → coral → lila → menta, sin filter: blur() */
+.hero__fondo {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(42% 48% at 74% 92%, rgb(244 80 46 / 0.78), transparent 72%),
+    radial-gradient(38% 44% at 40% 104%, rgb(244 80 46 / 0.42), transparent 70%),
+    radial-gradient(40% 52% at 82% 34%, rgb(205 176 242 / 0.62), transparent 72%),
+    radial-gradient(30% 36% at 56% 52%, rgb(205 176 242 / 0.22), transparent 70%),
+    radial-gradient(26% 32% at 102% 72%, rgb(166 227 216 / 0.5), transparent 72%),
+    var(--negro);
+}
+
+/* Grano de película: mosaico PNG generado por scripts/generar-grano.mjs
+   (un filtro SVG en vivo costaba ~0,5 s de bloqueo en mobile).
+   Va encima del shader: así queda nítido aunque el shader se dibuje a media resolución. */
+.hero__fondo::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: url('../../assets/grano.png') repeat;
+  background-size: 128px;
+  opacity: 0.26;
+  /* El grano también se apaga abajo: si no, corta en seco contra el negro */
+  -webkit-mask-image: linear-gradient(to bottom, #000 78%, transparent);
+  mask-image: linear-gradient(to bottom, #000 78%, transparent);
+}
+
+/* Fundido hacia la sección siguiente */
+.hero__fondo::before {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 1;
+  height: 18%;
+  background: linear-gradient(to bottom, transparent, var(--negro));
+}
+
+/* Lienzo del shader (también se muda a la banda): aparece con un fundido encima
+   del degradado estático y, si se retira, vuelve a verse el degradado */
+.shader {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 1.4s var(--ease-power3-out);
+}
+
+.shader--listo {
+  opacity: 1;
+}
+
+.hero__contenido {
+  display: grid;
+  grid-template-areas:
+    'titulo'
+    'texto'
+    'nota';
+  gap: var(--esp-l);
+  width: 100%;
+  max-width: var(--ancho-max);
+  margin-inline: auto;
+}
+
+.hero__titulo {
+  grid-area: titulo;
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-s);
+  line-height: 1;
+}
+
+/* Logotipo gigante */
+.wordmark {
+  display: inline-flex;
+  align-items: flex-start;
+  margin-left: -0.04em;
+  font-size: min(27.5vw, 48svh);
+  font-weight: var(--peso-titulo-fuerte);
+  letter-spacing: var(--tracking-gigante);
+  line-height: 0.82;
+}
+
+.wordmark .asterisco-icono {
+  width: 0.34em;
+  margin-top: 0.01em;
+  margin-left: 0.02em;
+}
+
+.hero__eslogan {
+  font-size: var(--titulo-m);
+  font-weight: var(--peso-titulo);
+}
+
+.hero__texto {
+  grid-area: texto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--esp-m);
+}
+
+.hero__bajada {
+  max-width: 24ch;
+  font-size: var(--texto-l);
+  color: var(--texto-suave);
+}
+
+/* Tarjeta flotante: la "nota al pie" del asterisco */
+.nota {
+  grid-area: nota;
+  display: grid;
+  gap: var(--esp-xs);
+  justify-items: start;
+  max-width: 22rem;
+  padding: var(--esp-m);
+  border-radius: var(--radio-l);
+}
+
+.nota__titulo {
+  display: flex;
+  gap: 0.3em;
+  font-family: var(--font-titulos);
+  font-size: var(--titulo-s);
+  font-weight: var(--peso-titulo);
+  letter-spacing: var(--tracking-titulo);
+  line-height: 1.05;
+}
+
+.nota__titulo .asterisco-icono {
+  /* Al lado del primer renglón, no en el medio de los dos */
+  flex: none;
+  align-self: flex-start;
+  width: 0.5em;
+  margin-top: 0.22em;
+  color: var(--lila);
+}
+
+.nota__texto {
+  font-size: var(--texto-s);
+  color: var(--texto-suave);
+}
+
+.nota .boton {
+  margin-top: var(--esp-2xs);
+}
+
+/* ---------- Entrada ----------
+   En CSS y no en JS: arranca con la primera pintura, sin esperar a que cargue
+   GSAP, y no hay parpadeo. Con movimiento reducido no corre.
+   Relleno "backwards": al terminar no queda ningún filter ni transform puesto
+   (un filter fijo le rompería el vidrio a la tarjeta). */
+@media (prefers-reduced-motion: no-preference) {
+  .hero__fondo {
+    animation: hero-fondo 1.6s var(--ease-power3-out) backwards;
+  }
+
+  /* El logotipo aparece letra por letra, de borroso a nítido */
+  .wordmark__letra {
+    animation: hero-letra 1.2s var(--ease-expo-out) backwards;
+  }
+
+  .wordmark__letra:nth-child(1) { animation-delay: 0.1s; }
+  .wordmark__letra:nth-child(2) { animation-delay: 0.17s; }
+  .wordmark__letra:nth-child(3) { animation-delay: 0.24s; }
+  .wordmark__letra:nth-child(4) { animation-delay: 0.31s; }
+  .wordmark__letra:nth-child(5) { animation-delay: 0.38s; }
+
+  /* El asterisco gira 45° al aparecer (con 8 brazos, termina igual que empezó) */
+  .wordmark .asterisco-icono {
+    animation: hero-asterisco 1.3s var(--ease-expo-out) 0.5s backwards;
+  }
+
+  .hero__eslogan,
+  .hero__bajada,
+  .hero__texto .boton,
+  .nota {
+    animation: hero-subir 1s var(--ease-expo-out) backwards;
+  }
+
+  .hero__eslogan { animation-delay: 0.6s; }
+  .hero__bajada { animation-delay: 0.72s; }
+  .hero__texto .boton { animation-delay: 0.82s; }
+  .nota { animation-delay: 1s; }
+}
+
+@keyframes hero-fondo {
+  from { opacity: 0; }
+}
+
+@keyframes hero-letra {
+  from {
+    opacity: 0;
+    filter: blur(18px);
+    transform: translateY(14%);
+  }
+}
+
+@keyframes hero-asterisco {
+  from {
+    opacity: 0;
+    transform: rotate(-45deg) scale(0.5);
+  }
+}
+
+@keyframes hero-subir {
+  from {
+    opacity: 0;
+    transform: translateY(1.25rem);
+  }
+}
+
+@media (min-width: 900px) {
+  .hero__contenido {
+    grid-template-columns: 1fr auto;
+    grid-template-areas:
+      'titulo titulo'
+      'texto nota';
+    align-items: end;
+  }
+
+  /* La bajada queda pegada al eslogan; la tarjeta flota abajo a la derecha */
+  .hero__texto {
+    align-self: start;
+  }
+}

@@ -1,27 +1,101 @@
 <!doctype html>
-<html lang="es">
+<html lang="es-UY">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Política de privacidad · Nexus*</title>
     <meta
       name="description"
-      content="Qué datos pide el formulario de contacto de Nexus y para qué los usamos."
+      content="Qué datos pide el formulario de contacto de Nexus, para qué los usamos y cómo ejercer tus derechos según la Ley 18.331."
     />
     <meta name="theme-color" content="#0B0B0C" />
     <meta name="color-scheme" content="dark" />
+    <link rel="canonical" href="__SITIO__/politica-de-privacidad.html" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <script type="module" src="/src/main.js"></script>
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_UY" />
+    <meta property="og:site_name" content="Nexus*" />
+    <meta property="og:url" content="__SITIO__/politica-de-privacidad.html" />
+    <meta property="og:title" content="Política de privacidad · Nexus*" />
+    <meta property="og:image" content="__SITIO__/og-nexus.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <script type="module" src="/src/paginas/privacidad.js"></script>
   </head>
-  <body>
-    <main class="construccion">
-      <div class="construccion__contenido legal">
-        <h1>Política de privacidad</h1>
-        <!-- El texto final se escribe en la Fase 1 (Ley 18.331) y lo revisa alguien que sepa antes de publicar. -->
-        <p class="pendiente">[Texto pendiente]</p>
-        <p><a href="/">Volver al inicio</a></p>
+  <body data-pagina="privacidad">
+    <!-- parcial: nav -->
+
+    <main class="contenedor legal" id="contenido">
+      <h1 class="legal__titulo">Política de privacidad</h1>
+      <!-- TODO antes de publicar: revisar el texto con alguien que sepa de protección de datos y completar los [datos pendientes]. -->
+      <p class="legal__borrador">[Borrador: revisar con alguien que sepa antes de publicar]</p>
+
+      <div class="legal__cuerpo">
+        <p>
+          En Nexus cuidamos los datos que nos dejás en el formulario de contacto. Acá te contamos, en
+          simple, qué datos pedimos, para qué los usamos y qué podés hacer con ellos, de acuerdo con la
+          <strong>Ley N.º 18.331 de Protección de Datos Personales</strong> de Uruguay.
+        </p>
+
+        <h2>Quién es responsable de tus datos</h2>
+        <p>
+          Nexus, emprendimiento con base en Montevideo, Uruguay. Responsable: [dato pendiente: nombre o
+          razón social]. Podés escribirnos a
+          <a href="mailto:somosnexus.uy@gmail.com">somosnexus.uy@gmail.com</a>.
+        </p>
+
+        <h2>Qué datos pedimos</h2>
+        <ul>
+          <li>Tu nombre.</li>
+          <li>El nombre de tu empresa (opcional).</li>
+          <li>Tu mail.</li>
+          <li>Lo que nos contás en el mensaje.</li>
+        </ul>
+
+        <h2>Para qué los usamos</h2>
+        <p>
+          Solo para responderte y, si querés, preparar la demo con tu problema. No los usamos para publicidad, no los
+          vendemos y no los compartimos con nadie más.
+        </p>
+
+        <h2>Dónde se guardan</h2>
+        <p>
+          El formulario funciona con <strong>Netlify</strong>, el servicio donde está publicado este sitio,
+          que guarda los mensajes en servidores fuera de Uruguay (en Estados Unidos). Los mensajes también
+          nos llegan a nuestro mail. Al marcar la casilla del formulario, aceptás que tus datos se guarden
+          en esos servicios para poder responderte.
+        </p>
+
+        <h2>Cuánto tiempo los guardamos</h2>
+        <p>
+          Mientras dure la conversación con vos y hasta [dato pendiente: plazo] después. Pasado ese tiempo
+          los borramos.
+        </p>
+
+        <h2>Tus derechos</h2>
+        <p>
+          En cualquier momento podés pedirnos <strong>ver</strong> los datos que tenemos tuyos,
+          <strong>corregirlos</strong>, <strong>actualizarlos</strong> o <strong>borrarlos</strong>.
+          Escribinos a <a href="mailto:somosnexus.uy@gmail.com">somosnexus.uy@gmail.com</a> y te
+          respondemos dentro de los plazos que marca la ley.
+        </p>
+        <p>
+          Si creés que no cuidamos bien tus datos, podés hacer un reclamo ante la
+          <a href="https://www.gub.uy/unidad-reguladora-control-datos-personales/" target="_blank" rel="noopener">Unidad Reguladora y de Control de Datos Personales (URCDP)<span class="solo-lectores"> (se abre en otra pestaña)</span></a>.
+        </p>
+
+        <h2>Cookies</h2>
+        <p>Este sitio no usa cookies ni herramientas de seguimiento.</p>
+
+        <h2>Cambios en esta política</h2>
+        <p>Si cambiamos algo, lo vas a ver en esta página con la fecha actualizada.</p>
+
+        <p class="legal__actualizado">Última actualización: diciembre de 2026.</p>
       </div>
-      <footer class="pie-temporal">© 2026 Nexus</footer>
     </main>
+
+    <!-- parcial: pie -->
   </body>
 </html>

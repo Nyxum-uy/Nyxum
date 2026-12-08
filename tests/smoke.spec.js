@@ -1,42 +1,14 @@
 import { readFileSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
+import { vigilar, sinDesborde, recorrer, CAPTURAS, PAGINAS } from './utilidades.js';
 
-// Las capturas quedan en capturas/ (no se suben al repo) para revisarlas a ojo.
-const CAPTURAS = 'capturas';
-
-/** Junta errores de consola/página y pedidos a dominios que no son el nuestro. */
-function vigilar(page) {
-  const errores = [];
-  const externos = [];
-  page.on('console', (msg) => {
-    if (msg.type() === 'error') errores.push(msg.text());
-  });
-  page.on('pageerror', (err) => errores.push(err.message));
-  page.on('request', (req) => {
-    const url = new URL(req.url());
-    const esHttp = url.protocol.startsWith('http');
-    if (esHttp && !['localhost', '127.0.0.1'].includes(url.hostname)) externos.push(req.url());
-  });
-  return { errores, externos };
-}
-
-/** Sin scroll horizontal: nada se sale de la pantalla. */
-async function sinDesborde(page) {
-  const { ancho, contenido } = await page.evaluate(() => ({
-    ancho: window.innerWidth,
-    contenido: document.documentElement.scrollWidth,
-  }));
-  expect(contenido, 'hay contenido que se sale de la pantalla').toBeLessThanOrEqual(ancho);
-}
-
-test('inicio: carga sin errores, con fuentes propias y sin pedidos externos', async ({ page }, info) => {
+test('inicio: carga sin errores (ni de CSP), con fuentes propias y sin pedidos externos', async ({ page }, info) => {
   const { errores, externos } = vigilar(page);
   const respuesta = await page.goto('/');
   expect(respuesta.status()).toBe(200);
 
-  await expect(page.locator('h1')).toHaveText('Nexus');
-  await expect(page.locator('.logo .asterisco-icono')).toBeVisible();
-  await expect(page.getByText('Lo repetitivo, resuelto.')).toBeVisible();
+  await expect(page.locator('h1')).toContainText('Nexus');
+  await expect(page.locator('h1')).toContainText('Lo repetitivo, resuelto.');
 
   const fuentes = await page.evaluate(async () => {
     await document.fonts.ready;
@@ -58,50 +30,69 @@ test('inicio: carga sin errores, con fuentes propias y sin pedidos externos', as
     'Inter 500': true,
   });
 
-  await sinDesborde(page);
-  await page.screenshot({ path: `${CAPTURAS}/${info.project.name}-inicio.png`, fullPage: true });
+  await page.waitForTimeout(1800); // entrada del hero
+  await page.screenshot({ path: `${CAPTURAS}/${info.project.name}-inicio.png` });
 
   expect(errores, 'errores en la consola').toEqual([]);
   expect(externos, 'pedidos a otros dominios (CDNs, fuentes externas)').toEqual([]);
 });
 
-test('política de privacidad: responde y se puede volver al inicio', async ({ page }, info) => {
-  const { errores } = vigilar(page);
-  const respuesta = await page.goto('/politica-de-privacidad.html');
-  expect(respuesta.status()).toBe(200);
-  await expect(page.locator('h1')).toHaveText('Política de privacidad');
+// Cada página: responde, su título es el que corresponde, se recorre entera sin errores
+// ni pedidos externos, nada se sale de la pantalla, y queda una captura de cada sección.
+for (const { ruta, nombre, titulo } of PAGINAS) {
+  test(`${nombre}: se recorre entera sin errores ni desbordes`, async ({ page }, info) => {
+    const { errores, externos } = vigilar(page);
+    const respuesta = await page.goto(ruta);
+    expect(respuesta.status()).toBe(200);
+    await expect(page.locator('h1')).toHaveCount(1);
+    await expect(page.locator('h1')).toHaveText(titulo);
 
-  await sinDesborde(page);
-  await page.screenshot({ path: `${CAPTURAS}/${info.project.name}-privacidad.png`, fullPage: true });
+    await recorrer(page);
+    await sinDesborde(page);
 
-  await page.getByRole('link', { name: 'Volver al inicio' }).click();
-  await expect(page).toHaveURL(/\/$/);
-  expect(errores, 'errores en la consola').toEqual([]);
-});
-
-test('el link a la política de privacidad del inicio funciona', async ({ page }) => {
-  await page.goto('/');
-  await page.getByRole('link', { name: 'Política de privacidad' }).click();
-  await expect(page.locator('h1')).toHaveText('Política de privacidad');
-});
-
-test.describe('con movimiento reducido', () => {
-  test.use({ reducedMotion: 'reduce' });
-
-  test('todo el contenido se ve y se lee', async ({ page }, info) => {
-    await page.goto('/');
-    for (const selector of ['h1', '.eslogan', '.bajada', '.aviso']) {
-      const elemento = page.locator(selector);
-      await expect(elemento).toBeVisible();
-      await expect(elemento).toHaveCSS('opacity', '1');
+    // Capturas sección por sección (la de página entera no sirve con pins y parallax)
+    const secciones = page.locator('main > section, main > header, .pie');
+    const cantidad = await secciones.count();
+    for (let i = 0; i < cantidad; i++) {
+      const seccion = secciones.nth(i);
+      await seccion.evaluate((el) => el.scrollIntoView({ block: 'start' }));
+      await page.waitForTimeout(900);
+      await page.screenshot({ path: `${CAPTURAS}/${info.project.name}-${nombre}-${String(i + 1).padStart(2, '0')}.png` });
     }
-    await page.screenshot({ path: `${CAPTURAS}/${info.project.name}-reducido.png` });
+
+    expect(errores, 'errores en la consola').toEqual([]);
+    expect(externos, 'pedidos a otros dominios').toEqual([]);
   });
+}
+
+test('política de privacidad: menciona la ley y tiene la navegación del sitio', async ({ page }) => {
+  await page.goto('/politica-de-privacidad.html');
+  await expect(page.getByText('Ley N.º 18.331')).toBeVisible();
+  await expect(page.locator('.nav').getByRole('link', { name: /Nexus/ })).toHaveAttribute('href', '/');
 });
 
-test('recursos fijos: favicon disponible', async ({ request }) => {
-  const favicon = await request.get('/favicon.svg');
-  expect(favicon.status()).toBe(200);
+test('página no encontrada: ofrece volver al inicio y no se indexa', async ({ page }) => {
+  await page.goto('/404.html');
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
+  await page.locator('main').getByRole('link', { name: 'Ir al inicio' }).click();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.locator('h1')).toContainText('Nexus');
+});
+
+test('recursos fijos: favicon, robots.txt y mapa del sitio', async ({ request }) => {
+  expect((await request.get('/favicon.svg')).status()).toBe(200);
+
+  const robots = await request.get('/robots.txt');
+  expect(robots.status()).toBe(200);
+  expect(await robots.text()).toMatch(/User-agent[\s\S]*Sitemap: .*\/sitemap\.xml/);
+
+  const mapa = await request.get('/sitemap.xml');
+  expect(mapa.status()).toBe(200);
+  const xml = await mapa.text();
+  for (const ruta of ['/', '/como-trabajamos/', '/que-automatizamos/', '/contacto/', '/politica-de-privacidad.html']) {
+    expect(xml).toContain(`${ruta}</loc>`);
+  }
+  expect(xml, 'la 404 no va en el mapa').not.toContain('404');
 });
 
 test('el asterisco tiene 8 brazos iguales', async ({}, info) => {

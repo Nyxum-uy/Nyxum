@@ -1,36 +1,406 @@
 <!doctype html>
-<html lang="es">
+<html lang="es-UY">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Nexus* · Lo repetitivo, resuelto.</title>
     <meta
       name="description"
-      content="Nexus automatiza las tareas repetitivas de tu empresa. Procesos a medida, desde Montevideo, Uruguay."
+      content="Automatizamos las tareas repetitivas de tu empresa: reservas, reportes, mails y planillas que se hacen solos. Te mostramos una demo con tu problema en 48 horas, sin costo."
     />
     <meta name="theme-color" content="#0B0B0C" />
     <meta name="color-scheme" content="dark" />
+    <link rel="canonical" href="__SITIO__/" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <script type="module" src="/src/main.js"></script>
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+
+    <!-- Vista previa al compartir el link (la imagen la genera scripts/generar-imagenes.mjs) -->
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_UY" />
+    <meta property="og:site_name" content="Nexus*" />
+    <meta property="og:url" content="__SITIO__/" />
+    <meta property="og:title" content="Nexus* · Lo repetitivo, resuelto." />
+    <meta property="og:description" content="Automatizamos las tareas que le roban horas a tu empresa. Desde Montevideo, Uruguay." />
+    <meta property="og:image" content="__SITIO__/og-nexus.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Nexus*: lo repetitivo, resuelto." />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <!-- Datos para buscadores: quiénes somos y cómo contactarnos (no es un script que se ejecute) -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "ProfessionalService",
+        "name": "Nexus",
+        "slogan": "Lo repetitivo, resuelto.",
+        "description": "Automatizaciones a medida para empresas: reservas, reportes, mails y planillas que se hacen solos.",
+        "url": "__SITIO__/",
+        "image": "__SITIO__/og-nexus.jpg",
+        "email": "somosnexus.uy@gmail.com",
+        "areaServed": { "@type": "Country", "name": "Uruguay" },
+        "address": { "@type": "PostalAddress", "addressLocality": "Montevideo", "addressCountry": "UY" },
+        "sameAs": ["https://www.instagram.com/nexus_uru/"]
+      }
+    </script>
+    <script type="module" src="/src/paginas/inicio.js"></script>
   </head>
-  <body>
-    <!-- TEMPORAL – Fase 0. Se reemplaza por la maqueta en la Fase 1. -->
-    <main class="construccion">
-      <div class="construccion__contenido">
-        <h1 class="logo">Nexus<span class="asterisco-icono" aria-hidden="true"></span></h1>
-        <p class="eslogan">Lo repetitivo, <em>resuelto.</em></p>
-        <p class="bajada">Automatizamos las tareas que le roban horas a tu empresa.</p>
-        <p class="aviso">
-          <span class="asterisco-icono" aria-hidden="true"></span>
-          <span>
-            Sitio en construcción. Escribinos a
-            <a href="mailto:somosnexus.uy@gmail.com">somosnexus.uy@gmail.com</a>
-          </span>
-        </p>
+  <body data-pagina="inicio">
+    <!-- parcial: nav -->
+
+    <main id="contenido">
+      <!-- ===================== 5.2 Hero ===================== -->
+      <section class="hero" id="inicio" aria-labelledby="hero-titulo">
+        <div class="hero__fondo" aria-hidden="true"></div>
+        <div class="hero__contenido">
+          <h1 class="hero__titulo" id="hero-titulo">
+            <!-- Las letras van separadas para la entrada letra por letra; el lector de pantalla lee "Nexus" de corrido -->
+            <span class="solo-lectores">Nexus</span>
+            <span class="wordmark" aria-hidden="true"><span class="wordmark__letra">N</span><span class="wordmark__letra">e</span><span class="wordmark__letra">x</span><span class="wordmark__letra">u</span><span class="wordmark__letra">s</span><span class="asterisco-icono"></span></span>
+            <span class="hero__eslogan">Lo repetitivo, resuelto.</span>
+          </h1>
+          <div class="hero__texto">
+            <p class="hero__bajada">Automatizamos las tareas que le roban horas a tu empresa.</p>
+            <a class="boton boton--coral boton--grande" href="/contacto/"><span class="boton__texto">Contanos qué te frena</span></a>
+          </div>
+          <aside class="nota vidrio" aria-label="Demo sin costo">
+            <p class="nota__titulo"><span class="asterisco-icono" aria-hidden="true"></span>Demo en 48 horas, sin costo.</p>
+            <p class="nota__texto">Nos contás qué te frena y te mostramos la automatización funcionando con tu problema.</p>
+            <a class="boton boton--blanco boton--chico" href="#demo"><span class="boton__texto">Cómo funciona</span></a>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ===================== 5.3 Del caos al nexo ===================== -->
+      <section class="caos seccion" aria-labelledby="caos-titulo">
+        <h2 class="solo-lectores" id="caos-titulo">Del caos al nexo</h2>
+        <div class="contenedor caos__grid">
+          <div class="caos__antes">
+            <p class="caos__frase"><span class="caos__marca">Hoy:</span> 8 herramientas, 20 pestañas, horas perdidas.</p>
+            <ul class="caos__escena" aria-label="Tareas que hoy se hacen a mano">
+              <li class="caos__circulo caos__circulo--1" data-brazo="5"><span class="icono icono--planilla" aria-hidden="true"></span><span class="caos__etiqueta">Planillas</span></li>
+              <li class="caos__circulo caos__circulo--2" data-brazo="6"><span class="icono icono--mail" aria-hidden="true"></span><span class="caos__etiqueta">Mails</span></li>
+              <li class="caos__circulo caos__circulo--3" data-brazo="7"><span class="icono icono--chat" aria-hidden="true"></span><span class="caos__etiqueta">WhatsApp</span></li>
+              <li class="caos__circulo caos__circulo--4" data-brazo="4"><span class="icono icono--pdf" aria-hidden="true"></span><span class="caos__etiqueta">PDF</span></li>
+              <li class="caos__circulo caos__circulo--5" data-brazo="0"><span class="icono icono--calendario" aria-hidden="true"></span><span class="caos__etiqueta">Agenda</span></li>
+              <li class="caos__circulo caos__circulo--6" data-brazo="3"><span class="icono icono--factura" aria-hidden="true"></span><span class="caos__etiqueta">Facturas</span></li>
+              <li class="caos__circulo caos__circulo--7" data-brazo="2"><span class="icono icono--carpeta" aria-hidden="true"></span><span class="caos__etiqueta">Carpetas</span></li>
+              <li class="caos__circulo caos__circulo--8" data-brazo="1"><span class="icono icono--reloj" aria-hidden="true"></span><span class="caos__etiqueta">Horas</span></li>
+            </ul>
+          </div>
+          <div class="caos__despues">
+            <p class="caos__frase"><span class="caos__marca caos__marca--nexus">Con Nexus:</span> un solo proceso que funciona solo.</p>
+            <div class="caos__nexo">
+              <span class="caos__brillo" aria-hidden="true"></span>
+              <!-- 8 brazos separados: en la animación cada uno sale de un círculo
+                   (data-brazo de cada círculo dice a qué brazo va) -->
+              <svg class="caos__asterisco" viewBox="0 0 100 100" aria-hidden="true">
+                <defs>
+                  <linearGradient id="degradado-asterisco" gradientUnits="userSpaceOnUse" x1="0" y1="100" x2="100" y2="0">
+                    <stop offset="0" stop-color="#F4502E" />
+                    <stop offset="0.55" stop-color="#CDB0F2" />
+                    <stop offset="1" stop-color="#A6E3D8" />
+                  </linearGradient>
+                  <!-- La forma del asterisco, para recortar la capa de color: así el
+                       degradado cruza el asterisco entero y no gira con cada brazo -->
+                  <mask id="forma-asterisco" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100">
+                    <use href="#brazos-asterisco" />
+                  </mask>
+                </defs>
+                <!-- Capa blanca: los brazos -->
+                <g id="brazos-asterisco" fill="#fff">
+                  <g transform="rotate(0 50 50)"><rect class="brazo" data-i="0" x="50" y="42.5" width="47" height="15" /></g>
+                  <g transform="rotate(45 50 50)"><rect class="brazo" data-i="1" x="50" y="42.5" width="47" height="15" /></g>
+                  <g transform="rotate(90 50 50)"><rect class="brazo" data-i="2" x="50" y="42.5" width="47" height="15" /></g>
+                  <g transform="rotate(135 50 50)"><rect class="brazo" data-i="3" x="50" y="42.5" width="47" height="15" /></g>
+                  <g transform="rotate(180 50 50)"><rect class="brazo" data-i="4" x="50" y="42.5" width="47" height="15" /></g>
+                  <g transform="rotate(225 50 50)"><rect class="brazo" data-i="5" x="50" y="42.5" width="47" height="15" /></g>
+                  <g transform="rotate(270 50 50)"><rect class="brazo" data-i="6" x="50" y="42.5" width="47" height="15" /></g>
+                  <g transform="rotate(315 50 50)"><rect class="brazo" data-i="7" x="50" y="42.5" width="47" height="15" /></g>
+                </g>
+                <!-- Capa de color: el degradado con la forma del asterisco (tapa la blanca) -->
+                <rect class="caos__tinte" width="100" height="100" fill="url(#degradado-asterisco)" mask="url(#forma-asterisco)" />
+              </svg>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================== 5.4 Manifiesto ===================== -->
+      <section class="manifiesto seccion diferida">
+        <div class="contenedor">
+          <h2 class="manifiesto__frase" data-revelar="manifiesto">
+            Lo que hoy hacés <span class="sin-corte"><span class="destacado">a mano</span>,</span>
+            <span class="pildora-icono borde-degradado" aria-hidden="true"><span class="asterisco-icono"></span></span>
+            mañana <span class="sin-corte"><span class="destacado">se hace solo</span>.</span>
+          </h2>
+          <p class="manifiesto__texto" data-revelar="bloque">
+            Analizamos cómo trabaja tu empresa, encontramos las tareas repetitivas y las convertimos en
+            procesos automáticos. Vos te dedicás a lo importante.
+          </p>
+        </div>
+      </section>
+
+      <!-- ===================== Demo en 48 horas ===================== -->
+      <section class="demo seccion diferida" id="demo" aria-labelledby="demo-titulo">
+        <div class="contenedor">
+          <div class="demo__cabecera">
+            <h2 class="demo__titulo" id="demo-titulo" data-revelar="palabras">Una demo con tu problema, en 48&nbsp;horas.</h2>
+            <p class="demo__bajada" data-revelar="bloque">
+              Nos contás qué te frena y te aseguramos una demo funcionando en 48 horas, armada con tu caso.
+              Sin costo. Así la ves andar antes de decidir.
+            </p>
+          </div>
+
+          <!-- El tramo de 48 horas: con movimiento, el reloj cuenta y el asterisco viaja al ritmo del scroll (js/demo.js) -->
+          <div class="tramo borde-degradado" data-tramo>
+            <p class="tramo__reloj" aria-hidden="true"><span data-tramo-horas>48</span><span class="tramo__unidad">h</span></p>
+            <div class="tramo__linea" aria-hidden="true">
+              <span class="tramo__marcas"><span></span><span></span><span></span></span>
+              <span class="tramo__relleno"></span>
+              <span class="tramo__viajero"><span class="asterisco-icono"></span></span>
+            </div>
+            <ol class="tramo__hitos">
+              <li class="tramo__hito"><span class="tramo__hora">Hora 0</span>Nos contás el problema.</li>
+              <li class="tramo__hito tramo__hito--final"><span class="tramo__hora">Hora 48</span>Ves la demo funcionando.</li>
+            </ol>
+          </div>
+
+          <div class="demo__pie">
+            <ul class="demo__promesas">
+              <li data-revelar="bloque"><span class="icono icono--check" aria-hidden="true"></span>Sin costo</li>
+              <li data-revelar="bloque"><span class="icono icono--check" aria-hidden="true"></span>Con tu problema real</li>
+              <li data-revelar="bloque"><span class="icono icono--check" aria-hidden="true"></span>Asegurada en 48 horas</li>
+            </ul>
+            <a class="boton boton--coral boton--grande" href="/contacto/"><span class="boton__texto">Pedí tu demo</span></a>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================== Cómo trabajamos y qué automatizamos, en corto =====================
+           Cada renglón se abre ahí mismo (details: funciona aunque no cargue el JavaScript) con
+           una explicación corta y una animación que se puede manejar (js/explicadores.js). -->
+      <section class="indice seccion diferida" aria-labelledby="indice-titulo">
+        <div class="contenedor">
+          <h2 class="solo-lectores" id="indice-titulo">Conocé más de Nexus</h2>
+          <div class="indice__lista" data-indice>
+            <details class="indice__item" name="indice" data-revelar="bloque">
+              <summary class="indice__enlace">
+                <span class="indice__titulo">Cómo trabajamos</span>
+                <span class="indice__texto">Del diagnóstico a la entrega, en cuatro pasos y en lenguaje claro.</span>
+                <span class="indice__icono icono-circulo borde-degradado" aria-hidden="true"><span class="asterisco-icono"></span></span>
+              </summary>
+              <div class="indice__panel">
+                <p class="indice__explica">Primero entendemos tu problema. En 48&nbsp;horas te mostramos una demo funcionando y, si te sirve, la construimos y la dejamos andando. <strong>Tocá cada paso o arrastrá el asterisco.</strong></p>
+
+                <div class="recorrido" data-recorrido>
+                  <div class="recorrido__mapa">
+                    <div class="recorrido__pista" data-recorrido-pista aria-hidden="true">
+                      <span class="recorrido__relleno"></span>
+                      <span class="recorrido__carro">
+                        <span class="recorrido__viajero" data-cursor="arrastrar"><span class="asterisco-icono"></span></span>
+                      </span>
+                    </div>
+                    <ol class="recorrido__paradas" aria-label="Pasos">
+                      <li><button class="recorrido__parada" type="button" data-paso="0" aria-current="step"><span class="recorrido__numero">01</span><span class="recorrido__nombre">Diagnóstico</span></button></li>
+                      <li><button class="recorrido__parada recorrido__parada--demo" type="button" data-paso="1"><span class="recorrido__numero">48&nbsp;h</span><span class="recorrido__nombre">Demo</span></button></li>
+                      <li><button class="recorrido__parada" type="button" data-paso="2"><span class="recorrido__numero">02</span><span class="recorrido__nombre">Diseño</span></button></li>
+                      <li><button class="recorrido__parada" type="button" data-paso="3"><span class="recorrido__numero">03</span><span class="recorrido__nombre">Construcción</span></button></li>
+                      <li><button class="recorrido__parada" type="button" data-paso="4"><span class="recorrido__numero">04</span><span class="recorrido__nombre">Entrega</span></button></li>
+                    </ol>
+                  </div>
+                  <div class="recorrido__detalle">
+                    <span class="recorrido__icono icono-circulo borde-degradado" data-recorrido-dibujo aria-hidden="true"><span class="icono icono--lupa" data-recorrido-icono></span></span>
+                    <div class="recorrido__texto" data-recorrido-texto aria-live="polite">
+                      <p class="recorrido__titulo" data-recorrido-titulo>Diagnóstico</p>
+                      <p class="recorrido__frase" data-recorrido-frase>Nos contás el problema y vemos cómo lo hacen hoy.</p>
+                    </div>
+                  </div>
+                  <button class="recorrido__reproducir" type="button" data-recorrido-reproducir hidden>
+                    <span class="icono icono--seguir" aria-hidden="true" data-recorrido-reproducir-icono></span><span data-recorrido-reproducir-texto>Ver el recorrido</span>
+                  </button>
+                </div>
+
+                <a class="indice__mas" href="/como-trabajamos/">Ver el proceso completo</a>
+              </div>
+            </details>
+
+            <details class="indice__item" name="indice" data-revelar="bloque">
+              <summary class="indice__enlace">
+                <span class="indice__titulo">Qué automatizamos</span>
+                <span class="indice__texto">Reservas, reportes, mails y planillas que se hacen solos.</span>
+                <span class="indice__icono icono-circulo borde-degradado" aria-hidden="true"><span class="asterisco-icono"></span></span>
+              </summary>
+              <div class="indice__panel">
+                <p class="indice__explica">Las tareas que hacés igual todas las semanas pueden hacerse solas. <strong>Elegí una y pasá de "A mano" a "Automático".</strong></p>
+
+                <div class="comparador" data-comparador>
+                  <div class="comparador__tareas" role="group" aria-label="Elegí una tarea">
+                    <button class="comparador__tarea" type="button" data-tarea="reservas" aria-pressed="true"><span class="icono icono--calendario" aria-hidden="true"></span>Reservas</button>
+                    <button class="comparador__tarea" type="button" data-tarea="reportes" aria-pressed="false"><span class="icono icono--pdf" aria-hidden="true"></span>Reportes</button>
+                    <button class="comparador__tarea" type="button" data-tarea="mails" aria-pressed="false"><span class="icono icono--mail" aria-hidden="true"></span>Mails</button>
+                    <button class="comparador__tarea" type="button" data-tarea="stock" aria-pressed="false"><span class="icono icono--planilla" aria-hidden="true"></span>Stock</button>
+                  </div>
+
+                  <div class="comparador__escena">
+                    <div class="mini comparador__ventana" data-comparador-ventana>
+                      <div class="mini__cabecera">
+                        <span class="mini__titulo" data-comparador-titulo>Turnos de hoy</span>
+                        <span class="comparador__pendientes" data-comparador-pendientes>Pendientes: 4</span>
+                      </div>
+                      <ul class="comparador__filas" data-comparador-filas>
+                        <li class="comparador__fila"><span class="comparador__texto">Confirmar turno 09:00</span><span class="comparador__estado" aria-hidden="true"></span></li>
+                        <li class="comparador__fila"><span class="comparador__texto">Confirmar turno 10:30</span><span class="comparador__estado" aria-hidden="true"></span></li>
+                        <li class="comparador__fila"><span class="comparador__texto">Recordatorio a Cliente 12</span><span class="comparador__estado" aria-hidden="true"></span></li>
+                        <li class="comparador__fila"><span class="comparador__texto">Avisar una cancelación</span><span class="comparador__estado" aria-hidden="true"></span></li>
+                      </ul>
+                      <span class="comparador__dedo" aria-hidden="true"></span>
+                    </div>
+
+                    <button class="comparador__interruptor" type="button" role="switch" aria-checked="false" data-comparador-interruptor>
+                      <span class="comparador__opcion comparador__opcion--mano">A mano</span>
+                      <span class="comparador__perilla" aria-hidden="true"><span class="asterisco-icono"></span></span>
+                      <span class="comparador__opcion comparador__opcion--auto">Automático</span>
+                    </button>
+                    <p class="comparador__resultado" data-comparador-resultado aria-live="polite">A mano: lo hacés vos, una por una.</p>
+                  </div>
+                </div>
+
+                <a class="indice__mas" href="/que-automatizamos/">Ver todos los ejemplos</a>
+              </div>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================== 5.7 Para quién ===================== -->
+      <section class="seccion diferida" aria-labelledby="para-quien-titulo">
+        <div class="contenedor">
+          <h2 class="titulo-seccion" id="para-quien-titulo" data-revelar="palabras">No importa el rubro.</h2>
+          <p class="bajada-seccion" data-revelar="bloque">Si en tu empresa hay tareas que se repiten, hay algo para automatizar.</p>
+
+          <div class="publicos">
+            <article class="publico publico--comercios borde-degradado">
+              <div>
+                <h3 class="publico__para">Para comercios</h3>
+                <p class="publico__frase">Menos tiempo con la planilla, más tiempo con tus clientes.</p>
+              </div>
+              <div class="mini publico__panel" role="img" aria-label="Ejemplo: el resumen del día de un comercio, con ventas, turnos y un aviso de stock bajo enviado solo.">
+                <div class="mini__cabecera"><span class="mini__titulo">Resumen de hoy</span><span class="mini__dato">18:00</span></div>
+                <div class="resumen">
+                  <div class="resumen__dato"><span class="resumen__numero">32</span>Ventas</div>
+                  <div class="resumen__dato"><span class="resumen__numero">12</span>Turnos</div>
+                </div>
+                <div class="mini__aviso"><span class="icono icono--alerta" aria-hidden="true"></span><span>Stock bajo en 2 productos</span><span class="chip chip--ok">Aviso enviado ✓</span></div>
+              </div>
+            </article>
+
+            <article class="publico publico--equipo borde-degradado">
+              <div>
+                <h3 class="publico__para">Para empresas con equipo</h3>
+                <p class="publico__frase">Que tu equipo deje de copiar y pegar.</p>
+              </div>
+              <div class="mini publico__panel" role="img" aria-label="Ejemplo: un pedido nuevo que genera la factura y avisa al equipo, sin que nadie copie datos a mano.">
+                <div class="mini__cabecera"><span class="mini__titulo">Pedido 1042</span><span class="mini__dato">Automático</span></div>
+                <ol class="flujo">
+                  <li class="flujo__paso"><span class="flujo__check"><span class="icono icono--check" aria-hidden="true"></span></span>Pedido nuevo<small>09:12</small></li>
+                  <li class="flujo__paso"><span class="flujo__check"><span class="icono icono--check" aria-hidden="true"></span></span>Factura generada<small>09:12</small></li>
+                  <li class="flujo__paso"><span class="flujo__check"><span class="icono icono--check" aria-hidden="true"></span></span>Equipo avisado<small>09:13</small></li>
+                </ol>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================== 5.8 Seguridad ===================== -->
+      <section class="seccion diferida" aria-labelledby="seguridad-titulo">
+        <div class="contenedor seguridad__grid">
+          <h2 class="titulo-seccion" id="seguridad-titulo" data-revelar="palabras">Tus datos, cuidados.</h2>
+          <!-- Cada compromiso con su escena animada (js/seguridad.js). Quieta, cada escena
+               muestra su estado final: un solo permiso encendido, el mensaje que va y vuelve,
+               la galleta tachada. -->
+          <ul class="compromisos" data-compromisos>
+            <li class="compromiso compromiso--acceso" data-revelar="bloque">
+              <span class="escena escena--acceso borde-degradado" aria-hidden="true">
+                <span class="permiso"><span class="permiso__nombre"></span><span class="permiso__llave"></span></span>
+                <span class="permiso permiso--activo"><span class="permiso__nombre"></span><span class="permiso__llave"></span></span>
+                <span class="permiso"><span class="permiso__nombre"></span><span class="permiso__llave"></span></span>
+                <span class="permiso"><span class="permiso__nombre"></span><span class="permiso__llave"></span></span>
+              </span>
+              <div>
+                <h3 class="compromiso__titulo">Acceso mínimo</h3>
+                <p class="compromiso__texto">Pedimos acceso solo a lo que hace falta en tus sistemas.</p>
+              </div>
+            </li>
+            <li class="compromiso compromiso--mensaje" data-revelar="bloque">
+              <span class="escena escena--mensaje borde-degradado" aria-hidden="true">
+                <span class="mensaje__via"></span>
+                <span class="mensaje__desvio mensaje__desvio--arriba"></span>
+                <span class="mensaje__desvio mensaje__desvio--abajo"></span>
+                <span class="mensaje__punta mensaje__punta--vos"></span>
+                <span class="mensaje__punta mensaje__punta--nexus"><span class="asterisco-icono"></span></span>
+                <span class="mensaje__sobre mensaje__sobre--ida"><span class="icono icono--mail"></span></span>
+                <span class="mensaje__sobre mensaje__sobre--vuelta"><span class="icono icono--responder"></span></span>
+              </span>
+              <div>
+                <h3 class="compromiso__titulo">Lo que nos escribís, solo para responderte</h3>
+                <p class="compromiso__texto">Los datos del formulario los usamos para contestarte y nada más.</p>
+              </div>
+            </li>
+            <li class="compromiso compromiso--galleta" data-revelar="bloque">
+              <span class="escena escena--galleta borde-degradado" aria-hidden="true">
+                <span class="radar"></span>
+                <span class="galleta">
+                  <span class="galleta__chip"></span>
+                  <span class="galleta__chip"></span>
+                  <span class="galleta__chip"></span>
+                  <span class="galleta__chip"></span>
+                </span>
+                <span class="galleta__tachado"></span>
+              </span>
+              <div>
+                <h3 class="compromiso__titulo">Sin cookies ni rastreadores</h3>
+                <p class="compromiso__texto">Este sitio no usa cookies ni herramientas de seguimiento.</p>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- ===================== 5.9 Banda de marca ===================== -->
+      <div class="banda diferida" aria-hidden="true">
+        <svg class="banda__ondas" viewBox="0 0 1440 480" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="degradado-ondas" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#F4502E" />
+              <stop offset="0.5" stop-color="#CDB0F2" />
+              <stop offset="1" stop-color="#A6E3D8" />
+            </linearGradient>
+          </defs>
+          <g fill="none" stroke="url(#degradado-ondas)" stroke-width="1.2" vector-effect="non-scaling-stroke">
+            <path d="M0 70 C280 44 560 96 790 70 S1180 44 1440 78" vector-effect="non-scaling-stroke" />
+            <path d="M0 95 C294 61 570 129 796 95 S1172 61 1440 106" vector-effect="non-scaling-stroke" />
+            <path d="M0 120 C308 78 580 162 802 120 S1164 78 1440 134" vector-effect="non-scaling-stroke" />
+            <path d="M0 145 C322 95 590 195 808 145 S1156 95 1440 161" vector-effect="non-scaling-stroke" />
+            <path d="M0 170 C336 112 600 228 814 170 S1148 112 1440 189" vector-effect="non-scaling-stroke" />
+            <path d="M0 195 C350 129 610 261 820 195 S1140 129 1440 217" vector-effect="non-scaling-stroke" />
+            <path d="M0 220 C364 146 620 294 826 220 S1132 146 1440 244" vector-effect="non-scaling-stroke" />
+            <path d="M0 245 C378 163 630 327 832 245 S1124 163 1440 272" vector-effect="non-scaling-stroke" />
+            <path d="M0 270 C392 180 640 360 838 270 S1116 180 1440 300" vector-effect="non-scaling-stroke" />
+            <path d="M0 295 C406 197 650 393 844 295 S1108 197 1440 327" vector-effect="non-scaling-stroke" />
+            <path d="M0 320 C420 214 660 426 850 320 S1100 214 1440 355" vector-effect="non-scaling-stroke" />
+            <path d="M0 345 C434 231 670 459 856 345 S1092 231 1440 383" vector-effect="non-scaling-stroke" />
+            <path d="M0 370 C448 248 680 492 862 370 S1084 248 1440 410" vector-effect="non-scaling-stroke" />
+            <path d="M0 395 C462 265 690 525 868 395 S1076 265 1440 438" vector-effect="non-scaling-stroke" />
+          </g>
+        </svg>
+        <span class="banda__wordmark">Nexus<span class="asterisco-icono"></span></span>
       </div>
-      <footer class="pie-temporal">
-        © 2026 Nexus · <a href="/politica-de-privacidad.html">Política de privacidad</a>
-      </footer>
+
+      <!-- parcial: cierre -->
     </main>
+
+    <!-- parcial: pie -->
   </body>
 </html>
