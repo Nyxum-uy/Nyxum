@@ -2,11 +2,9 @@
   "mcpServers": {
     "playwright": {
       "type": "stdio",
-      "command": "cmd",
+      "command": "node",
       "args": [
-        "/c",
-        "npx",
-        "@playwright/mcp@latest"
+        "node_modules/@playwright/mcp/cli.js"
       ],
       "env": {}
     }

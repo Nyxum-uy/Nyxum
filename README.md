@@ -21,6 +21,9 @@ npm test          # pruebas con Playwright (desktop 1440px y mobile 390px)
 
 Las pruebas guardan capturas en `capturas/` para revisarlas (esa carpeta no se sube al repo).
 
+Funciona igual en Windows y en Mac. El MCP de Playwright para Claude Code (`.mcp.json`) se arranca con
+`node` desde `node_modules`, así no depende de `cmd` (Windows) ni de la terminal de Mac: solo hace falta `npm install`.
+
 ## Estructura
 
 ```
