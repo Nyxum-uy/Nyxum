@@ -17,7 +17,7 @@ Antes de cada fase, usá las skills y plugins instalados en este proyecto:
 
 ## 1. Qué es Nyxum
 
-> La marca se llamaba Nexus; desde diciembre de 2026 se llama **Nyxum** (por derechos de marca). El mail y el Instagram siguen siendo los mismos hasta que se cambien las cuentas.
+> La marca se llamaba Nexus; desde diciembre de 2026 se llama **Nyxum** (por derechos de marca). Mail: somosnyxus.uy@gmail.com · Instagram: @nyxus_uy.
 
 Nyxum es un emprendimiento uruguayo (Montevideo) que resuelve y agiliza problemas internos de empresas con automatizaciones hechas a medida. El nombre viene de "nexo": el punto de unión entre lo que hoy se hace a mano y un proceso que se hace solo. El asterisco del logo es la firma de la marca ("siempre hay algo más para resolver").
 
@@ -162,10 +162,10 @@ tests/
 - Título: "Contanos qué te frena."
 - Formulario (Netlify Forms): nombre, empresa, mail, "¿Qué tarea te gustaría dejar de hacer?" (textarea), checkbox de aceptación de la política de privacidad.
 - Estados de éxito y error animados (el asterisco gira al enviar).
-- Alternativa visible: mail somosnexus.uy@gmail.com.
+- Alternativa visible: mail somosnyxus.uy@gmail.com.
 
 ### 5.11 Footer
-- "Lo repetitivo, resuelto." + mail + Instagram [usuario pendiente].
+- "Lo repetitivo, resuelto." + mail + Instagram @nyxus_uy.
 - Wordmark "NYXUM\*" gigante recortado abajo, con resplandor del degradado detrás (como el footer de la referencia).
 - © 2026 Nyxum · Política de privacidad.
 

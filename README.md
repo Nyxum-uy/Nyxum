@@ -95,6 +95,8 @@ src/
   js/cursor.js              el cursor con el asterisco (solo con mouse y con movimiento; en los campos vuelve el de siempre)
   js/al-acercarse.js        arma cada sección recién cuando se está por ver
   js/hero-shader.js         fondo vivo del hero, de las cabeceras y de la banda (WebGL 2); arranca con el primer gesto y se retira solo si el equipo no da
+  js/shader-worker.js       el fondo vivo se dibuja en otro hilo (un worker): no traba el scroll ni el cursor
+  js/shader-dibujo.js       el dibujo en sí (lo usa el worker, o la página si el navegador no deja dibujar desde un worker)
   shaders/degradado.*       el shader del degradado de marca (modo hero y modo banda; cada página con su color al frente)
   assets/asterisco.svg      el asterisco de 8 puntas
   assets/iconos/            íconos de línea propios
@@ -117,10 +119,18 @@ No hay claves ni datos sensibles en el código; Netlify no necesita ninguna vari
 2. En Netlify: **Add new site → Import an existing project → GitHub** y elegir este repo.
    El comando (`npm run build`), la carpeta (`dist`) y las cabeceras de seguridad ya están en `netlify.toml`;
    la versión de Node la toma de `.nvmrc`. Tocar **Deploy**.
-3. **Formulario:** en *Site configuration → Forms*, tocar **Enable form detection** (en los sitios nuevos viene apagado)
-   y volver a publicar (*Deploys → Trigger deploy*). Después, en *Forms → Form notifications*, agregar un aviso por mail
-   a somosnexus.uy@gmail.com para enterarse de cada mensaje.
-4. Probar el formulario en el sitio publicado y ver que el mensaje llegue (en *Forms → contacto*).
+3. **Formulario:** en *Forms*, tocar **Enable form detection** (en los sitios nuevos viene apagado)
+   y volver a publicar (*Deploys → Trigger deploy*).
+4. **Que cada mensaje llegue a somosnyxus.uy@gmail.com:** en *Forms → Submission notifications* tocar
+   **Add notification → Email notification**, elegir el evento *New form submission*, poner
+   somosnyxus.uy@gmail.com y el formulario *contacto*, y guardar.
+   - Si esa cuenta de Gmail no es la que se usa para entrar a Netlify, Netlify le manda un mail de confirmación:
+     hay que abrirlo y confirmar (hasta entonces no llega ningún aviso). Mirar también en *Spam*.
+   - Los avisos llegan desde formresponses@netlify.com con el asunto "Nuevo mensaje desde la web de Nyxum"
+     (sale del campo oculto `subject` del formulario). Al tocar **Responder** en Gmail, la respuesta va directo
+     al mail que dejó la persona (Netlify lo toma del campo `email`).
+   - Conviene armar un filtro en Gmail para que esos avisos nunca vayan a *Spam* (de: formresponses@netlify.com).
+5. Probar el formulario en el sitio publicado y ver que el mensaje llegue al Gmail (y en *Forms → contacto*).
 5. **Dominio propio (cuando lo tengan):** en *Domain management* agregar el dominio y volver a publicar.
    La dirección completa que usan el canonical y la vista previa al compartir sale de la variable `URL` de Netlify,
    así que se actualiza sola en esa publicación.

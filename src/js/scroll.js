@@ -98,18 +98,44 @@ function dibujarTodo() {
 }
 
 /**
- * Cuando una sección diferida se dibuja por primera vez, cambia de alto:
- * ScrollTrigger recalcula las posiciones (una vez, agrupando los cambios).
+ * Cuando una sección diferida se dibuja por primera vez, cambia de alto y corre lo que
+ * está debajo. Se recalculan solo las animaciones que pueden haberse movido: las de esa
+ * sección, las de más abajo y las que abarcan toda la página (el giro del logo). Lo de
+ * arriba quedó en su lugar.
+ * Recalcular todo (ScrollTrigger.refresh) deshace y rehace también la sección fijada:
+ * en una compu lenta frenaba el scroll ~100 ms cada vez que aparecía una sección.
  */
 function recalcularAlDibujar() {
   const dibujadas = new WeakSet();
+  const recienDibujadas = new Set();
   let espera;
+
+  const elemento = (valor) => (typeof valor === 'string' ? document.querySelector(valor) : valor);
+  const quedaArriba = (seccion, el) => {
+    const posicion = seccion.compareDocumentPosition(el);
+    return Boolean(posicion & Node.DOCUMENT_POSITION_PRECEDING) && !(posicion & Node.DOCUMENT_POSITION_CONTAINS);
+  };
+  const sePuedeHaberMovido = (st, secciones) => {
+    const marcas = [st.trigger, elemento(st.vars.endTrigger)].filter(Boolean);
+    // Sin elemento: va de punta a punta de la página
+    if (!marcas.length) return true;
+    return secciones.some((seccion) => marcas.some((el) => !quedaArriba(seccion, el)));
+  };
+
+  const recalcular = () => {
+    const secciones = [...recienDibujadas];
+    recienDibujadas.clear();
+    ScrollTrigger.getAll()
+      .filter((st) => sePuedeHaberMovido(st, secciones))
+      .forEach((st) => st.refresh());
+  };
 
   const alCambiar = (evento) => {
     if (evento.skipped || dibujadas.has(evento.target)) return;
     dibujadas.add(evento.target);
+    recienDibujadas.add(evento.target);
     clearTimeout(espera);
-    espera = setTimeout(() => ScrollTrigger.refresh(), 200);
+    espera = setTimeout(recalcular, 200);
   };
 
   const secciones = document.querySelectorAll('.diferida');

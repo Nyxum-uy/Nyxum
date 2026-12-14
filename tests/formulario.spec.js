@@ -81,7 +81,9 @@ test('si el envío sale bien, muestra "Mensaje enviado."', async ({ page }, info
   expect(envios).toHaveLength(1);
   const datos = new URLSearchParams(envios[0]);
   expect(datos.get('form-name')).toBe('contacto');
+  // Netlify usa "email" como "Responder a" del aviso y "subject" como asunto
   expect(datos.get('email')).toBe('nombre@empresa.com');
+  expect(datos.get('subject')).toBe('Nuevo mensaje desde la web de Nyxum');
 });
 
 test('si el envío falla, avisa y deja el mail como alternativa', async ({ page }) => {
@@ -93,7 +95,7 @@ test('si el envío falla, avisa y deja el mail como alternativa', async ({ page 
   const estado = page.locator('[data-estado]');
   await expect(estado).toBeVisible();
   await expect(estado).toContainText('No pudimos enviar el mensaje.');
-  await expect(estado.getByRole('link', { name: 'somosnexus.uy@gmail.com' })).toBeVisible();
+  await expect(estado.getByRole('link', { name: 'somosnyxus.uy@gmail.com' })).toBeVisible();
   await expect(formulario(page).getByRole('button', { name: 'Enviar mensaje' })).toBeEnabled();
 });
 

@@ -33,7 +33,7 @@ test('buscadores y vista previa al compartir: título, descripción, canonical y
   // Datos estructurados: JSON válido, con el nombre y el mail de contacto
   const datos = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent());
   expect(datos.name).toBe('Nyxum');
-  expect(datos.email).toBe('somosnexus.uy@gmail.com');
+  expect(datos.email).toBe('somosnyxus.uy@gmail.com');
   expect(datos.url).toBe(canonical);
 });
 
