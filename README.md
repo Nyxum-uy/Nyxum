@@ -45,6 +45,9 @@ así las pruebas detectan cualquier cosa que la CSP bloquearía en producción.
 
 Las pruebas guardan capturas en `capturas/` para revisarlas (esa carpeta no se sube al repo).
 
+Funciona igual en Windows y en Mac. El MCP de Playwright para Claude Code (`.mcp.json`) se arranca con
+`node` desde `node_modules`, así no depende de `cmd` (Windows) ni de la terminal de Mac: solo hace falta `npm install`.
+
 ### Verlo con "Go Live" (Live Server)
 
 "Go Live" no puede mostrar los archivos fuente tal cual (el navegador no sabe leer los `import` de CSS
