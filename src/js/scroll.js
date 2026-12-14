@@ -26,7 +26,7 @@ export function iniciarScroll() {
     evento.preventDefault();
     lenis.scrollTo(evento.detail.y, { duration: 1.1 });
   };
-  document.addEventListener('nexus:desplazar', alPedir);
+  document.addEventListener('nyxum:desplazar', alPedir);
 
   return {
     lenis,
@@ -34,7 +34,7 @@ export function iniciarScroll() {
       quitarAnclas();
       quitarDiferidas();
       quitarDesplegables();
-      document.removeEventListener('nexus:desplazar', alPedir);
+      document.removeEventListener('nyxum:desplazar', alPedir);
       gsap.ticker.remove(cuadro);
       gsap.ticker.lagSmoothing(500, 33);
       lenis.destroy();

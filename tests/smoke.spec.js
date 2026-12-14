@@ -7,7 +7,7 @@ test('inicio: carga sin errores (ni de CSP), con fuentes propias y sin pedidos e
   const respuesta = await page.goto('/');
   expect(respuesta.status()).toBe(200);
 
-  await expect(page.locator('h1')).toContainText('Nexus');
+  await expect(page.locator('h1')).toContainText('Nyxum');
   await expect(page.locator('h1')).toContainText('Lo repetitivo, resuelto.');
 
   const fuentes = await page.evaluate(async () => {
@@ -68,7 +68,7 @@ for (const { ruta, nombre, titulo } of PAGINAS) {
 test('política de privacidad: menciona la ley y tiene la navegación del sitio', async ({ page }) => {
   await page.goto('/politica-de-privacidad.html');
   await expect(page.getByText('Ley N.º 18.331')).toBeVisible();
-  await expect(page.locator('.nav').getByRole('link', { name: /Nexus/ })).toHaveAttribute('href', '/');
+  await expect(page.locator('.nav').getByRole('link', { name: /Nyxum/ })).toHaveAttribute('href', '/');
 });
 
 test('página no encontrada: ofrece volver al inicio y no se indexa', async ({ page }) => {
@@ -76,7 +76,7 @@ test('página no encontrada: ofrece volver al inicio y no se indexa', async ({ p
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
   await page.locator('main').getByRole('link', { name: 'Ir al inicio' }).click();
   await expect(page).toHaveURL(/\/$/);
-  await expect(page.locator('h1')).toContainText('Nexus');
+  await expect(page.locator('h1')).toContainText('Nyxum');
 });
 
 test('recursos fijos: favicon, robots.txt y mapa del sitio', async ({ request }) => {

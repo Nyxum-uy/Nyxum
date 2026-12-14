@@ -98,7 +98,7 @@ function mostrarAbierto(item, suave) {
   const destino = window.scrollY + bajar;
   if (!suave) return window.scrollTo({ top: destino, behavior: 'instant' });
   // Con el scroll suave (Lenis) en marcha, lo hace él (js/scroll.js); si no, el navegador
-  const pedido = new CustomEvent('nexus:desplazar', { detail: { y: destino }, cancelable: true });
+  const pedido = new CustomEvent('nyxum:desplazar', { detail: { y: destino }, cancelable: true });
   if (document.dispatchEvent(pedido)) window.scrollTo({ top: destino, behavior: 'smooth' });
 }
 

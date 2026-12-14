@@ -1,6 +1,6 @@
-# Brief: sitio web de Nexus\*
+# Brief: sitio web de Nyxum\*
 
-> Instrucciones para Claude Code. Pegar este archivo en la raíz del repo `nexus-web` como `README.md` (o `CLAUDE.md`) y pedirle a Claude Code: **"Leé el README y arrancá por la Fase 0. Usá modo plan antes de cada fase y esperá mi OK."**
+> Instrucciones para Claude Code. Pegar este archivo en la raíz del repo `nyxum-web` como `README.md` (o `CLAUDE.md`) y pedirle a Claude Code: **"Leé el README y arrancá por la Fase 0. Usá modo plan antes de cada fase y esperá mi OK."**
 > Lo que está entre `[corchetes]` está pendiente de confirmar por Stefa y Fran.
 
 ---
@@ -15,16 +15,18 @@ Antes de cada fase, usá las skills y plugins instalados en este proyecto:
 
 ---
 
-## 1. Qué es Nexus
+## 1. Qué es Nyxum
 
-Nexus es un emprendimiento uruguayo (Montevideo) que resuelve y agiliza problemas internos de empresas con automatizaciones hechas a medida. El nombre viene de "nexo": el punto de unión entre lo que hoy se hace a mano y un proceso que se hace solo. El asterisco del logo es la firma de la marca ("siempre hay algo más para resolver").
+> La marca se llamaba Nexus; desde diciembre de 2026 se llama **Nyxum** (por derechos de marca). El mail y el Instagram siguen siendo los mismos hasta que se cambien las cuentas.
+
+Nyxum es un emprendimiento uruguayo (Montevideo) que resuelve y agiliza problemas internos de empresas con automatizaciones hechas a medida. El nombre viene de "nexo": el punto de unión entre lo que hoy se hace a mano y un proceso que se hace solo. El asterisco del logo es la firma de la marca ("siempre hay algo más para resolver").
 
 - **Personalidad:** joven, innovadora y confiable.
 - **Tono de los textos:** español rioplatense con voseo, cercano, concreto, sin humo. Frases cortas.
 - **Eslogan:** "Lo repetitivo, resuelto."
 - **Público:** dueños y encargados de pymes y empresas uruguayas, sin rubro fijo. No son técnicos: nada de jerga.
 
-**Objetivo del sitio:** que una empresa entienda en 10 segundos qué hace Nexus y nos escriba. Conversión principal: formulario de contacto.
+**Objetivo del sitio:** que una empresa entienda en 10 segundos qué hace Nyxum y nos escriba. Conversión principal: formulario de contacto.
 
 ---
 
@@ -69,7 +71,7 @@ No usamos videos ni imágenes de stock: todo se genera con código para que pese
 - Títulos enormes y con interletrado ajustado (estilo referencia). Palabras destacadas en **lila**, no en itálica serif.
 
 ### Logo
-- Logotipo: "Nexus" en Bricolage Grotesque Bold + **asterisco de 8 puntas** como superíndice, en blanco.
+- Logotipo: "Nyxum" en Bricolage Grotesque Bold + **asterisco de 8 puntas** como superíndice, en blanco.
 - Isotipo: "N\*".
 - Rehacer el asterisco como **SVG propio** (8 brazos iguales, puntas rectas) en `src/assets/asterisco.svg`, reutilizable como ícono, loader y elemento animado.
 - El logo va siempre sobre el degradado o sobre negro con degradado detrás, nunca sobre blanco liso.
@@ -108,9 +110,9 @@ tests/
 - Al bajar se achica levemente; en mobile se vuelve un menú desplegable animado.
 
 ### 5.2 Hero
-- **Fondo:** shader WebGL de degradado fluido con los 4 colores de marca, con grano de película (noise), que se mueve lento y reacciona suave a la posición del mouse. Debe verse como el logo de Nexus en movimiento.
+- **Fondo:** shader WebGL de degradado fluido con los 4 colores de marca, con grano de película (noise), que se mueve lento y reacciona suave a la posición del mouse. Debe verse como el logo de Nyxum en movimiento.
 - **Opcional fase 2:** un asterisco 3D de vidrio (Three.js, `MeshPhysicalMaterial` con transmisión) girando lento en el centro, que refracta el degradado. Solo si rinde bien en celular; si no, se descarta.
-- Contenido: "Nexus\*" gigante, eslogan "Lo repetitivo, resuelto." y bajada: "Automatizamos las tareas que le roban horas a tu empresa."
+- Contenido: "Nyxum\*" gigante, eslogan "Lo repetitivo, resuelto." y bajada: "Automatizamos las tareas que le roban horas a tu empresa."
 - CTA principal coral: "Contanos qué te frena".
 - Tarjeta flotante abajo a la derecha (como la de la referencia): "[Primera charla sin costo]" + botón "Agendar".
 - Entrada: el logotipo aparece letra por letra con blur → nítido; el asterisco gira 45° al aparecer.
@@ -119,7 +121,7 @@ tests/
 - Sección fijada (pin) durante ~2 pantallas de scroll, con `scrub`.
 - Arranca con 8 círculos de línea fina dispersos, cada uno con un ícono de tarea manual: planilla, mail, WhatsApp, PDF, calendario, factura, carpeta, reloj.
 - Al scrollear, los círculos convergen al centro, los íconos se desvanecen y las líneas se reacomodan hasta formar el **asterisco de 8 puntas**, que se tiñe con el degradado.
-- Texto que acompaña: "Hoy: 8 herramientas, 20 pestañas, horas perdidas." → "Con Nexus: un solo proceso que funciona solo."
+- Texto que acompaña: "Hoy: 8 herramientas, 20 pestañas, horas perdidas." → "Con Nyxum: un solo proceso que funciona solo."
 
 ### 5.4 Manifiesto
 - Frase grande revelada palabra por palabra con blur (SplitText + ScrollTrigger), con pequeñas píldoras con ícono intercaladas entre palabras (como "Mind [ícono] Manifest" en la referencia):
@@ -154,7 +156,7 @@ tests/
 - 3 compromisos con ícono: [acceso mínimo a tus sistemas], [nada de contraseñas por WhatsApp o mail], [tus datos se quedan en tus cuentas]. Solo poner lo que realmente cumplimos.
 
 ### 5.9 Banda de marca
-- Ancho completo: "Nexus\*" gigante sobre ondas del degradado (segundo modo del mismo shader, con líneas onduladas como la banda violeta de la referencia).
+- Ancho completo: "Nyxum\*" gigante sobre ondas del degradado (segundo modo del mismo shader, con líneas onduladas como la banda violeta de la referencia).
 
 ### 5.10 Contacto (`#contacto`)
 - Título: "Contanos qué te frena."
@@ -164,8 +166,8 @@ tests/
 
 ### 5.11 Footer
 - "Lo repetitivo, resuelto." + mail + Instagram [usuario pendiente].
-- Wordmark "NEXUS\*" gigante recortado abajo, con resplandor del degradado detrás (como el footer de la referencia).
-- © 2026 Nexus · Política de privacidad.
+- Wordmark "NYXUM\*" gigante recortado abajo, con resplandor del degradado detrás (como el footer de la referencia).
+- © 2026 Nyxum · Política de privacidad.
 
 ---
 
@@ -224,6 +226,6 @@ Hacer commits chicos y descriptivos al final de cada fase y subirlos a GitHub.
 ## 10. Qué NO hacer
 
 - No inventar testimonios, clientes, logos de empresas ni números ("+50 empresas", "ahorrá 80%"). Si hace falta un dato, dejar `[dato pendiente]`.
-- No usar violeta ni azul como color principal (eso es de la referencia, no de Nexus).
+- No usar violeta ni azul como color principal (eso es de la referencia, no de Nyxum).
 - No usar imágenes de stock ni videos pesados.
 - No copiar textos, imágenes ni código de la web de referencia: solo inspirarse en el movimiento.

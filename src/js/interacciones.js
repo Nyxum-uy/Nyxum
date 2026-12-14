@@ -2,7 +2,7 @@
 //
 //   El asterisco  gira con el scroll (el del logo marca cuánto bajaste), mira hacia
 //                 el mouse y da un giro cuando lo tocás o pasás por encima.
-//   "Nexus"       en el hero, la banda y el footer, las letras se levantan cerca del
+//   "Nyxum"       en el hero, la banda y el footer, las letras se levantan cerca del
 //                 mouse y, al tocar la palabra, hacen una ola.
 //   Botones       se acercan apenas al mouse ("imán"). El asterisco que aparece como
 //                 nota al pie y el hundirse al apretar son CSS (componentes.css).
@@ -23,7 +23,7 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { alAvanzarCaos, progresoCaos } from './asterisco-scroll.js';
 
-// Las tres veces que aparece "Nexus*" en grande.
+// Las tres veces que aparece "Nyxum*" en grande.
 //   alzada  cuánto sube la letra que tiene el mouse encima (en % de su alto)
 //   giro    cuántos grados gira el asterisco mientras la sección pasa con el scroll
 const PALABRAS = [
@@ -95,7 +95,7 @@ export function iniciarInteracciones(alAcercarse, contexto, { puntero, ancho }) 
 }
 
 // ---------------------------------------------------------------------------
-// "Nexus*" grande
+// "Nyxum*" grande
 // ---------------------------------------------------------------------------
 
 /**

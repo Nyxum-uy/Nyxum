@@ -33,7 +33,7 @@ const FUENTES_A_PRECARGAR = /(bricolage-grotesque-latin-(700|800)|inter-latin-(4
 
 function precargarFuentes() {
   return {
-    name: 'nexus:precargar-fuentes',
+    name: 'nyxum:precargar-fuentes',
     apply: 'build',
     transformIndexHtml: {
       order: 'post',
@@ -63,7 +63,7 @@ function parciales() {
   const archivos = () => readdirSync(PARCIALES).map((archivo) => resolve(PARCIALES, archivo));
 
   return {
-    name: 'nexus:parciales',
+    name: 'nyxum:parciales',
     transformIndexHtml: {
       order: 'pre',
       handler(html, { path }) {
@@ -95,7 +95,7 @@ const SITIO = (process.env.URL || 'http://localhost:4173').replace(/\/$/, '');
 
 function completarDireccion() {
   return {
-    name: 'nexus:direccion-del-sitio',
+    name: 'nyxum:direccion-del-sitio',
     // "pre": antes de que Vite procese las URLs del HTML (si no, intenta resolver __SITIO__ como archivo)
     transformIndexHtml: { order: 'pre', handler: (html) => html.replaceAll('__SITIO__', SITIO) },
   };
@@ -104,7 +104,7 @@ function completarDireccion() {
 // robots.txt y sitemap.xml: los dos necesitan la dirección completa del sitio
 function paraBuscadores() {
   return {
-    name: 'nexus:para-buscadores',
+    name: 'nyxum:para-buscadores',
     apply: 'build',
     generateBundle() {
       const urls = EN_EL_MAPA.map((ruta) => `  <url><loc>${SITIO}${ruta}</loc></url>`).join('\n');

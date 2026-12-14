@@ -1,5 +1,5 @@
 /* =========================================================
-   5.9 Banda de marca: "Nexus*" gigante sobre ondas del degradado.
+   5.9 Banda de marca: "Nyxum*" gigante sobre ondas del degradado.
    Las ondas de SVG son la versión estática; cuando hay shader
    (js/hero-shader.js), el lienzo se monta encima y las tapa.
    ========================================================= */
@@ -60,7 +60,7 @@
   display: inline-flex;
   align-items: flex-start;
   font-family: var(--font-titulos);
-  font-size: min(24vw, 22rem);
+  font-size: min(21vw, 19.3rem); /* el mismo ancho que tenía "Nexus*" */
   font-weight: var(--peso-titulo-fuerte);
   letter-spacing: var(--tracking-gigante);
   line-height: 0.8;

@@ -1,4 +1,4 @@
-// Cursor propio: un punto que sigue al mouse exacto y, alrededor, el asterisco de Nexus
+// Cursor propio: un punto que sigue al mouse exacto y, alrededor, el asterisco de Nyxum
 // en línea fina con el degradado de marca. El asterisco llega con una demora suave, gira
 // lento solo y toma envión con la velocidad del mouse.
 //   Sobre links y botones   se agranda, abre los brazos y el punto desaparece

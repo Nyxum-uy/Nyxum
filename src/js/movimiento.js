@@ -65,7 +65,7 @@ export function iniciarMovimiento() {
     mm.add(`${CON_MOVIMIENTO} and (max-width: 1023px)`, segun(pasosMobile));
   }
 
-  // Interacciones (asterisco, "Nexus", botones, tarjetas): se rearman si aparece o
+  // Interacciones (asterisco, "Nyxum", botones, tarjetas): se rearman si aparece o
   // desaparece el mouse, o si la pantalla cruza el ancho en que la navegación
   // muestra sus links. Van después del resto, en una tarea aparte: no corren las
   // posiciones del pin ni alargan la tarea en la que arranca todo lo demás.

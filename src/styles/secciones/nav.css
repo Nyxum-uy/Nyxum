@@ -82,7 +82,7 @@
 }
 
 /* El panel tapa casi del todo lo de atrás: los links se tienen que leer aunque
-   detrás esté "Nexus" gigante (el vidrio de siempre dejaba verlo demasiado) */
+   detrás esté "Nyxum" gigante (el vidrio de siempre dejaba verlo demasiado) */
 .nav__links::before {
   background: rgb(14 14 16 / 0.95);
 }

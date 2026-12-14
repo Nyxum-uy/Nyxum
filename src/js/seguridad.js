@@ -1,7 +1,7 @@
 // "Tus datos, cuidados" (inicio): cada compromiso tiene una escena chica que se mueve
 // mientras se ve y que se repite al pasar el mouse.
 //   Acceso mínimo     se revisan los permisos de a uno y se enciende uno solo
-//   Lo que escribís   tu mensaje viaja hasta Nexus y la respuesta vuelve; los desvíos
+//   Lo que escribís   tu mensaje viaja hasta Nyxum y la respuesta vuelve; los desvíos
 //                     están cortados (la barrera se ilumina cuando el mensaje pasa)
 //   Sin cookies       el radar busca, la galleta se tacha y el radar se apaga
 // Quietas (sin movimiento, o antes de llegar) muestran su estado final (seguridad.css).
@@ -76,7 +76,7 @@ function mensaje(lista) {
   const via = escena.querySelector('.mensaje__via');
   const ida = escena.querySelector('.mensaje__sobre--ida');
   const vuelta = escena.querySelector('.mensaje__sobre--vuelta');
-  const nexus = escena.querySelector('.mensaje__punta--nexus .asterisco-icono');
+  const nyxum = escena.querySelector('.mensaje__punta--nyxum .asterisco-icono');
   const vos = escena.querySelector('.mensaje__punta--vos');
   const desvios = escena.querySelectorAll('.mensaje__desvio');
   const largo = () => via.offsetWidth;
@@ -88,15 +88,15 @@ function mensaje(lista) {
 
   const linea = gsap.timeline({ repeat: -1, repeatDelay: 1.4, scrollTrigger: mientrasSeVe(escena) });
   linea
-    // Tu mensaje va hasta Nexus
+    // Tu mensaje va hasta Nyxum
     .set(ida, { x: 0, scale: 1 }, 0)
     .to(ida, { autoAlpha: 1, duration: 0.3 }, 0)
     .to(ida, { x: largo, duration: VIAJE, ease: 'power2.inOut' }, 0)
     .to(desvios, { opacity: 1, duration: 0.25, repeat: 1, yoyo: true }, 0.5)
     .to(ida, { autoAlpha: 0, scale: 0.5, duration: 0.25 }, VIAJE - 0.15)
-    // Nexus lo recibe
-    .to(nexus, { scale: 1.35, rotation: '+=90', duration: 0.5, ease: 'expo.out' }, VIAJE - 0.1)
-    .to(nexus, { scale: 1, duration: 0.5 }, VIAJE + 0.4)
+    // Nyxum lo recibe
+    .to(nyxum, { scale: 1.35, rotation: '+=90', duration: 0.5, ease: 'expo.out' }, VIAJE - 0.1)
+    .to(nyxum, { scale: 1, duration: 0.5 }, VIAJE + 0.4)
     // y la respuesta vuelve a vos, sin pasar por otro lado
     .set(vuelta, { x: largo, scale: 1 }, VIAJE + 0.3)
     .to(vuelta, { autoAlpha: 1, duration: 0.3 }, VIAJE + 0.3)
@@ -129,7 +129,7 @@ function galleta(lista) {
     .fromTo(radar, { scale: 0.35, autoAlpha: 0.9 }, { scale: 1.1, autoAlpha: 0, duration: 1.1, ease: 'power2.out' }, 0.4)
     .fromTo(radar, { scale: 0.35, autoAlpha: 0.9 }, { scale: 1.1, autoAlpha: 0, duration: 1.1, ease: 'power2.out', immediateRender: false }, 1)
     .to(chips, { scale: 1.5, duration: 0.2, stagger: 0.08, repeat: 1, yoyo: true }, 0.5)
-    // y Nexus la tacha: sin cookies, el radar se apaga
+    // y Nyxum la tacha: sin cookies, el radar se apaga
     .to(tachado, { scaleX: 1, duration: 0.8, ease: 'expo.out' }, 1.9)
     .to(cuerpo, { opacity: 0.45, duration: 0.6 }, 2);
 

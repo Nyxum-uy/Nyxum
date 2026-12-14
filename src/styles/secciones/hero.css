@@ -96,7 +96,11 @@
   display: inline-flex;
   align-items: flex-start;
   margin-left: -0.04em;
-  font-size: min(27.5vw, 48svh);
+  /* "Nyxum*" ocupa el ancho que tenía "Nexus*" ("m" es más ancha que "s"), y nunca
+     más que el contenedor (80rem) */
+  font-size: min(24.3vw, 42.4svh, 21.8rem);
+  /* La "y" baja más que la línea: aire hasta el eslogan */
+  margin-bottom: 0.11em;
   font-weight: var(--peso-titulo-fuerte);
   letter-spacing: var(--tracking-gigante);
   line-height: 0.82;

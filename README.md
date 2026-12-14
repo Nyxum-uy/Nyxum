@@ -1,6 +1,6 @@
-# Nexus\* · sitio web
+# Nyxum\* · sitio web
 
-Lo repetitivo, resuelto. Sitio de Nexus hecho con Vite, HTML, CSS y JavaScript (sin frameworks).
+Lo repetitivo, resuelto. Sitio de Nyxum hecho con Vite, HTML, CSS y JavaScript (sin frameworks).
 El brief completo y las fases de trabajo están en [CLAUDE.md](CLAUDE.md).
 
 ## Páginas
@@ -88,7 +88,7 @@ src/
   js/reveals.js             textos que aparecen (data-revelar en el HTML) y parallax
   js/ui-mocks.js            mini-interfaces animadas
   js/seguridad.js           las escenas de "Tus datos, cuidados": permisos, el mensaje que va y vuelve, la galleta tachada
-  js/interacciones.js       lo que responde al mouse, al tocar y al scroll: asterisco, "Nexus", botones, tarjetas, navegación
+  js/interacciones.js       lo que responde al mouse, al tocar y al scroll: asterisco, "Nyxum", botones, tarjetas, navegación
   js/cursor.js              el cursor con el asterisco (solo con mouse y con movimiento; en los campos vuelve el de siempre)
   js/al-acercarse.js        arma cada sección recién cuando se está por ver
   js/hero-shader.js         fondo vivo del hero, de las cabeceras y de la banda (WebGL 2); arranca con el primer gesto y se retira solo si el equipo no da
@@ -127,5 +127,5 @@ No hay claves ni datos sensibles en el código; Netlify no necesita ninguna vari
 - Revisar la política de privacidad con alguien que sepa y completar los `[datos pendientes]`.
 - Mirar la vista previa del link pegándolo en un chat de WhatsApp.
 
-La imagen de la vista previa (`public/og-nexus.jpg`) y el ícono para iPhone (`public/apple-touch-icon.png`)
+La imagen de la vista previa (`public/og-nyxum.jpg`) y el ícono para iPhone (`public/apple-touch-icon.png`)
 se generan con `npm run imagenes`; hay que volver a correrlo solo si cambia el logo o el eslogan.

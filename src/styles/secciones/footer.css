@@ -1,5 +1,5 @@
 /* =========================================================
-   5.11 Footer: eslogan, contacto, legales y "NEXUS*" gigante
+   5.11 Footer: eslogan, contacto, legales y "NYXUM*" gigante
    recortado abajo con el resplandor del degradado detrás.
    ========================================================= */
 
@@ -86,7 +86,7 @@
   margin-top: var(--esp-l);
   margin-bottom: -0.15em;
   font-family: var(--font-titulos);
-  font-size: min(25vw, 30rem);
+  font-size: min(22.9vw, 27.5rem); /* el mismo ancho que tenía "NEXUS*" */
   font-weight: var(--peso-titulo-fuerte);
   letter-spacing: var(--tracking-gigante);
   line-height: 0.8;

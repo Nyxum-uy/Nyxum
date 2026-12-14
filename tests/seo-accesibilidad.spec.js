@@ -5,7 +5,7 @@ const meta = (page, selector) => page.locator(selector).getAttribute('content');
 
 test('buscadores y vista previa al compartir: título, descripción, canonical y Open Graph', async ({ page, request }) => {
   await page.goto('/');
-  await expect(page).toHaveTitle('Nexus* · Lo repetitivo, resuelto.');
+  await expect(page).toHaveTitle('Nyxum* · Lo repetitivo, resuelto.');
   await expect(page.locator('html')).toHaveAttribute('lang', 'es-UY');
 
   expect((await meta(page, 'meta[name="description"]')).length).toBeGreaterThan(70);
@@ -14,12 +14,12 @@ test('buscadores y vista previa al compartir: título, descripción, canonical y
   const canonical = await page.locator('link[rel="canonical"]').getAttribute('href');
   expect(canonical).toMatch(/^https?:\/\/[^/]+\/$/);
   expect(await meta(page, 'meta[property="og:url"]')).toBe(canonical);
-  expect(await meta(page, 'meta[property="og:title"]')).toContain('Nexus*');
+  expect(await meta(page, 'meta[property="og:title"]')).toContain('Nyxum*');
   expect(await meta(page, 'meta[name="twitter:card"]')).toBe('summary_large_image');
 
   // La imagen existe, es liviana (WhatsApp no muestra las muy pesadas) y mide 1200 × 630
   const imagen = await meta(page, 'meta[property="og:image"]');
-  expect(imagen).toMatch(/^https?:\/\/.+\/og-nexus\.jpg$/);
+  expect(imagen).toMatch(/^https?:\/\/.+\/og-nyxum\.jpg$/);
   const respuesta = await request.get(new URL(imagen).pathname);
   expect(respuesta.ok()).toBe(true);
   expect(respuesta.headers()['content-type']).toContain('image/jpeg');
@@ -32,7 +32,7 @@ test('buscadores y vista previa al compartir: título, descripción, canonical y
 
   // Datos estructurados: JSON válido, con el nombre y el mail de contacto
   const datos = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent());
-  expect(datos.name).toBe('Nexus');
+  expect(datos.name).toBe('Nyxum');
   expect(datos.email).toBe('somosnexus.uy@gmail.com');
   expect(datos.url).toBe(canonical);
 });
@@ -44,7 +44,7 @@ test('cada página tiene su propio título, descripción y dirección', async ({
     await page.goto(ruta);
     const titulo = await page.title();
     const descripcion = await meta(page, 'meta[name="description"]');
-    expect(titulo, `${ruta} sin título`).toContain('Nexus*');
+    expect(titulo, `${ruta} sin título`).toContain('Nyxum*');
     expect(descripcion?.length, `${ruta} sin descripción`).toBeGreaterThan(50);
     titulos.add(titulo);
     descripciones.add(descripcion);
@@ -57,7 +57,7 @@ test('cada página tiene su propio título, descripción y dirección', async ({
     const canonical = await page.locator('link[rel="canonical"]').getAttribute('href');
     expect(new URL(canonical).pathname, `canonical de ${ruta}`).toBe(ruta);
     expect(await meta(page, 'meta[property="og:url"]')).toBe(canonical);
-    expect(await meta(page, 'meta[property="og:image"]')).toMatch(/^https?:\/\/.+\/og-nexus\.jpg$/);
+    expect(await meta(page, 'meta[property="og:image"]')).toMatch(/^https?:\/\/.+\/og-nyxum\.jpg$/);
   }
   expect(titulos.size, 'títulos repetidos').toBe(PAGINAS.length);
   expect(descripciones.size, 'descripciones repetidas').toBe(PAGINAS.length);

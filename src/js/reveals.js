@@ -106,7 +106,7 @@ function manifiesto(frase) {
 
 const LETRAS = { type: 'chars', tag: 'span', charsClass: 'letra', aria: 'none' };
 
-/** "Nexus*" de la banda: las letras suben una por una, de borrosas a nítidas. */
+/** "Nyxum*" de la banda: las letras suben una por una, de borrosas a nítidas. */
 function logoBanda(logo) {
   SplitText.create(logo, {
     ...LETRAS,
@@ -132,7 +132,7 @@ function logoBanda(logo) {
   });
 }
 
-/** "NEXUS*" del footer, recortado por el borde: las letras asoman desde abajo. */
+/** "NYXUM*" del footer, recortado por el borde: las letras asoman desde abajo. */
 function logoPie(logo) {
   SplitText.create(logo, {
     ...LETRAS,

@@ -1,5 +1,5 @@
 // Genera las imágenes para compartir y para la pantalla de inicio del celular:
-//   public/og-nexus.jpg          1200 × 630: la vista previa al compartir el link (WhatsApp, redes)
+//   public/og-nyxum.jpg          1200 × 630: la vista previa al compartir el link (WhatsApp, redes)
 //   public/apple-touch-icon.png  180 × 180: el ícono al guardar el sitio en un iPhone
 //
 // Se arman con HTML y CSS (las mismas fuentes, colores y grano del sitio) y se sacan
@@ -60,7 +60,7 @@ const og = `
       inset: auto 72px 64px;
       display: flex;
       flex-direction: column;
-      gap: 26px;
+      gap: 40px; /* la "y" de Nyxum baja: aire hasta el eslogan */
     }
     .wordmark {
       display: inline-flex;
@@ -75,7 +75,7 @@ const og = `
     .eslogan { font-size: 60px; font-weight: 700; letter-spacing: -0.035em; line-height: 1; }
   </style>
   <main>
-    <span class="wordmark">Nexus<span class="asterisco"></span></span>
+    <span class="wordmark">Nyxum<span class="asterisco"></span></span>
     <span class="eslogan">Lo repetitivo, resuelto.</span>
   </main>
 `;
@@ -101,7 +101,7 @@ const icono = `
 
 const navegador = await chromium.launch();
 for (const [archivo, html, ancho, alto] of [
-  ['public/og-nexus.jpg', og, 1200, 630],
+  ['public/og-nyxum.jpg', og, 1200, 630],
   ['public/apple-touch-icon.png', icono, 180, 180],
 ]) {
   const pagina = await navegador.newPage({ viewport: { width: ancho, height: alto } });

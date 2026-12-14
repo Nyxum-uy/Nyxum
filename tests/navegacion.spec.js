@@ -26,7 +26,7 @@ test('en ninguna página hay anclas (#) sin destino ni links internos rotos', as
         expect(href).toBe('mailto:somosnexus.uy@gmail.com');
       } else if (href.startsWith('https://')) {
         // No salimos a internet en las pruebas: solo se revisa que sea uno de los conocidos
-        // (Instagram de Nexus y, en la política de privacidad, la URCDP)
+        // (Instagram de Nyxum y, en la política de privacidad, la URCDP)
         expect([
           'https://www.instagram.com/nexus_uru/',
           'https://www.gub.uy/unidad-reguladora-control-datos-personales/',
@@ -71,7 +71,7 @@ test.describe('desktop', () => {
     // El logo vuelve al inicio
     await page.locator('.nav__logo').click();
     await expect(page).toHaveURL(/\/$/);
-    await expect(page.locator('h1')).toContainText('Nexus');
+    await expect(page.locator('h1')).toContainText('Nyxum');
   });
 
   test('el botón "Hablemos" lleva a la página de contacto, con el formulario', async ({ page }) => {

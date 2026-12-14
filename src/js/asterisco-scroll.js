@@ -4,7 +4,7 @@
 //   1. Cada círculo viaja a la punta de "su" brazo (data-brazo en el HTML), se achica
 //      y se rellena hasta ser un punto; los íconos se apagan.
 //   2. Los brazos crecen desde el centro, en blanco, y alcanzan los puntos.
-//   3. "Hoy: …" deja lugar a "Con Nexus: …".
+//   3. "Hoy: …" deja lugar a "Con Nyxum: …".
 //   4. El asterisco se tiñe con el degradado y se enciende el resplandor.
 //   5. Ya completo, gira despacio hasta que la sección se suelta.
 //

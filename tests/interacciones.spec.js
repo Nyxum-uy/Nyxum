@@ -24,7 +24,7 @@ async function cargar(page, ruta = '/') {
 test.describe('con mouse', () => {
   test.skip(({ isMobile }) => isMobile, 'solo con mouse');
 
-  test('las letras de "Nexus" se levantan cerca del mouse y el asterisco lo mira', async ({ page }) => {
+  test('las letras de "Nyxum" se levantan cerca del mouse y el asterisco lo mira', async ({ page }) => {
     const { errores } = vigilar(page);
     await cargar(page);
 
@@ -54,7 +54,7 @@ test.describe('con mouse', () => {
     expect(errores).toEqual([]);
   });
 
-  test('al tocar "Nexus" las letras hacen una ola y el asterisco da un cuarto de vuelta', async ({ page }) => {
+  test('al tocar "Nyxum" las letras hacen una ola y el asterisco da un cuarto de vuelta', async ({ page }) => {
     const { errores } = vigilar(page);
     await cargar(page);
 

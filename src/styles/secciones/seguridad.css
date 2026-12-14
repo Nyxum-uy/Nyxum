@@ -124,7 +124,7 @@
   filter: brightness(0);
 }
 
-/* Lo que nos escribís: va de vos a Nexus y vuelve; los desvíos están cortados */
+/* Lo que nos escribís: va de vos a Nyxum y vuelve; los desvíos están cortados */
 .mensaje__via {
   position: absolute;
   top: 50%;
@@ -148,13 +148,13 @@
   background: var(--blanco);
 }
 
-.mensaje__punta--nexus {
+.mensaje__punta--nyxum {
   right: 11%;
   width: 1rem;
   margin-top: -0.5rem;
 }
 
-.mensaje__punta--nexus .asterisco-icono {
+.mensaje__punta--nyxum .asterisco-icono {
   display: block;
   width: 100%;
   background: var(--degradado-borde);

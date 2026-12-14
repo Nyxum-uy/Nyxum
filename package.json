@@ -1,8 +1,8 @@
 {
-  "name": "nexus-web",
+  "name": "nyxum-web",
   "version": "0.0.0",
   "private": true,
-  "description": "Sitio web de Nexus*: lo repetitivo, resuelto.",
+  "description": "Sitio web de Nyxum*: lo repetitivo, resuelto.",
   "type": "module",
   "scripts": {
     "dev": "vite",

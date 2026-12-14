@@ -1,5 +1,5 @@
 #version 300 es
-// Degradado de marca de Nexus*, vivo. Dos modos:
+// Degradado de marca de Nyxum*, vivo. Dos modos:
 //   0 · hero:  manchas de coral, lila y menta sobre negro, que cambian de forma
 //              despacio, como tinta en agua, y se corren un poco con el mouse.
 //   1 · banda: líneas onduladas teñidas con el degradado, sobre un resplandor.

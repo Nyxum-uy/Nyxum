@@ -5,7 +5,7 @@ export const CAPTURAS = 'capturas';
 
 // Las páginas del sitio: dirección, nombre corto (para las capturas) y su título (h1)
 export const PAGINAS = [
-  { ruta: '/', nombre: 'inicio', titulo: /Nexus/ },
+  { ruta: '/', nombre: 'inicio', titulo: /Nyxum/ },
   { ruta: '/como-trabajamos/', nombre: 'como-trabajamos', titulo: /Así\s*trabajamos/ },
   { ruta: '/que-automatizamos/', nombre: 'que-automatizamos', titulo: /Qué\s*automatizamos/ },
   { ruta: '/contacto/', nombre: 'contacto', titulo: /Contanos\s*qué\s*te\s*frena/ },

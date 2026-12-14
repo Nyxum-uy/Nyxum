@@ -5,7 +5,7 @@ import { vigilar, recorrer, CAPTURAS, PAGINAS } from './utilidades.js';
 const escondidos = (page) =>
   page.evaluate(() =>
     [...document.querySelectorAll('main h1, main h2, main h3, main p, main li, .palabra, [data-revelar]')]
-      // "Hoy: …" del caos se apaga a propósito cuando aparece "Con Nexus: …"; las
+      // "Hoy: …" del caos se apaga a propósito cuando aparece "Con Nyxum: …"; las
       // etapas del proceso que no estás leyendo quedan atenuadas a propósito
       .filter((el) => !el.closest('[hidden], .mini, .solo-lectores, .trampa, .caos--animado .caos__antes, .proceso--animado .etapa, .cinta, details:not([open])'))
       .filter((el) => {
@@ -44,7 +44,7 @@ test('los títulos se dividen en palabras sin perder su texto para lectores de p
   await titulo.scrollIntoViewIfNeeded();
   await expect(titulo.locator('.palabra').first()).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Una demo con tu problema, en 48 horas.' })).toBeVisible();
-  await expect(page.getByRole('heading', { level: 1 })).toHaveAccessibleName(/^Nexus\s+Lo repetitivo, resuelto\.$/);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveAccessibleName(/^Nyxum\s+Lo repetitivo, resuelto\.$/);
 });
 
 test('la demo en 48 horas: el reloj y la línea avanzan con el scroll', async ({ page }, info) => {
