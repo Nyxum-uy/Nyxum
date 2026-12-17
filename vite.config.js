@@ -6,6 +6,11 @@ import { defineConfig } from 'vite';
 
 const raiz = import.meta.dirname;
 
+// Carpeta en la que se publica el sitio. En Netlify y en la compu es la raíz ("/"); en
+// GitHub Pages es "/Nexus/" (nexus-uy.github.io/Nexus/), y la pone el workflow de
+// .github/workflows/github-pages.yml con la variable BASE.
+const BASE = `/${(process.env.BASE || '/').replace(/^\/+|\/+$/g, '')}/`.replace('//', '/');
+
 // Páginas del sitio: nombre de la entrada → archivo HTML. La dirección de cada una sale
 // de su carpeta: como-trabajamos/index.html se ve en /como-trabajamos/.
 const PAGINAS = {
@@ -66,7 +71,7 @@ function precargarFuentes() {
           .sort()
           .map((archivo) => ({
             tag: 'link',
-            attrs: { rel: 'preload', href: `/${archivo}`, as: 'font', type: 'font/woff2', crossorigin: '' },
+            attrs: { rel: 'preload', href: `${BASE}${archivo}`, as: 'font', type: 'font/woff2', crossorigin: '' },
             injectTo: 'head-prepend',
           }));
       },
@@ -137,6 +142,23 @@ function marcarLlegada() {
   };
 }
 
+// Links entre páginas con la carpeta del sitio adelante. Vite ya se la agrega a los
+// scripts, estilos, fuentes e imágenes, pero no a los <a href="/..."> ni al
+// <form action="/...">: con BASE "/Nexus/", "/contacto/" pasa a ser "/Nexus/contacto/".
+// En la raíz ("/") no cambia nada.
+function linksConBase() {
+  return {
+    name: 'nyxum:links-con-base',
+    transformIndexHtml: {
+      order: 'post',
+      handler: (html) =>
+        BASE === '/'
+          ? html
+          : html.replace(/(<(?:a|form)\b[^>]*?\s(?:href|action)=")\/(?!\/)/g, `$1${BASE}`),
+    },
+  };
+}
+
 // Dirección pública del sitio, para las etiquetas que la necesitan completa (canonical,
 // Open Graph, mapa del sitio). En Netlify sale de la variable URL, que es la dirección
 // principal del sitio (el dominio propio, cuando se configure); en local, la del preview.
@@ -174,7 +196,8 @@ function paraBuscadores() {
 }
 
 export default defineConfig({
-  plugins: [marcarLlegada(), parciales(), completarDireccion(), precargarFuentes(), paraBuscadores()],
+  base: BASE,
+  plugins: [marcarLlegada(), parciales(), completarDireccion(), linksConBase(), precargarFuentes(), paraBuscadores()],
   preview: {
     headers: csp ? { 'Content-Security-Policy': csp } : {},
   },

@@ -11,6 +11,9 @@ test('inicio: carga sin errores (ni de CSP), con fuentes propias y sin pedidos e
   await expect(page.locator('h1')).toContainText('Automatizamos las tareas repetitivas');
   await expect(page.locator('.hero__titulo')).toContainText('Nyxum');
   await expect(page.locator('.hero__titulo')).toContainText('Lo repetitivo, resuelto.');
+  // El logotipo y el eslogan van con la letra de los títulos, aunque no sean el h1
+  await expect(page.locator('.wordmark')).toHaveCSS('font-family', /Bricolage Grotesque/);
+  await expect(page.locator('.hero__eslogan')).toHaveCSS('font-family', /Bricolage Grotesque/);
 
   const fuentes = await page.evaluate(async () => {
     await document.fonts.ready;

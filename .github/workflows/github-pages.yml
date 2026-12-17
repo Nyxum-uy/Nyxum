@@ -1,0 +1,63 @@
+# Publica el sitio en GitHub Pages (https://nexus-uy.github.io/Nexus/) cada vez que se
+# sube algo a main. GitHub Pages no sabe armar el sitio: sin este paso mostraría los
+# archivos fuente, sin estilos ni animaciones. Acá se arma con Vite (npm run build) y
+# se publica la carpeta dist/.
+#
+# Para que funcione, una sola vez: en el repo, Settings → Pages → Build and deployment
+# → Source: "GitHub Actions".
+
+name: Publicar en GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: # también se puede correr a mano, desde la pestaña Actions
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Una publicación a la vez; si llega otra mientras tanto, espera
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  armar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0 # el mapa del sitio usa la fecha del último commit de cada página
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      # Dice en qué dirección queda el sitio: https://nexus-uy.github.io/Nexus
+      # (si algún día le ponen un dominio propio en GitHub Pages, lo toma solo)
+      - id: pages
+        uses: actions/configure-pages@v5
+
+      - run: npm ci
+
+      - run: npm run build
+        env:
+          BASE: ${{ steps.pages.outputs.base_path }}/ # "/Nexus/": la carpeta del sitio
+          URL: ${{ steps.pages.outputs.base_url }} # la dirección completa (canonical, Open Graph, mapa del sitio)
+
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist
+
+  publicar:
+    needs: armar
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.publicacion.outputs.page_url }}
+    steps:
+      - id: publicacion
+        uses: actions/deploy-pages@v4
