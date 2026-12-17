@@ -34,7 +34,7 @@ test('buscadores y vista previa al compartir: título, descripción, canonical y
   const datos = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent());
   const empresa = datos['@graph'].find((nodo) => nodo['@type'] === 'ProfessionalService');
   expect(empresa.name).toBe('Nyxum');
-  expect(empresa.email).toBe('somosnexus.uy@gmail.com');
+  expect(empresa.email).toBe('somosnyxum.uy@gmail.com');
   expect(empresa.url).toBe(canonical);
   expect((await request.get(new URL(empresa.logo.url).pathname)).ok()).toBe(true);
 });

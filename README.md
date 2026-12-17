@@ -123,7 +123,7 @@ No hay claves ni datos sensibles en el código; Netlify no necesita ninguna vari
    la versión de Node la toma de `.nvmrc`. Tocar **Deploy**.
 3. **Formulario:** en *Site configuration → Forms*, tocar **Enable form detection** (en los sitios nuevos viene apagado)
    y volver a publicar (*Deploys → Trigger deploy*). Después, en *Forms → Form notifications*, agregar un aviso por mail
-   a somosnexus.uy@gmail.com para enterarse de cada mensaje.
+   a somosnyxum.uy@gmail.com para enterarse de cada mensaje.
 4. Probar el formulario en el sitio publicado y ver que el mensaje llegue (en *Forms → contacto*).
 5. **Dominio propio (cuando lo tengan):** en *Domain management* agregar el dominio y volver a publicar.
    La dirección completa que usan el canonical y la vista previa al compartir sale de la variable `URL` de Netlify,
@@ -157,8 +157,6 @@ las mismas que se ven: **si cambian una pregunta en la página, cambiarla tambi�
 - [ ] **Confirmar las herramientas** que nombran las páginas de servicio (Google Calendar, Excel, Google Sheets,
       WhatsApp): solo tienen que quedar las que de verdad usamos. Están marcadas con `CONFIRMAR` en cada HTML.
 - [ ] **Completar `/nosotros/`**: apellido, rol y una frase de cada uno (`[dato pendiente]`).
-- [ ] **Mail e Instagram nuevos**: cuando dejen de ser los de Nexus, cambiarlos en `src/parciales/datos-empresa.html`,
-      en el footer, en el cierre y en contacto.
 - [ ] **Caso real** (La Cocina de Pedro, si da permiso): una página con el problema, la solución y el resultado
       es el mejor contenido que puede tener el sitio.
 
