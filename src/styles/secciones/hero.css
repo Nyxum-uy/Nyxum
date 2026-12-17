@@ -83,12 +83,17 @@
   margin-inline: auto;
 }
 
+/* El logotipo y el eslogan: no son el h1 (ese es la bajada), pero se ven como título */
 .hero__titulo {
   grid-area: titulo;
   display: flex;
   flex-direction: column;
   gap: var(--esp-s);
+  font-family: var(--font-titulos);
+  font-weight: var(--peso-titulo);
+  letter-spacing: var(--tracking-titulo);
   line-height: 1;
+  text-wrap: balance;
 }
 
 /* Logotipo gigante */

@@ -110,6 +110,31 @@ tests/                      pruebas de Playwright
 
 `sitemap.xml` y `robots.txt` no están en el repo: los genera el build con la dirección del sitio.
 
+## Publicación en GitHub Pages (la de ahora)
+
+El sitio está en **https://nexus-uy.github.io/Nexus/**. GitHub Pages no sabe armar el sitio: si publica los
+archivos del repo tal cual, sale sin estilos ni animaciones. Por eso lo publica un workflow
+(`.github/workflows/github-pages.yml`): cada vez que se sube algo a `main`, arma el sitio con Vite y publica `dist/`.
+Se puede seguir en la pestaña **Actions** del repo (tarda un par de minutos).
+
+**La primera vez:** en el repo, *Settings → Pages → Build and deployment → Source*: elegir **GitHub Actions**
+(si queda en "Deploy from a branch", sigue mostrando los archivos sin armar).
+
+Como el sitio vive en la carpeta `/Nexus/`, el workflow le pasa a Vite `BASE=/Nexus/` y Vite se la agrega a
+scripts, estilos, fuentes e imágenes; `vite.config.js` se la agrega a los links entre páginas. En la compu y en
+Netlify, `BASE` no se usa y todo queda en la raíz, como siempre.
+
+**Lo que no anda en GitHub Pages:**
+
+- **El formulario de contacto no envía.** Usa Netlify Forms, que solo funciona en Netlify. En GitHub Pages, al
+  enviar aparece el aviso de error con el mail para escribir directo. Para que funcione hay que pasarse a Netlify
+  o sumar otro servicio de formularios.
+- **Sin cabeceras de seguridad** (la Content-Security-Policy y las demás de `netlify.toml`): GitHub Pages no deja
+  configurarlas.
+- **`robots.txt` no cuenta:** Google solo lo lee en la raíz del dominio (`nexus-uy.github.io/robots.txt`), no en
+  `/Nexus/`. El mapa del sitio igual se puede mandar a mano en Search Console:
+  `https://nexus-uy.github.io/Nexus/sitemap.xml`.
+
 ## Publicación en Netlify
 
 El sitio se publica en Netlify (plan gratis), conectado a este repo: cada push a `main` publica una versión nueva.
