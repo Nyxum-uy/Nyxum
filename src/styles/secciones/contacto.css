@@ -161,9 +161,10 @@ textarea.campo__control {
 }
 
 .casilla input {
-  width: 1.25rem;
-  height: 1.25rem;
-  margin-top: 0.1rem;
+  /* 24 px: se puede tocar con el dedo sin errarle */
+  width: 1.5rem;
+  height: 1.5rem;
+  margin-top: 0;
   flex-shrink: 0;
   accent-color: var(--coral);
   cursor: pointer;
@@ -345,6 +346,17 @@ textarea.campo__control {
   text-decoration-thickness: 1px;
   text-underline-offset: 0.18em;
   overflow-wrap: anywhere;
+}
+
+/* Con el dedo: más alto para tocarlo sin errarle (44 px) */
+@media (pointer: coarse) {
+  .contacto__enlaces {
+    gap: 0;
+  }
+
+  .contacto__enlaces a {
+    padding-block: 0.6rem;
+  }
 }
 
 .contacto__enlaces .icono {

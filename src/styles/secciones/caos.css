@@ -44,13 +44,15 @@
   place-content: center;
   justify-items: center;
   gap: 0.3rem;
-  width: 23%;
+  /* En celulares angostos, nunca tan chico que la etiqueta ("WhatsApp") no entre */
+  --diametro: max(23%, 4.75rem);
+  width: var(--diametro);
   aspect-ratio: 1;
   border: 1px solid var(--linea-fuerte);
   border-radius: 50%;
   color: var(--blanco);
   /* Centrado con márgenes (no con transform): el transform queda libre para la animación */
-  margin: -11.5% 0 0 -11.5%;
+  margin: calc(var(--diametro) / -2) 0 0 calc(var(--diametro) / -2);
 }
 
 .caos__circulo .icono {
@@ -59,7 +61,7 @@
 
 .caos__etiqueta {
   color: var(--texto-tenue);
-  font-size: clamp(0.625rem, 0.58rem + 0.2vw, 0.75rem);
+  font-size: clamp(0.75rem, 0.7rem + 0.2vw, 0.8125rem); /* nunca menos de 12 px: se lee en el celular */
   line-height: 1;
 }
 

@@ -7,6 +7,7 @@
 // Sin movimiento, --avance no está puesta y vale 1: se ve el tramo completo.
 
 import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 const HORAS = 48;
 
@@ -30,15 +31,17 @@ export function iniciarDemo(alAcercarse) {
 
     tramo.classList.add('tramo--animado');
     pintar();
-    gsap.to(estado, {
-      avance: 1,
-      ease: 'none',
-      onUpdate: pintar,
-      // scrub con retraso: el reloj no salta aunque el scroll sea brusco
-      scrollTrigger: { trigger: tramo, start: 'top 85%', end: 'bottom 45%', scrub: 0.6 },
-    });
+    // El reloj sigue al scroll con un poco de retraso (no salta aunque el scroll sea
+    // brusco). No se usa scrub: si ScrollTrigger recalcula posiciones mientras el reloj
+    // todavía está alcanzando al scroll (pasa cuando una sección de arriba se dibuja o
+    // se deja de dibujar), el scrub queda cortado a mitad de camino (por ejemplo, en 47).
+    // Así, después de cada recálculo se vuelve a sincronizar.
+    const seguir = (disparador) =>
+      gsap.to(estado, { avance: disparador.progress, duration: 0.6, ease: 'power3.out', overwrite: true, onUpdate: pintar });
+    ScrollTrigger.create({ trigger: tramo, start: 'top 85%', end: 'bottom 45%', onUpdate: seguir, onRefresh: seguir });
 
     return () => {
+      gsap.killTweensOf(estado);
       tramo.style.removeProperty('--avance');
       tramo.classList.remove('tramo--animado', 'tramo--listo');
       horas.textContent = String(HORAS);

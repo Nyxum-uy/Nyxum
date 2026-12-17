@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { CAPTURAS, PAGINAS } from './utilidades.js';
+import { CAPTURAS, PAGINAS, tab } from './utilidades.js';
 
 const meta = (page, selector) => page.locator(selector).getAttribute('content');
 
@@ -75,10 +75,10 @@ test('en cada página, un solo h1 y los títulos sin saltar niveles', async ({ p
 });
 
 test('con teclado, lo primero es "Saltar al contenido" y lleva al contenido', async ({ page }, info) => {
-  test.skip(info.project.name === 'mobile', 'en el celular no hay teclado');
+  test.skip(!!info.project.use.isMobile, 'en el celular no hay teclado');
   for (const ruta of ['/', '/contacto/']) {
     await page.goto(ruta);
-    await page.keyboard.press('Tab');
+    await page.keyboard.press(tab(page));
     const saltar = page.getByRole('link', { name: 'Saltar al contenido' });
     await expect(saltar).toBeFocused();
     await expect(saltar).toBeInViewport();
@@ -88,7 +88,7 @@ test('con teclado, lo primero es "Saltar al contenido" y lleva al contenido', as
 });
 
 test('las preguntas frecuentes se abren con teclado', async ({ page }, info) => {
-  test.skip(info.project.name === 'mobile', 'en el celular no hay teclado');
+  test.skip(!!info.project.use.isMobile, 'en el celular no hay teclado');
   await page.goto('/como-trabajamos/');
   const pregunta = page.locator('details.pregunta').nth(1);
   await pregunta.locator('summary').focus();
@@ -100,7 +100,8 @@ test('las preguntas frecuentes se abren con teclado', async ({ page }, info) => 
 test.describe('con alto contraste (colores forzados)', () => {
   test.use({ colorScheme: 'dark', forcedColors: 'active' });
 
-  test('los íconos y el asterisco del logo se siguen viendo', async ({ page }, info) => {
+  test('los íconos y el asterisco del logo se siguen viendo', async ({ page, browserName }, info) => {
+    test.skip(browserName === 'webkit', 'Safari no tiene modo de colores forzados (es de Windows)');
     await page.goto('/');
     const ajuste = await page.locator('.nav__logo .asterisco-icono').evaluate((el) => getComputedStyle(el).forcedColorAdjust);
     expect(ajuste).toBe('none');

@@ -29,13 +29,14 @@ a `PAGINAS` (y a `EN_EL_MAPA` si va en el mapa del sitio) en `vite.config.js`.
 
 ```bash
 npm install                       # instalar dependencias (la primera vez)
-npx playwright install chromium   # navegador para las pruebas (la primera vez)
+npx playwright install chromium webkit firefox   # navegadores para las pruebas (la primera vez)
 
 npm run dev       # servidor local con recarga en vivo → http://localhost:5173
 npm run build     # genera el sitio final en dist/
 npm run preview   # sirve dist/ para verlo como va a quedar publicado
 npm run go-live   # rearma dist/ cada vez que guardás, para verlo con "Go Live" (ver abajo)
-npm test          # pruebas con Playwright (desktop 1440px y mobile 390px)
+npm test          # pruebas con Playwright en compu y celulares (ver abajo)
+npm run test:fluidez  # mide los cuadros por segundo al recorrer cada página (de a una, tarda ~5 min)
 npm run grano     # regenera src/assets/grano.png (textura de grano del hero)
 npm run imagenes  # regenera la vista previa para compartir y el ícono para iPhone (public/)
 ```
@@ -44,6 +45,12 @@ npm run imagenes  # regenera la vista previa para compartir y el ícono para iPh
 así las pruebas detectan cualquier cosa que la CSP bloquearía en producción.
 
 Las pruebas guardan capturas en `capturas/` para revisarlas (esa carpeta no se sube al repo).
+
+**Dónde se prueba** (`playwright.config.js`): Chrome/Edge, Safari y Firefox en compu (1440 px), iPhone 15,
+iPhone SE, Android (Pixel 7) y un Android angosto (320 px). Además, notebook de Windows (1366), MacBook Air (1280),
+monitor (1920), tablet y celulares acostados. Para correr uno solo: `npx playwright test --project=iphone`.
+En Android la prueba de fluidez frena el procesador 4 veces, para parecerse a un celular de gama media.
+Las pruebas arman el sitio en `dist-pruebas/`, así se pueden correr con `npm run go-live` abierto.
 
 Funciona igual en Windows y en Mac. El MCP de Playwright para Claude Code (`.mcp.json`) se arranca con
 `node` desde `node_modules`, así no depende de `cmd` (Windows) ni de la terminal de Mac: solo hace falta `npm install`.

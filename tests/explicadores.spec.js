@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { vigilar, CAPTURAS } from './utilidades.js';
+import { vigilar, CAPTURAS, tab } from './utilidades.js';
 
 // Inicio: "Cómo trabajamos" y "Qué automatizamos" se abren ahí mismo, con una animación
 // que se maneja (js/explicadores.js); las escenas de "Tus datos, cuidados"
@@ -136,7 +136,7 @@ test.describe('índice que se abre ahí mismo', () => {
     await renglon(page, 0).locator('summary').focus();
     await page.keyboard.press('Enter');
     await expect(renglon(page, 0)).toHaveAttribute('open', '');
-    await page.keyboard.press('Tab');
+    await page.keyboard.press(tab(page));
     await expect(page.locator('.recorrido__parada').first()).toBeFocused();
   });
 
@@ -177,10 +177,14 @@ test.describe('Tus datos, cuidados', () => {
       await page.evaluate(() => document.querySelector('[data-compromisos]').scrollIntoView({ block: 'center' }));
       await page.waitForTimeout(400);
     }
-    // El mensaje sale a viajar y, al final de cada vuelta, queda un solo permiso encendido
+    // El mensaje sale a viajar y, al final de cada vuelta, queda un solo permiso encendido.
+    // La escena se anima mientras se ve: se la centra (en el celular las tres van apiladas)
+    // y se espera una vuelta entera (~4,5 s)
     await expect(page.locator('.escena--mensaje')).toHaveClass(/escena--viva/);
-    await expect(page.locator('.mensaje__sobre--ida')).toHaveCSS('opacity', '1', { timeout: 3000 });
-    await expect(page.locator('.permiso--activo')).toHaveCount(1, { timeout: 3000 });
+    await page.evaluate(() => document.querySelector('.escena--mensaje').scrollIntoView({ block: 'center' }));
+    await expect(page.locator('.mensaje__sobre--ida')).toHaveCSS('opacity', '1', { timeout: 6000 });
+    await page.evaluate(() => document.querySelector('.escena--acceso').scrollIntoView({ block: 'center' }));
+    await expect(page.locator('.permiso--activo')).toHaveCount(1, { timeout: 6000 });
     await page.screenshot({ path: `${CAPTURAS}/${info.project.name}-seguridad-escenas.png` });
     expect(errores).toEqual([]);
   });

@@ -9,9 +9,10 @@
     "build": "vite build",
     "go-live": "vite build --watch",
     "preview": "vite preview",
-    "test": "playwright test",
+    "test": "playwright test --grep-invert @fluidez",
     "grano": "node scripts/generar-grano.mjs",
-    "imagenes": "node scripts/generar-imagenes.mjs"
+    "imagenes": "node scripts/generar-imagenes.mjs",
+    "test:fluidez": "playwright test --grep @fluidez --workers=1"
   },
   "dependencies": {
     "@fontsource/bricolage-grotesque": "^5.3.0",

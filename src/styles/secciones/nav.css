@@ -29,6 +29,9 @@
   letter-spacing: -0.04em;
   line-height: 1;
   text-decoration: none;
+  /* Zona para tocar más grande que la letra (44 px), sin mover nada de lugar */
+  padding: 0.625rem 0.5rem;
+  margin: -0.625rem -0.5rem;
 }
 
 .nav__logo .asterisco-icono {

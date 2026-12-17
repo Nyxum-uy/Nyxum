@@ -139,7 +139,7 @@
 .flujo__paso small {
   margin-left: auto;
   color: var(--texto-tenue);
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
 }
 
 @media (min-width: 900px) {

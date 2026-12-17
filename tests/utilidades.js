@@ -17,8 +17,13 @@ export const PAGINAS = [
 export function vigilar(page) {
   const errores = [];
   const externos = [];
+  // En Safari (WebKit), cada captura de Playwright mete un estilo para esconder el cursor
+  // de texto, y la CSP del sitio lo bloquea: ese aviso es de la prueba, no del sitio.
+  // Chrome aplica la misma CSP, así que un estilo bloqueado de verdad se sigue detectando.
+  const esSafari = page.context().browser()?.browserType().name() === 'webkit';
+  const deLaCaptura = (texto) => esSafari && texto.startsWith('Refused to apply a stylesheet');
   page.on('console', (msg) => {
-    if (msg.type() === 'error') errores.push(msg.text());
+    if (msg.type() === 'error' && !deLaCaptura(msg.text())) errores.push(msg.text());
   });
   page.on('pageerror', (err) => errores.push(err.message));
   page.on('request', (req) => {
@@ -64,3 +69,22 @@ export async function sinDesborde(page) {
   }));
   expect(contenido, 'hay contenido que se sale de la pantalla').toBeLessThanOrEqual(ancho);
 }
+
+/**
+ * Baja de a poco (como una persona) hasta que el elemento asoma por abajo de la pantalla.
+ * Un salto de golpe no sirve para probar entradas: las secciones de arriba cambian de alto
+ * al dibujarse y, sobre todo en Safari, el destino puede quedar ya a la vista antes de
+ * que la sección se arme (y lo que ya se ve no se anima).
+ */
+export async function acercarse(page, locator, hasta = 0.95) {
+  for (let i = 0; i < 80; i++) {
+    const top = await locator.evaluate((el) => el.getBoundingClientRect().top);
+    const alto = await page.evaluate(() => window.innerHeight);
+    if (top < alto * hasta) return;
+    await page.evaluate((paso) => window.scrollBy(0, paso), Math.min(alto * 0.4, top - alto * (hasta - 0.05)));
+    await page.waitForTimeout(90);
+  }
+}
+
+/** La tecla para recorrer con el teclado: en Safari, Tab solo pasa por los campos; los links van con Option+Tab. */
+export const tab = (page) => (page.context().browser()?.browserType().name() === 'webkit' ? 'Alt+Tab' : 'Tab');
