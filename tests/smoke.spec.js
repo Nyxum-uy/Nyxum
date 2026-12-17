@@ -46,6 +46,7 @@ test('inicio: carga sin errores (ni de CSP), con fuentes propias y sin pedidos e
 // ni pedidos externos, nada se sale de la pantalla, y queda una captura de cada sección.
 for (const { ruta, nombre, titulo } of PAGINAS) {
   test(`${nombre}: se recorre entera sin errores ni desbordes`, async ({ page }, info) => {
+    test.setTimeout(90_000); // recorre despacio y saca una captura por sección
     const { errores, externos } = vigilar(page);
     const respuesta = await page.goto(ruta);
     expect(respuesta.status()).toBe(200);

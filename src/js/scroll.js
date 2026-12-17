@@ -128,6 +128,10 @@ function recalcularAlDibujar() {
   const alCambiar = (evento) => {
     if (evento.skipped || dibujadas.has(evento.target)) return;
     dibujadas.add(evento.target);
+    // Con "sin-diferir" se dibujaron todas juntas a propósito, y quien lo pidió recalcula
+    // (dibujarTodo, o el desplegable del índice): otro recálculo al terminar el scroll
+    // caería justo cuando la persona va a tocar algo, y en Safari mueve la página.
+    if (raiz.classList.contains('sin-diferir')) return;
     pendiente = true;
     clearTimeout(espera);
     espera = setTimeout(recalcular, 200);
