@@ -60,6 +60,12 @@ export function iniciarNav() {
  * tiene los suyos): sin ellos, la página nueva no se puede dibujar hasta que llegan, y
  * la transición espera. Los archivos de /assets/ quedan guardados un año (netlify.toml).
  */
+// Estilos y scripts propios dentro de un HTML: /assets/… ("/Nexus/assets/…" en GitHub Pages)
+const ARCHIVOS_PROPIOS = new RegExp(
+  `(?:href|src)="(${import.meta.env.BASE_URL.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}assets/[^"]+\\.(?:css|js))"`,
+  'g',
+);
+
 function precargarAlApuntar() {
   const pedidas = new Set([window.location.pathname]);
   const ahorro = navigator.connection?.saveData;
@@ -76,7 +82,7 @@ function precargarAlApuntar() {
       .then((respuesta) => (respuesta.ok ? respuesta.text() : ''))
       .then((html) => {
         const yaEstan = new Set([...document.querySelectorAll('link[href], script[src]')].map((el) => el.getAttribute('href') ?? el.getAttribute('src')));
-        for (const [, archivo] of html.matchAll(/(?:href|src)="(\/assets\/[^"]+\.(?:css|js))"/g)) {
+        for (const [, archivo] of html.matchAll(ARCHIVOS_PROPIOS)) {
           if (!yaEstan.has(archivo)) pedir(archivo);
         }
       })
