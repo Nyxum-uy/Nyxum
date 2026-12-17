@@ -71,7 +71,7 @@ test.describe('desktop', () => {
     // El logo vuelve al inicio
     await page.locator('.nav__logo').click();
     await expect(page).toHaveURL(/\/$/);
-    await expect(page.locator('h1')).toContainText('Nyxum');
+    await expect(page.locator('h1')).toContainText('Automatizamos las tareas repetitivas');
   });
 
   test('el botón "Hablemos" lleva a la página de contacto, con el formulario', async ({ page }) => {

@@ -9,17 +9,20 @@ El brief completo y las fases de trabajo están en [CLAUDE.md](CLAUDE.md).
 |---|---|---|
 | `/` | `index.html` | Hero, del caos al nexo, manifiesto, la demo en 48 horas, "Cómo trabajamos" y "Qué automatizamos" en corto (se abren ahí mismo, con una animación que se maneja), para quién, seguridad (con una escena animada por compromiso), banda |
 | `/como-trabajamos/` | `como-trabajamos/index.html` | Las 4 tarjetas, el proceso paso a paso (con la demo) y preguntas frecuentes |
-| `/que-automatizamos/` | `que-automatizamos/index.html` | Cinta de tareas y los 4 ejemplos con sus mini-interfaces |
+| `/que-automatizamos/` | `que-automatizamos/index.html` | Cinta de tareas y los 4 ejemplos con sus mini-interfaces (cada uno lleva a su página) |
+| `/que-automatizamos/reservas-y-turnos/` y las otras 3 | `que-automatizamos/<servicio>/index.html` | Una página por servicio (reservas y turnos, reportes automáticos, mails y mensajes, planillas y stock): la mini-interfaz, el problema, cómo lo resolvemos, preguntas frecuentes y links a las otras. Comparten `src/paginas/servicio.js` |
+| `/nosotros/` | `nosotros/index.html` | Quiénes somos: el nombre, cómo pensamos y las personas (link en el footer) |
 | `/contacto/` | `contacto/index.html` | Formulario (Netlify Forms) y qué pasa después |
-| `/politica-de-privacidad.html` | `politica-de-privacidad.html` | Política de privacidad |
+| `/politica-de-privacidad/` | `politica-de-privacidad/index.html` | Política de privacidad (la dirección vieja, `.html`, redirige acá) |
 | (cualquier otra) | `404.html` | Página no encontrada (Netlify la muestra sola) |
 
 La navegación, el footer y el cierre ("Contanos qué te frena") son iguales en todas: están una sola vez
 en `src/parciales/` y Vite los pega en cada página al armar (`<!-- parcial: nav -->` en el HTML).
 El link de la página en la que estás queda marcado solo (`aria-current`).
 
-Para sumar una página: crear su HTML (copiando una interior), su entrada en `src/paginas/`, y agregarla
-a `PAGINAS` (y a `EN_EL_MAPA` si va en el mapa del sitio) en `vite.config.js`.
+Para sumar una página: crear su HTML (copiando una interior, con su `<!-- parcial: datos-empresa -->`), su entrada
+en `src/paginas/`, y agregarla a `PAGINAS` en `vite.config.js` (entra sola al mapa del sitio, con la fecha de su
+último commit).
 
 ## Requisitos
 
@@ -72,13 +75,14 @@ Si cambia `vite.config.js` (por ejemplo, al sumar una página), hay que cortar `
 ## Estructura
 
 ```
-index.html, como-trabajamos/, que-automatizamos/, contacto/, politica-de-privacidad.html, 404.html
+index.html, como-trabajamos/, que-automatizamos/ (y una carpeta por servicio), nosotros/, contacto/,
+politica-de-privacidad/, 404.html
 netlify.toml                build y cabeceras de seguridad
 vite.config.js              lista de páginas, parciales, mapa del sitio y robots.txt
 src/
   comun.js                  lo de todas las páginas: fuentes, estilos base, navegación y arranque del movimiento
   paginas/*.js              entrada de cada página: suma los estilos y el JS de sus secciones
-  parciales/                navegación, footer y cierre, compartidos
+  parciales/                navegación, footer, cierre y datos-empresa (datos estructurados para buscadores), compartidos
   styles/tokens.css         colores, tipografía, espacios y movimiento
   styles/base.css           reset y estilos globales
   styles/componentes.css    botones, vidrio, borde degradé, mini-interfaces
@@ -106,7 +110,7 @@ src/
   assets/asterisco.svg      el asterisco de 8 puntas
   assets/iconos/            íconos de línea propios
   assets/grano.png          textura de grano (generada por scripts/generar-grano.mjs)
-public/                     favicon, ícono para iPhone y vista previa para compartir
+public/                     favicon, ícono para iPhone, logo para buscadores (512 px) y vista previa para compartir
 scripts/                    scripts de apoyo
 tests/                      pruebas de Playwright
 ```
@@ -137,5 +141,29 @@ No hay claves ni datos sensibles en el código; Netlify no necesita ninguna vari
 - Revisar la política de privacidad con alguien que sepa y completar los `[datos pendientes]`.
 - Mirar la vista previa del link pegándolo en un chat de WhatsApp.
 
-La imagen de la vista previa (`public/og-nyxum.jpg`) y el ícono para iPhone (`public/apple-touch-icon.png`)
-se generan con `npm run imagenes`; hay que volver a correrlo solo si cambia el logo o el eslogan.
+La imagen de la vista previa (`public/og-nyxum.jpg`), el ícono para iPhone (`public/apple-touch-icon.png`) y el logo
+para buscadores (`public/logo-nyxum.png`) se generan con `npm run imagenes`; hay que volver a correrlo solo si cambia el logo o el eslogan.
+
+## Buscadores (SEO)
+
+Lo técnico ya está resuelto en el código: título y descripción propios en cada página, canonical, Open Graph,
+`sitemap.xml` con fechas, `robots.txt`, datos estructurados (la empresa y el sitio en todas las páginas, la ruta
+de cada página, cada servicio y las preguntas frecuentes) y una página por servicio con texto propio.
+
+Las pruebas revisan que los datos estructurados sean JSON válido y que las preguntas frecuentes declaradas sean
+las mismas que se ven: **si cambian una pregunta en la página, cambiarla también en el bloque `ld+json` de arriba**.
+
+**Pendiente (no se resuelve con código):**
+
+- [ ] **Dominio propio antes de difundir**, idealmente `.uy`, configurado como dominio principal en Netlify.
+      Mudarse después obliga a Google a volver a aprender todas las direcciones.
+- [ ] **Google Search Console** (y Bing Webmaster Tools): verificar el dominio y mandar `/sitemap.xml`.
+      A las semanas, mirar en *Rendimiento* qué buscó la gente que llegó, y ajustar títulos y textos con eso.
+- [ ] **Perfil de Empresa de Google**, como "empresa de zona de servicio" (sin mostrar dirección), con el mismo
+      nombre, web y mail del sitio. Es lo que más pesa para búsquedas como "automatización Montevideo".
+- [ ] **Confirmar las herramientas** que nombran las páginas de servicio (Google Calendar, Excel, Google Sheets,
+      WhatsApp): solo tienen que quedar las que de verdad usamos. Están marcadas con `CONFIRMAR` en cada HTML.
+- [ ] **Completar `/nosotros/`**: apellido, rol y una frase de cada uno (`[dato pendiente]`).
+- [ ] **Caso real** (La Cocina de Pedro, si da permiso): una página con el problema, la solución y el resultado
+      es el mejor contenido que puede tener el sitio.
+

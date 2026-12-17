@@ -1,5 +1,6 @@
+import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { readFileSync, readdirSync } from 'node:fs';
+import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { defineConfig } from 'vite';
 
@@ -11,13 +12,34 @@ const PAGINAS = {
   inicio: 'index.html',
   'como-trabajamos': 'como-trabajamos/index.html',
   'que-automatizamos': 'que-automatizamos/index.html',
+  'reservas-y-turnos': 'que-automatizamos/reservas-y-turnos/index.html',
+  'reportes-automaticos': 'que-automatizamos/reportes-automaticos/index.html',
+  'mails-y-mensajes': 'que-automatizamos/mails-y-mensajes/index.html',
+  'planillas-y-stock': 'que-automatizamos/planillas-y-stock/index.html',
+  nosotros: 'nosotros/index.html',
   contacto: 'contacto/index.html',
-  privacidad: 'politica-de-privacidad.html',
+  privacidad: 'politica-de-privacidad/index.html',
   'no-encontrada': '404.html',
 };
 
-// Las que van al mapa del sitio para buscadores (la 404 no)
-const EN_EL_MAPA = ['/', '/como-trabajamos/', '/que-automatizamos/', '/contacto/', '/politica-de-privacidad.html'];
+// Las que van al mapa del sitio para buscadores (todas menos la 404). La dirección sale
+// del archivo: "que-automatizamos/index.html" → "/que-automatizamos/".
+const EN_EL_MAPA = Object.entries(PAGINAS)
+  .filter(([nombre]) => nombre !== 'no-encontrada')
+  .map(([, archivo]) => ({ ruta: `/${archivo.replace(/index\.html$/, '')}`, archivo }));
+
+// Fecha del último cambio de cada página, para el mapa del sitio (le dice a Google qué
+// volver a leer). Sale del último commit que tocó el archivo; si git no está a mano,
+// la fecha del archivo.
+function ultimoCambio(archivo) {
+  try {
+    const fecha = execFileSync('git', ['log', '-1', '--format=%cs', '--', archivo], { cwd: raiz, encoding: 'utf8' }).trim();
+    if (fecha) return fecha;
+  } catch {
+    // sin git: sigue abajo
+  }
+  return statSync(resolve(raiz, archivo)).mtime.toISOString().slice(0, 10);
+}
 
 // `npm run preview` manda la misma CSP que Netlify, así las pruebas detectan cualquier
 // violación (por ejemplo un style="" en el HTML) como error de consola.
@@ -134,7 +156,9 @@ function paraBuscadores() {
     name: 'nyxum:para-buscadores',
     apply: 'build',
     generateBundle() {
-      const urls = EN_EL_MAPA.map((ruta) => `  <url><loc>${SITIO}${ruta}</loc></url>`).join('\n');
+      const urls = EN_EL_MAPA.map(
+        ({ ruta, archivo }) => `  <url><loc>${SITIO}${ruta}</loc><lastmod>${ultimoCambio(archivo)}</lastmod></url>`,
+      ).join('\n');
       this.emitFile({
         type: 'asset',
         fileName: 'sitemap.xml',
