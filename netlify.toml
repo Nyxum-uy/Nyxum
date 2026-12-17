@@ -24,3 +24,10 @@
   for = "/assets/*"
   [headers.values]
     Cache-Control = "public, max-age=31536000, immutable"
+
+# ---------- Direcciones que cambiaron ----------
+# La política de privacidad pasó a su propia carpeta, como el resto de las páginas
+[[redirects]]
+  from = "/politica-de-privacidad.html"
+  to = "/politica-de-privacidad/"
+  status = 301

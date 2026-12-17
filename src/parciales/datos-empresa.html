@@ -1,0 +1,43 @@
+<!-- Datos para buscadores: quiénes somos, qué hacemos y cómo contactarnos. Va en todas
+     las páginas (menos la 404). No es un script que se ejecute: la CSP no lo bloquea.
+     Si cambian el mail o el Instagram, cambiarlos acá. -->
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "ProfessionalService",
+        "@id": "__SITIO__/#empresa",
+        "name": "Nyxum",
+        "slogan": "Lo repetitivo, resuelto.",
+        "description": "Automatización de procesos a medida para empresas y comercios de Uruguay: reservas y turnos, reportes, mails y mensajes, planillas y stock que se hacen solos.",
+        "url": "__SITIO__/",
+        "logo": { "@type": "ImageObject", "url": "__SITIO__/logo-nyxum.png", "width": 512, "height": 512 },
+        "image": "__SITIO__/og-nyxum.jpg",
+        "email": "somosnexus.uy@gmail.com",
+        "areaServed": { "@type": "Country", "name": "Uruguay" },
+        "address": { "@type": "PostalAddress", "addressLocality": "Montevideo", "addressCountry": "UY" },
+        "knowsAbout": ["Automatización de procesos", "Automatización de tareas repetitivas", "Reservas y turnos automáticos", "Reportes automáticos", "Respuestas automáticas a mails y mensajes", "Automatización de planillas y control de stock"],
+        "sameAs": ["https://www.instagram.com/nexus_uru/"],
+        "hasOfferCatalog": {
+          "@type": "OfferCatalog",
+          "name": "Qué automatizamos",
+          "itemListElement": [
+            { "@type": "Offer", "itemOffered": { "@type": "Service", "@id": "__SITIO__/que-automatizamos/reservas-y-turnos/#servicio", "name": "Automatización de reservas y turnos", "url": "__SITIO__/que-automatizamos/reservas-y-turnos/" } },
+            { "@type": "Offer", "itemOffered": { "@type": "Service", "@id": "__SITIO__/que-automatizamos/reportes-automaticos/#servicio", "name": "Reportes automáticos", "url": "__SITIO__/que-automatizamos/reportes-automaticos/" } },
+            { "@type": "Offer", "itemOffered": { "@type": "Service", "@id": "__SITIO__/que-automatizamos/mails-y-mensajes/#servicio", "name": "Automatización de mails y mensajes", "url": "__SITIO__/que-automatizamos/mails-y-mensajes/" } },
+            { "@type": "Offer", "itemOffered": { "@type": "Service", "@id": "__SITIO__/que-automatizamos/planillas-y-stock/#servicio", "name": "Automatización de planillas y stock", "url": "__SITIO__/que-automatizamos/planillas-y-stock/" } }
+          ]
+        }
+      },
+      {
+        "@type": "WebSite",
+        "@id": "__SITIO__/#sitio",
+        "url": "__SITIO__/",
+        "name": "Nyxum",
+        "inLanguage": "es-UY",
+        "publisher": { "@id": "__SITIO__/#empresa" }
+      }
+    ]
+  }
+</script>

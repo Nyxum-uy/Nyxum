@@ -3,10 +3,10 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Nyxum* · Lo repetitivo, resuelto.</title>
+    <title>Automatización de procesos para empresas en Uruguay · Nyxum*</title>
     <meta
       name="description"
-      content="Automatizamos las tareas repetitivas de tu empresa: reservas, reportes, mails y planillas que se hacen solos. Te mostramos una demo con tu problema en 48 horas, sin costo."
+      content="Automatización de procesos para empresas en Uruguay: reservas, reportes, mails y planillas que se hacen solos. Demo con tu problema en 48 horas, sin costo."
     />
     <meta name="theme-color" content="#0B0B0C" />
     <meta name="color-scheme" content="dark" />
@@ -27,22 +27,7 @@
     <meta property="og:image:alt" content="Nyxum*: lo repetitivo, resuelto." />
     <meta name="twitter:card" content="summary_large_image" />
 
-    <!-- Datos para buscadores: quiénes somos y cómo contactarnos (no es un script que se ejecute) -->
-    <script type="application/ld+json">
-      {
-        "@context": "https://schema.org",
-        "@type": "ProfessionalService",
-        "name": "Nyxum",
-        "slogan": "Lo repetitivo, resuelto.",
-        "description": "Automatizaciones a medida para empresas: reservas, reportes, mails y planillas que se hacen solos.",
-        "url": "__SITIO__/",
-        "image": "__SITIO__/og-nyxum.jpg",
-        "email": "somosnexus.uy@gmail.com",
-        "areaServed": { "@type": "Country", "name": "Uruguay" },
-        "address": { "@type": "PostalAddress", "addressLocality": "Montevideo", "addressCountry": "UY" },
-        "sameAs": ["https://www.instagram.com/nexus_uru/"]
-      }
-    </script>
+    <!-- parcial: datos-empresa -->
     <script type="module" src="/src/paginas/inicio.js"></script>
   </head>
   <body data-pagina="inicio">
@@ -53,14 +38,16 @@
       <section class="hero" id="inicio" aria-labelledby="hero-titulo">
         <div class="hero__fondo" aria-hidden="true"></div>
         <div class="hero__contenido">
-          <h1 class="hero__titulo" id="hero-titulo">
-            <!-- Las letras van separadas para la entrada letra por letra; el lector de pantalla lee "Nyxum" de corrido -->
+          <!-- El logotipo gigante es la firma, no el título: el h1 dice qué hacemos (lo que la
+               gente busca en Google). Las letras van separadas para la entrada letra por letra;
+               el lector de pantalla lee "Nyxum" de corrido -->
+          <p class="hero__titulo">
             <span class="solo-lectores">Nyxum</span>
             <span class="wordmark" aria-hidden="true"><span class="wordmark__letra">N</span><span class="wordmark__letra">y</span><span class="wordmark__letra">x</span><span class="wordmark__letra">u</span><span class="wordmark__letra">m</span><span class="asterisco-icono"></span></span>
             <span class="hero__eslogan">Lo repetitivo, resuelto.</span>
-          </h1>
+          </p>
           <div class="hero__texto">
-            <p class="hero__bajada">Automatizamos las tareas que le roban horas a tu empresa.</p>
+            <h1 class="hero__bajada" id="hero-titulo">Automatizamos las tareas repetitivas que le roban horas a tu empresa.</h1>
             <a class="boton boton--coral boton--grande" href="/contacto/"><span class="boton__texto">Contanos qué te frena</span></a>
           </div>
           <aside class="nota vidrio" aria-label="Demo sin costo">
@@ -135,8 +122,8 @@
             mañana <span class="sin-corte"><span class="destacado">se hace solo</span>.</span>
           </h2>
           <p class="manifiesto__texto" data-revelar="bloque">
-            Analizamos cómo trabaja tu empresa, encontramos las tareas repetitivas y las convertimos en
-            procesos automáticos. Vos te dedicás a lo importante.
+            Desde Montevideo, analizamos cómo trabaja tu empresa, encontramos las tareas repetitivas y las
+            convertimos en procesos automáticos. Vos te dedicás a lo importante.
           </p>
         </div>
       </section>
@@ -221,7 +208,7 @@
                   </button>
                 </div>
 
-                <a class="indice__mas" href="/como-trabajamos/">Ver el proceso completo</a>
+                <a class="indice__mas" href="/como-trabajamos/">Ver cómo trabajamos, paso a paso</a>
               </div>
             </details>
 
@@ -266,7 +253,7 @@
                   </div>
                 </div>
 
-                <a class="indice__mas" href="/que-automatizamos/">Ver todos los ejemplos</a>
+                <a class="indice__mas" href="/que-automatizamos/">Ver ejemplos de automatización</a>
               </div>
             </details>
           </div>

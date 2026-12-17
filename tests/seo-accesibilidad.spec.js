@@ -5,7 +5,7 @@ const meta = (page, selector) => page.locator(selector).getAttribute('content');
 
 test('buscadores y vista previa al compartir: título, descripción, canonical y Open Graph', async ({ page, request }) => {
   await page.goto('/');
-  await expect(page).toHaveTitle('Nyxum* · Lo repetitivo, resuelto.');
+  await expect(page).toHaveTitle('Automatización de procesos para empresas en Uruguay · Nyxum*');
   await expect(page.locator('html')).toHaveAttribute('lang', 'es-UY');
 
   expect((await meta(page, 'meta[name="description"]')).length).toBeGreaterThan(70);
@@ -30,11 +30,34 @@ test('buscadores y vista previa al compartir: título, descripción, canonical y
   const icono = await page.locator('link[rel="apple-touch-icon"]').getAttribute('href');
   expect((await request.get(icono)).ok()).toBe(true);
 
-  // Datos estructurados: JSON válido, con el nombre y el mail de contacto
+  // Datos estructurados: JSON válido, con el nombre, el logo y el mail de contacto
   const datos = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent());
-  expect(datos.name).toBe('Nyxum');
-  expect(datos.email).toBe('somosnexus.uy@gmail.com');
-  expect(datos.url).toBe(canonical);
+  const empresa = datos['@graph'].find((nodo) => nodo['@type'] === 'ProfessionalService');
+  expect(empresa.name).toBe('Nyxum');
+  expect(empresa.email).toBe('somosnexus.uy@gmail.com');
+  expect(empresa.url).toBe(canonical);
+  expect((await request.get(new URL(empresa.logo.url).pathname)).ok()).toBe(true);
+});
+
+test('datos estructurados: JSON válido en cada página y las preguntas iguales a las que se ven', async ({ page }) => {
+  for (const { ruta } of PAGINAS.filter((p) => p.nombre !== '404')) {
+    await page.goto(ruta);
+    const bloques = await page.locator('script[type="application/ld+json"]').allTextContents();
+    const datos = bloques.map((texto) => JSON.parse(texto));
+    const nodos = datos.flatMap((d) => d['@graph'] ?? [d]);
+
+    // La empresa va en todas las páginas
+    expect(nodos.some((n) => n['@type'] === 'ProfessionalService'), `${ruta} sin datos de la empresa`).toBe(true);
+    // Ninguna dirección quedó sin completar
+    expect(bloques.join(''), `${ruta}: __SITIO__ sin reemplazar`).not.toContain('__SITIO__');
+
+    // Si declara preguntas frecuentes, son las mismas que se ven en la página
+    const faq = nodos.find((n) => n['@type'] === 'FAQPage');
+    if (faq) {
+      const visibles = await page.locator('.pregunta__titulo').allTextContents();
+      expect(faq.mainEntity.map((q) => q.name), `${ruta}: preguntas distintas`).toEqual(visibles.map((t) => t.trim()));
+    }
+  }
 });
 
 test('cada página tiene su propio título, descripción y dirección', async ({ page }) => {

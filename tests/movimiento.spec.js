@@ -44,7 +44,10 @@ test('los títulos se dividen en palabras sin perder su texto para lectores de p
   await titulo.scrollIntoViewIfNeeded();
   await expect(titulo.locator('.palabra').first()).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Una demo con tu problema, en 48 horas.' })).toBeVisible();
-  await expect(page.getByRole('heading', { level: 1 })).toHaveAccessibleName(/^Nyxum\s+Lo repetitivo, resuelto\.$/);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveAccessibleName('Automatizamos las tareas repetitivas que le roban horas a tu empresa.');
+  // El logotipo, con sus letras separadas para la entrada, se lee "Nyxum" de corrido
+  await expect(page.locator('.hero__titulo .wordmark')).toHaveAttribute('aria-hidden', 'true');
+  await expect(page.locator('.hero__titulo .solo-lectores')).toHaveText('Nyxum');
 });
 
 test('la demo en 48 horas: el reloj y la línea avanzan con el scroll', async ({ page }, info) => {

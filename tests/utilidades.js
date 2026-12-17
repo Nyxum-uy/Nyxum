@@ -5,11 +5,16 @@ export const CAPTURAS = 'capturas';
 
 // Las páginas del sitio: dirección, nombre corto (para las capturas) y su título (h1)
 export const PAGINAS = [
-  { ruta: '/', nombre: 'inicio', titulo: /Nyxum/ },
+  { ruta: '/', nombre: 'inicio', titulo: /Automatizamos las tareas repetitivas/ },
   { ruta: '/como-trabajamos/', nombre: 'como-trabajamos', titulo: /Así\s*trabajamos/ },
   { ruta: '/que-automatizamos/', nombre: 'que-automatizamos', titulo: /Qué\s*automatizamos/ },
+  { ruta: '/que-automatizamos/reservas-y-turnos/', nombre: 'reservas-y-turnos', titulo: /Reservas\s*y\s*turnos\s*automáticos/ },
+  { ruta: '/que-automatizamos/reportes-automaticos/', nombre: 'reportes-automaticos', titulo: /Reportes\s*automáticos/ },
+  { ruta: '/que-automatizamos/mails-y-mensajes/', nombre: 'mails-y-mensajes', titulo: /Mails\s*y\s*mensajes\s*automáticos/ },
+  { ruta: '/que-automatizamos/planillas-y-stock/', nombre: 'planillas-y-stock', titulo: /Planillas\s*y\s*stock\s*automáticos/ },
+  { ruta: '/nosotros/', nombre: 'nosotros', titulo: /Quiénes\s*somos/ },
   { ruta: '/contacto/', nombre: 'contacto', titulo: /Contanos\s*qué\s*te\s*frena/ },
-  { ruta: '/politica-de-privacidad.html', nombre: 'privacidad', titulo: /Política de privacidad/ },
+  { ruta: '/politica-de-privacidad/', nombre: 'privacidad', titulo: /Política de privacidad/ },
   { ruta: '/404.html', nombre: '404', titulo: /Esta página no existe/ },
 ];
 
