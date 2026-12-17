@@ -61,6 +61,7 @@ test.describe('celular', () => {
   test.skip(({ isMobile }) => !isMobile, 'solo en el celular');
 
   test('los botones y links se pueden tocar con el dedo (mínimo 24 px, WCAG 2.5.8)', async ({ page }) => {
+    test.setTimeout(PAGINAS.length * 15_000); // recorre todas las páginas
     for (const { ruta } of PAGINAS) {
       await page.goto(ruta);
       await recorrer(page);
@@ -80,6 +81,7 @@ test.describe('celular', () => {
   });
 
   test('ningún texto queda tan chico que no se lea (mínimo 12 px)', async ({ page }) => {
+    test.setTimeout(PAGINAS.length * 15_000); // recorre todas las páginas
     for (const { ruta } of PAGINAS) {
       await page.goto(ruta);
       await recorrer(page);
