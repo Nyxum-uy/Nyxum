@@ -24,8 +24,17 @@ const ESCALA = {
 };
 const MODO = { hero: 0, banda: 1 };
 
-// En el celular alcanza con 30 cuadros por segundo: el fondo se mueve lento y se ahorra batería
-const ENTRE_CUADROS = TACTIL ? 1000 / 30 - 4 : 0;
+// Cada cuántos refrescos de la pantalla se dibuja. El fondo se mueve lento: en el celular
+// alcanza con 30 cuadros por segundo (ahorra batería). En la compu se dibuja en cada
+// refresco hasta ~100 Hz; en pantallas más rápidas, uno de cada 2 o 3 (120 Hz → 60,
+// 144 → 72, 165 → 82, 240 → 80): dibujarlo 240 veces por segundo no se nota y le saca
+// placa de video al scroll, que sí va a todos los Hz de la pantalla.
+// Se cuentan refrescos (no milisegundos), así el ritmo queda parejo; los Hz de la pantalla
+// se miden mientras anda (cambian al pasar la ventana a otro monitor, o en ahorro de batería).
+// El movimiento se calcula con el tiempo real: va a la misma velocidad en cualquier pantalla.
+function cadaCuantosRefrescos(intervalo) {
+  return TACTIL ? Math.max(1, Math.round(1000 / 30 / intervalo)) : Math.max(1, Math.ceil(9.5 / intervalo));
+}
 
 // Prueba de rendimiento: después de unos cuadros de calentamiento, si la mediana
 // entre cuadros pasa de ~34 ms (menos de 30 por segundo), el dispositivo no da.
@@ -70,6 +79,10 @@ export function iniciarShader() {
   const objetivo = { x: 0, y: 0 };
   const prueba = [];
   let cuadros = 0;
+  // Ritmo de la pantalla: los últimos intervalos entre refrescos
+  const intervalos = [];
+  let cadaCuantos = cadaCuantosRefrescos(1000 / 60);
+  let refrescos = 0;
 
   function dibujar() {
     gl.uniform1f(u.uTiempo, tiempo);
@@ -80,8 +93,10 @@ export function iniciarShader() {
   function cuadro(ahora) {
     pedido = requestAnimationFrame(cuadro);
     medir(ahora - anterior);
+    medirPantalla(ahora - anterior);
     anterior = ahora;
-    if (ahora - ultimoDibujo < ENTRE_CUADROS) return;
+    if (++refrescos < cadaCuantos) return;
+    refrescos = 0;
     const paso = Math.min(ahora - ultimoDibujo, 100) / 1000;
     ultimoDibujo = ahora;
     tiempo += paso;
@@ -95,7 +110,18 @@ export function iniciarShader() {
   function arrancar() {
     if (pedido || !listo || !lugar || retirado) return;
     anterior = ultimoDibujo = performance.now();
+    refrescos = cadaCuantos; // el primer cuadro se dibuja enseguida
     pedido = requestAnimationFrame(cuadro);
+  }
+
+  function medirPantalla(intervalo) {
+    if (intervalo <= 0 || intervalo > 100) return; // saltos (pestaña oculta, tirón): no cuentan
+    intervalos.push(intervalo);
+    if (intervalos.length < 24) return;
+    // La mediana: un cuadro lento suelto no cambia el ritmo
+    intervalos.sort((a, b) => a - b);
+    cadaCuantos = cadaCuantosRefrescos(intervalos[intervalos.length >> 1]);
+    intervalos.length = 0;
   }
 
   function detener() {
