@@ -10,8 +10,10 @@
   for = "/*"
   [headers.values]
     # Todo (scripts, estilos, fuentes, imágenes) se sirve desde nuestro dominio.
+    # script-src autoriza por su huella un único script escrito en el HTML: el que marca la
+    # llegada desde otra página (src/llegada-interna.js; vite.config.js avisa si cambia).
     # img-src permite data: porque Vite incrusta SVG chicos (por ejemplo el asterisco) como data URI.
-    Content-Security-Policy = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'; upgrade-insecure-requests"
+    Content-Security-Policy = "default-src 'self'; script-src 'self' 'sha256-iEi1J/1xjzhEXediXIbYS57IZLSQZcpEfjV0P2YoQIc='; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'; upgrade-insecure-requests"
     X-Content-Type-Options = "nosniff"
     X-Frame-Options = "DENY"
     Referrer-Policy = "strict-origin-when-cross-origin"

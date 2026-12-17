@@ -98,25 +98,50 @@ function dibujarTodo() {
 }
 
 /**
- * Cuando una sección diferida se dibuja por primera vez, cambia de alto:
+ * Cuando una sección diferida se dibuja por primera vez, puede cambiar de alto:
  * ScrollTrigger recalcula las posiciones (una vez, agrupando los cambios).
+ * Recalcular cuesta (en un celular modesto, cientos de ms): se espera a que la
+ * persona deje de scrollear, y si el alto de la página no cambió, no se hace.
  */
 function recalcularAlDibujar() {
   const dibujadas = new WeakSet();
+  const raiz = document.documentElement;
+  let altoMedido = raiz.scrollHeight;
+  let pendiente = false;
   let espera;
+
+  const recalcular = () => {
+    if (!pendiente) return;
+    if (ScrollTrigger.isScrolling()) return; // lo retoma el fin del scroll
+    pendiente = false;
+    const alto = raiz.scrollHeight;
+    if (alto === altoMedido) return;
+    altoMedido = alto;
+    ScrollTrigger.refresh();
+  };
+  const alTerminarScroll = () => {
+    clearTimeout(espera);
+    espera = setTimeout(recalcular, 150);
+  };
+  const alRecalcular = () => { altoMedido = raiz.scrollHeight; };
 
   const alCambiar = (evento) => {
     if (evento.skipped || dibujadas.has(evento.target)) return;
     dibujadas.add(evento.target);
+    pendiente = true;
     clearTimeout(espera);
-    espera = setTimeout(() => ScrollTrigger.refresh(), 200);
+    espera = setTimeout(recalcular, 200);
   };
 
   const secciones = document.querySelectorAll('.diferida');
   secciones.forEach((s) => s.addEventListener('contentvisibilityautostatechange', alCambiar));
+  ScrollTrigger.addEventListener('scrollEnd', alTerminarScroll);
+  ScrollTrigger.addEventListener('refresh', alRecalcular);
   return () => {
     clearTimeout(espera);
     secciones.forEach((s) => s.removeEventListener('contentvisibilityautostatechange', alCambiar));
+    ScrollTrigger.removeEventListener('scrollEnd', alTerminarScroll);
+    ScrollTrigger.removeEventListener('refresh', alRecalcular);
   };
 }
 

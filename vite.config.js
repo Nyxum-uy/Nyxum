@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { defineConfig } from 'vite';
@@ -88,6 +89,32 @@ function parciales() {
   };
 }
 
+// Llegada desde otra página del sitio: la clase "llegada-interna" tiene que estar puesta
+// ANTES del primer cuadro (si no, la navegación repite su entrada y el contenido aparece
+// quieto un instante antes de entrar). Por eso va como un script mínimo dentro del <head>,
+// que corre antes de dibujar nada, en vez de en comun.js (que corre después).
+// La CSP no deja correr scripts escritos en el HTML salvo que se autorice cada uno por su
+// huella (sha256): el build la calcula y frena si netlify.toml no la tiene.
+const LLEGADA = readFileSync(resolve(raiz, 'src/llegada-interna.js'), 'utf8').trim();
+const HUELLA_LLEGADA = `'sha256-${createHash('sha256').update(LLEGADA).digest('base64')}'`;
+
+function marcarLlegada() {
+  return {
+    name: 'nyxum:marcar-llegada',
+    buildStart() {
+      if (!netlify.includes(HUELLA_LLEGADA)) {
+        this.error(
+          `La huella del script de llegada cambió. En netlify.toml, en script-src de la Content-Security-Policy, poné ${HUELLA_LLEGADA}`,
+        );
+      }
+    },
+    transformIndexHtml: {
+      order: 'pre',
+      handler: () => [{ tag: 'script', children: LLEGADA, injectTo: 'head-prepend' }],
+    },
+  };
+}
+
 // Dirección pública del sitio, para las etiquetas que la necesitan completa (canonical,
 // Open Graph, mapa del sitio). En Netlify sale de la variable URL, que es la dirección
 // principal del sitio (el dominio propio, cuando se configure); en local, la del preview.
@@ -123,7 +150,7 @@ function paraBuscadores() {
 }
 
 export default defineConfig({
-  plugins: [parciales(), completarDireccion(), precargarFuentes(), paraBuscadores()],
+  plugins: [marcarLlegada(), parciales(), completarDireccion(), precargarFuentes(), paraBuscadores()],
   preview: {
     headers: csp ? { 'Content-Security-Policy': csp } : {},
   },

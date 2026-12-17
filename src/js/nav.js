@@ -56,7 +56,9 @@ export function iniciarNav() {
 /**
  * Cuando el mouse se apoya en un link a otra página del sitio (o el dedo lo empieza
  * a tocar), el navegador ya va pidiendo esa página: al hacer click aparece al instante.
- * Solo el HTML: los estilos y el JavaScript son los mismos para todas y ya están.
+ * Se pide el HTML y también los estilos y el JavaScript propios de esa página (cada una
+ * tiene los suyos): sin ellos, la página nueva no se puede dibujar hasta que llegan, y
+ * la transición espera. Los archivos de /assets/ quedan guardados un año (netlify.toml).
  */
 function precargarAlApuntar() {
   const pedidas = new Set([window.location.pathname]);
@@ -68,9 +70,23 @@ function precargarAlApuntar() {
     if (!enlace || enlace.target || enlace.origin !== window.location.origin) return;
     if (pedidas.has(enlace.pathname)) return;
     pedidas.add(enlace.pathname);
+    pedir(enlace.pathname);
+    // Los estilos y el JavaScript de esa página se descubren en su HTML
+    fetch(enlace.pathname, { priority: 'low' })
+      .then((respuesta) => (respuesta.ok ? respuesta.text() : ''))
+      .then((html) => {
+        const yaEstan = new Set([...document.querySelectorAll('link[href], script[src]')].map((el) => el.getAttribute('href') ?? el.getAttribute('src')));
+        for (const [, archivo] of html.matchAll(/(?:href|src)="(\/assets\/[^"]+\.(?:css|js))"/g)) {
+          if (!yaEstan.has(archivo)) pedir(archivo);
+        }
+      })
+      .catch(() => {});
+  };
+
+  const pedir = (direccion) => {
     const pista = document.createElement('link');
     pista.rel = 'prefetch';
-    pista.href = enlace.pathname;
+    pista.href = direccion;
     document.head.append(pista);
   };
 
