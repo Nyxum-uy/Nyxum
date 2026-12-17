@@ -7,7 +7,7 @@ import { defineConfig } from 'vite';
 const raiz = import.meta.dirname;
 
 // Carpeta en la que se publica el sitio. En Netlify y en la compu es la raíz ("/"); en
-// GitHub Pages es "/Nexus/" (nexus-uy.github.io/Nexus/), y la pone el workflow de
+// GitHub Pages es "/Nyxum/" (nyxum-uy.github.io/Nyxum/), y la pone el workflow de
 // .github/workflows/github-pages.yml con la variable BASE.
 const BASE = `/${(process.env.BASE || '/').replace(/^\/+|\/+$/g, '')}/`.replace('//', '/');
 
@@ -144,7 +144,7 @@ function marcarLlegada() {
 
 // Links entre páginas con la carpeta del sitio adelante. Vite ya se la agrega a los
 // scripts, estilos, fuentes e imágenes, pero no a los <a href="/..."> ni al
-// <form action="/...">: con BASE "/Nexus/", "/contacto/" pasa a ser "/Nexus/contacto/".
+// <form action="/...">: con BASE "/Nyxum/", "/contacto/" pasa a ser "/Nyxum/contacto/".
 // En la raíz ("/") no cambia nada.
 function linksConBase() {
   return {

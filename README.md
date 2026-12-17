@@ -119,7 +119,7 @@ tests/                      pruebas de Playwright
 
 ## Publicación en GitHub Pages (la de ahora)
 
-El sitio está en **https://nexus-uy.github.io/Nexus/**. GitHub Pages no sabe armar el sitio: si publica los
+El sitio está en **https://nyxum-uy.github.io/Nyxum/**. GitHub Pages no sabe armar el sitio: si publica los
 archivos del repo tal cual, sale sin estilos ni animaciones. Por eso lo publica un workflow
 (`.github/workflows/github-pages.yml`): cada vez que se sube algo a `main`, arma el sitio con Vite y publica `dist/`.
 Se puede seguir en la pestaña **Actions** del repo (tarda un par de minutos).
@@ -127,7 +127,7 @@ Se puede seguir en la pestaña **Actions** del repo (tarda un par de minutos).
 **La primera vez:** en el repo, *Settings → Pages → Build and deployment → Source*: elegir **GitHub Actions**
 (si queda en "Deploy from a branch", sigue mostrando los archivos sin armar).
 
-Como el sitio vive en la carpeta `/Nexus/`, el workflow le pasa a Vite `BASE=/Nexus/` y Vite se la agrega a
+Como el sitio vive en la carpeta `/Nyxum/`, el workflow le pasa a Vite `BASE=/Nyxum/` y Vite se la agrega a
 scripts, estilos, fuentes e imágenes; `vite.config.js` se la agrega a los links entre páginas. En la compu y en
 Netlify, `BASE` no se usa y todo queda en la raíz, como siempre.
 
@@ -138,9 +138,9 @@ Netlify, `BASE` no se usa y todo queda en la raíz, como siempre.
   o sumar otro servicio de formularios.
 - **Sin cabeceras de seguridad** (la Content-Security-Policy y las demás de `netlify.toml`): GitHub Pages no deja
   configurarlas.
-- **`robots.txt` no cuenta:** Google solo lo lee en la raíz del dominio (`nexus-uy.github.io/robots.txt`), no en
-  `/Nexus/`. El mapa del sitio igual se puede mandar a mano en Search Console:
-  `https://nexus-uy.github.io/Nexus/sitemap.xml`.
+- **`robots.txt` no cuenta:** Google solo lo lee en la raíz del dominio (`nyxum-uy.github.io/robots.txt`), no en
+  `/Nyxum/`. El mapa del sitio igual se puede mandar a mano en Search Console:
+  `https://nyxum-uy.github.io/Nyxum/sitemap.xml`.
 
 ## Publicación en Netlify
 

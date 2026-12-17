@@ -60,7 +60,7 @@ export function iniciarNav() {
  * tiene los suyos): sin ellos, la página nueva no se puede dibujar hasta que llegan, y
  * la transición espera. Los archivos de /assets/ quedan guardados un año (netlify.toml).
  */
-// Estilos y scripts propios dentro de un HTML: /assets/… ("/Nexus/assets/…" en GitHub Pages)
+// Estilos y scripts propios dentro de un HTML: /assets/… ("/Nyxum/assets/…" en GitHub Pages)
 const ARCHIVOS_PROPIOS = new RegExp(
   `(?:href|src)="(${import.meta.env.BASE_URL.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}assets/[^"]+\\.(?:css|js))"`,
   'g',
