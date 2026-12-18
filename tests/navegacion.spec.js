@@ -4,7 +4,7 @@ import { esperarEntrada, PAGINAS } from './utilidades.js';
 const SECCIONES_NAV = [
   ['Cómo trabajamos', '/como-trabajamos/', 'Así trabajamos'],
   ['Qué automatizamos', '/que-automatizamos/', 'Qué automatizamos'],
-  ['Contacto', '/contacto/', 'Contanos qué te frena'],
+  ['Quiénes somos', '/nosotros/', 'Quiénes somos'],
 ];
 
 test('en ninguna página hay anclas (#) sin destino ni links internos rotos', async ({ page, request }) => {

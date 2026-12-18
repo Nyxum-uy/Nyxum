@@ -24,8 +24,8 @@ async function anotarLlegadas(page) {
 const PASOS = [
   ['/', 'Cómo trabajamos', '/como-trabajamos/'],
   ['/como-trabajamos/', 'Qué automatizamos', '/que-automatizamos/'],
-  ['/que-automatizamos/', 'Contacto', '/contacto/'],
-  ['/contacto/', 'N', '/'],
+  ['/que-automatizamos/', 'Quiénes somos', '/nosotros/'],
+  ['/nosotros/', 'N', '/'],
   ['/', 'Hablemos', '/contacto/'],
 ];
 

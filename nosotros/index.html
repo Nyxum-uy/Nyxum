@@ -66,48 +66,123 @@
         </div>
       </section>
 
-      <!-- ===================== El nombre y la forma de trabajar ===================== -->
-      <section class="servicio seccion" aria-labelledby="nombre-titulo">
-        <div class="contenedor servicio__grid">
-          <div class="servicio__bloque" data-revelar="bloque">
-            <h2 class="servicio__subtitulo" id="nombre-titulo">Por qué Nyxum</h2>
-            <p>
-              El nombre viene de "nexo": el punto de unión entre lo que hoy se hace a mano y un proceso que se hace solo.
-              Eso es lo que hacemos: unimos las herramientas que ya usás para que el trabajo repetitivo deje de pasar
-              por tus manos.
+      <!-- ===================== Qué es Nyxum ===================== -->
+      <section class="seccion quienes" aria-labelledby="quienes-titulo">
+        <div class="contenedor quienes__grid">
+          <h2 class="quienes__frase" id="quienes-titulo" data-revelar="palabras">
+            Hacemos que el trabajo repetitivo de tu empresa se haga solo.
+          </h2>
+          <div class="quienes__texto">
+            <p data-revelar="bloque">
+              Trabajamos con pymes y empresas de cualquier rubro que pierden horas en tareas que se repiten todos los
+              días: pasar datos de una planilla a otra, contestar los mismos mensajes, armar el reporte de cada semana,
+              confirmar turnos uno por uno.
             </p>
-            <p>
-              El asterisco del logo es nuestra firma. Como en una nota al pie, dice que siempre hay algo más para
-              resolver.
+            <p data-revelar="bloque">
+              Vemos cómo lo hacen hoy y armamos una automatización a medida, con las herramientas que ya usan. Lo
+              repetitivo pasa a hacerse solo, y tu equipo vuelve a lo que de verdad necesita a una persona.
             </p>
-          </div>
-          <div class="servicio__bloque" data-revelar="bloque">
-            <h2 class="servicio__subtitulo">Cómo pensamos</h2>
-            <ul class="celda__lista">
-              <li>Primero entendemos cómo trabaja tu empresa; después automatizamos.</li>
-              <li>Hablamos en lenguaje claro, sin jerga.</li>
-              <li>Antes de que decidas, te mostramos una demo funcionando con tu problema.</li>
-              <li>Lo dejamos andando y te enseñamos a usarlo.</li>
-            </ul>
           </div>
         </div>
       </section>
 
+      <!-- ===================== De dónde viene el nombre: "nexo" ===================== -->
+      <!-- La entrada se arma al llegar (js/nosotros.js): las sílabas se juntan y el asterisco
+           aparece girando justo en la unión. Sin movimiento, se ve quieta y completa. -->
+      <section class="seccion nexo" aria-labelledby="nexo-titulo">
+        <div class="contenedor">
+          <article class="nexo__entrada" data-nexo>
+            <h2 class="nexo__palabra" id="nexo-titulo">
+              <span class="solo-lectores">nexo</span>
+              <span class="nexo__silabas" aria-hidden="true"
+                ><span class="nexo__silaba">ne</span
+                ><span class="nexo__union"><span class="asterisco-icono"></span></span
+                ><span class="nexo__silaba">xo</span></span
+              >
+            </h2>
+            <p class="nexo__gramatica" data-nexo-parte>
+              <span class="nexo__fonetica">/ˈnek.so/</span>
+              <span>sustantivo masculino</span>
+            </p>
+            <ol class="nexo__acepciones">
+              <li data-nexo-parte>Unión o lazo entre una cosa y otra.</li>
+              <li data-nexo-parte>Lo que conecta dos partes que estaban separadas, para que funcionen juntas.</li>
+            </ol>
+            <p class="nexo__origen" data-nexo-parte>Del latín <i lang="la">nexus</i>, ‘lazo, enlace’.</p>
+            <p class="nexo__nuestra" data-nexo-parte>
+              <span class="nexo__marca"><span class="asterisco-icono" aria-hidden="true"></span><span class="solo-lectores">En Nyxum:</span></span>
+              <span>El punto donde lo que hoy se hace a mano se une con un proceso que se hace solo.</span>
+            </p>
+          </article>
+
+          <div class="nexo__explicacion">
+            <p data-revelar="bloque">
+              De ahí viene Nyxum. Eso es lo que hacemos: somos el nexo entre las herramientas que ya usás, para que la
+              información vaya sola de un lado a otro y el trabajo repetitivo deje de pasar por tus manos.
+            </p>
+            <p data-revelar="bloque">
+              El asterisco del logo es nuestra firma. Como en una nota al pie, avisa que siempre hay algo más para
+              resolver.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================== Cómo pensamos ===================== -->
+      <section class="seccion principios diferida" aria-labelledby="principios-titulo">
+        <div class="contenedor">
+          <h2 class="titulo-seccion" id="principios-titulo" data-revelar="palabras">Cómo pensamos.</h2>
+          <ul class="principios__lista">
+            <li class="principios__item" data-revelar="bloque">
+              <h3 class="principios__titulo">Primero entender, después automatizar</h3>
+              <p>Antes de proponer nada, vemos cómo trabaja tu empresa hoy y dónde se pierde el tiempo.</p>
+            </li>
+            <li class="principios__item" data-revelar="bloque">
+              <h3 class="principios__titulo">Lenguaje claro</h3>
+              <p>Te explicamos qué vamos a hacer, cuánto lleva y cuánto cuesta, sin jerga técnica.</p>
+            </li>
+            <li class="principios__item" data-revelar="bloque">
+              <h3 class="principios__titulo">Lo ves funcionar antes de decidir</h3>
+              <p>Te mostramos una demo andando con tu problema real, no una presentación.</p>
+            </li>
+            <li class="principios__item" data-revelar="bloque">
+              <h3 class="principios__titulo">No te dejamos solo</h3>
+              <p>Lo dejamos andando, te enseñamos a usarlo y seguimos cerca por si algo cambia.</p>
+            </li>
+          </ul>
+        </div>
+      </section>
+
       <!-- ===================== Las personas ===================== -->
-      <!-- TODO antes de publicar: completar los [datos pendientes] (apellido, rol y una frase de cada uno) -->
-      <section class="servicio seccion diferida" aria-labelledby="equipo-titulo">
+      <!-- Roles y textos propuestos: revisarlos entre los dos antes de publicar -->
+      <section class="seccion equipo diferida" aria-labelledby="equipo-titulo">
         <div class="contenedor">
           <h2 class="titulo-seccion" id="equipo-titulo" data-revelar="palabras">Detrás de Nyxum.</h2>
-          <ul class="otros__lista equipo">
-            <li class="otros__enlace equipo__persona" data-revelar="bloque">
-              <h3 class="otros__nombre">Stefa [dato pendiente: apellido]</h3>
-              <p class="equipo__rol">[dato pendiente: rol]</p>
-              <p class="otros__texto">[dato pendiente: una o dos frases sobre qué hace y qué le gusta resolver]</p>
+          <p class="bajada-seccion" data-revelar="bloque">
+            Nyxum somos dos. Cada proyecto lo llevamos juntos, de la primera charla a la entrega.
+          </p>
+          <ul class="equipo__lista">
+            <li class="equipo__persona" data-equipo-persona>
+              <span class="equipo__iniciales" aria-hidden="true">SP</span>
+              <div class="equipo__datos">
+                <h3 class="equipo__nombre">Stefano Prosdócimo</h3>
+                <p class="equipo__rol">Diseño de soluciones y desarrollo</p>
+                <p class="equipo__texto">
+                  Se sienta con cada empresa a entender cómo trabaja y diseña la solución para que sea simple de usar.
+                  Lo que más le gusta es encontrar esa tarea que nadie quiere hacer y lograr que deje de existir.
+                </p>
+              </div>
             </li>
-            <li class="otros__enlace equipo__persona" data-revelar="bloque">
-              <h3 class="otros__nombre">Fran [dato pendiente: apellido]</h3>
-              <p class="equipo__rol">[dato pendiente: rol]</p>
-              <p class="otros__texto">[dato pendiente: una o dos frases sobre qué hace y qué le gusta resolver]</p>
+            <li class="equipo__persona" data-equipo-persona>
+              <span class="equipo__iniciales" aria-hidden="true">FP</span>
+              <div class="equipo__datos">
+                <h3 class="equipo__nombre">Francisco Puchala</h3>
+                <p class="equipo__rol">Automatizaciones e integraciones</p>
+                <p class="equipo__texto">
+                  Construye las automatizaciones y las prueba a fondo antes de entregarlas. Le gusta conectar
+                  herramientas que no se hablan entre sí, para que la información llegue sola adonde tiene que estar.
+                </p>
+              </div>
             </li>
           </ul>
         </div>

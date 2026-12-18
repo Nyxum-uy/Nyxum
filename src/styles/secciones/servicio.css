@@ -150,19 +150,3 @@
   font-size: var(--texto-s);
   color: var(--texto-suave);
 }
-
-/* ---------- Quiénes somos: las personas (misma tarjeta que "También automatizamos") ---------- */
-@media (min-width: 900px) {
-  .equipo {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-.equipo__persona .otros__nombre::after {
-  content: none;
-}
-
-.equipo__rol {
-  font-weight: var(--peso-texto-medio);
-  color: var(--lila);
-}

@@ -85,9 +85,9 @@ test('en GitHub Pages, la navegación lleva de una página a otra dentro de /Nyx
     await expect(page.locator('#nav-links')).toBeVisible();
     await page.waitForTimeout(700); // que termine de abrirse
   }
-  await page.locator('#nav-links').getByRole('link', { name: 'Contacto' }).click();
-  await expect(page).toHaveURL(new RegExp(`${BASE}contacto/$`));
-  await expect(page.locator('h1')).toHaveText(/Contanos\s*qué\s*te\s*frena/);
+  await page.locator('#nav-links').getByRole('link', { name: 'Quiénes somos' }).click();
+  await expect(page).toHaveURL(new RegExp(`${BASE}nosotros/$`));
+  await expect(page.locator('h1')).toHaveText(/Quiénes\s*somos/);
   // Llegó desde el propio sitio: la entrada suave sabe que es interna
   await expect(page.locator('html')).toHaveClass(/llegada-interna/);
   expect(errores).toEqual([]);

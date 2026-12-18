@@ -1,0 +1,327 @@
+/* =========================================================
+   Quiénes somos (nosotros/): qué es Nyxum, la entrada de
+   diccionario de "nexo" (de ahí viene el nombre), cómo
+   pensamos y las dos personas detrás.
+   El movimiento está en js/nosotros.js; acá todo se ve
+   quieto y completo (así queda con movimiento reducido).
+   ========================================================= */
+
+/* ---------- Qué es Nyxum: una frase grande y dos párrafos ---------- */
+.quienes__grid {
+  display: grid;
+  gap: var(--esp-l);
+}
+
+@media (min-width: 900px) {
+  .quienes__grid {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    align-items: end;
+    gap: var(--esp-xl);
+  }
+}
+
+.quienes__frase {
+  max-width: 16ch;
+  font-size: var(--titulo-m);
+  font-weight: var(--peso-titulo-fuerte);
+  line-height: 1;
+  text-wrap: balance;
+}
+
+.quienes__texto {
+  display: grid;
+  gap: var(--esp-s);
+  max-width: var(--ancho-texto);
+  color: var(--texto-suave);
+  font-size: var(--texto-m);
+}
+
+/* ---------- "nexo", como en el diccionario ---------- */
+.nexo {
+  overflow: clip; /* el resplandor no agranda la página hacia los costados */
+}
+
+/* En pantallas anchas, la explicación al costado de la entrada, abajo */
+@media (min-width: 1100px) {
+  .nexo .contenedor {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+    gap: var(--esp-xl);
+    align-items: end;
+  }
+}
+
+.nexo__entrada {
+  position: relative;
+  display: grid;
+  gap: var(--esp-s);
+  max-width: 52rem;
+}
+
+/* Resplandor de la marca detrás de la palabra (el degradado, difuminado) */
+.nexo__entrada::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -20% -30% auto -15%;
+  height: 120%;
+  background:
+    radial-gradient(closest-side at 30% 55%, rgb(244 80 46 / 0.22), transparent),
+    radial-gradient(closest-side at 62% 45%, rgb(205 176 242 / 0.2), transparent),
+    radial-gradient(closest-side at 80% 70%, rgb(166 227 216 / 0.12), transparent);
+  filter: blur(40px);
+  pointer-events: none;
+}
+
+.nexo__palabra {
+  margin: 0;
+  /* como el título gigante, pero en el celular ocupa casi todo el ancho */
+  font-size: clamp(5rem, 1rem + 24vw, 18rem);
+  font-weight: var(--peso-titulo-fuerte);
+  letter-spacing: var(--tracking-gigante);
+  line-height: 0.85;
+}
+
+.nexo__silabas {
+  display: inline-flex;
+  align-items: center;
+}
+
+.nexo__silaba {
+  display: inline-block;
+}
+
+/* La unión entre las sílabas: el asterisco de la marca, con el degradado */
+.nexo__union {
+  display: inline-flex;
+  margin-inline: 0.06em 0.03em;
+  font-size: 0.3em;
+  /* a la altura del medio de las minúsculas, como el punto que separa sílabas */
+  transform: translateY(0.35em);
+}
+
+.nexo__union .asterisco-icono {
+  background: var(--degradado-borde);
+}
+
+.nexo__gramatica {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem var(--esp-s);
+  color: var(--texto-suave);
+  font-size: var(--texto-l);
+}
+
+.nexo__fonetica {
+  color: var(--lila);
+}
+
+.nexo__acepciones {
+  display: grid;
+  gap: var(--esp-xs);
+  max-width: var(--ancho-texto);
+  margin: var(--esp-xs) 0 0;
+  padding: var(--esp-m) 0 0;
+  border-top: 1px solid var(--linea);
+  list-style: none;
+  counter-reset: acepcion;
+  font-size: var(--texto-l);
+}
+
+.nexo__acepciones li {
+  display: flex;
+  gap: var(--esp-s);
+  counter-increment: acepcion;
+}
+
+/* Los números de las acepciones, como en el diccionario */
+.nexo__acepciones li::before {
+  content: counter(acepcion) '.';
+  flex: 0 0 1.5ch;
+  font-family: var(--font-titulos);
+  font-weight: var(--peso-titulo);
+  color: var(--lila);
+}
+
+.nexo__origen {
+  color: var(--texto-tenue);
+  font-size: var(--texto-s);
+}
+
+/* La acepción de Nyxum: un asterisco en vez de un número, como una nota al pie */
+.nexo__nuestra {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--esp-s);
+  max-width: 34rem;
+  margin-top: var(--esp-m);
+  font-family: var(--font-titulos);
+  font-size: var(--titulo-s);
+  font-weight: var(--peso-titulo);
+  letter-spacing: var(--tracking-titulo);
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+.nexo__marca {
+  flex: 0 0 auto;
+  display: inline-flex;
+  padding-top: 0.1em; /* a la altura del primer renglón */
+  font-size: 0.8em;
+}
+
+.nexo__marca .asterisco-icono {
+  background: var(--degradado-borde);
+}
+
+.nexo__explicacion {
+  display: grid;
+  gap: var(--esp-s);
+  max-width: var(--ancho-texto);
+  margin-top: var(--esp-xl);
+  color: var(--texto-suave);
+  font-size: var(--texto-m);
+}
+
+@media (min-width: 1100px) {
+  .nexo__explicacion {
+    margin-top: 0;
+    padding-left: var(--esp-l);
+    border-left: 1px solid var(--linea);
+  }
+}
+
+/* ---------- Cómo pensamos: grilla con divisores finos ---------- */
+.principios__lista {
+  display: grid;
+  margin: var(--esp-l) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 768px) {
+  .principios__lista {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--esp-l);
+  }
+}
+
+.principios__item {
+  display: grid;
+  gap: var(--esp-2xs);
+  align-content: start;
+  padding-block: var(--esp-m);
+  border-top: 1px solid var(--linea);
+  color: var(--texto-suave);
+}
+
+.principios__titulo {
+  display: flex;
+  gap: 0.65rem;
+  color: var(--texto);
+  font-size: var(--texto-l);
+  font-weight: var(--peso-titulo);
+}
+
+/* El mismo check de menta que las listas de Qué automatizamos */
+.principios__titulo::before {
+  content: '';
+  flex-shrink: 0;
+  width: 1.15rem;
+  aspect-ratio: 1;
+  margin-top: 0.2em;
+  background: var(--menta);
+  -webkit-mask: url('../../assets/iconos/check.svg') center / contain no-repeat;
+  mask: url('../../assets/iconos/check.svg') center / contain no-repeat;
+}
+
+.principios__item p {
+  padding-left: calc(1.15rem + 0.65rem);
+}
+
+/* ---------- Las personas ---------- */
+.equipo .bajada-seccion {
+  margin-top: var(--esp-s);
+}
+
+.equipo__lista {
+  display: grid;
+  gap: var(--esp-s);
+  margin: var(--esp-l) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 900px) {
+  .equipo__lista {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.equipo__persona {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--esp-m);
+  align-items: start;
+  padding: var(--esp-m);
+  border: 1px solid var(--linea);
+  border-radius: var(--radio-l);
+  background: var(--superficie);
+}
+
+/* Las iniciales en un círculo con el borde degradé de la marca (sin fotos) */
+.equipo__iniciales {
+  display: grid;
+  place-items: center;
+  width: clamp(3.5rem, 3rem + 2vw, 4.75rem);
+  aspect-ratio: 1;
+  border: 2px solid transparent;
+  border-radius: 50%;
+  background:
+    linear-gradient(var(--superficie-alta), var(--superficie-alta)) padding-box,
+    var(--degradado-borde) border-box;
+  font-family: var(--font-titulos);
+  font-size: clamp(1.1rem, 0.95rem + 0.6vw, 1.5rem);
+  font-weight: var(--peso-titulo-fuerte);
+  letter-spacing: var(--tracking-titulo);
+}
+
+.equipo__datos {
+  display: grid;
+  gap: var(--esp-2xs);
+}
+
+.equipo__nombre {
+  font-size: var(--titulo-s);
+  line-height: 1.05;
+}
+
+.equipo__rol {
+  font-weight: var(--peso-texto-medio);
+  color: var(--lila);
+}
+
+.equipo__texto {
+  color: var(--texto-suave);
+}
+
+/* En pantallas angostas, las iniciales arriba y el texto con todo el ancho */
+@media (max-width: 479px) {
+  .equipo__persona {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--esp-s);
+  }
+}
+
+/* Alto contraste: el degradado del borde y del asterisco no se ve; va el color del sistema */
+@media (forced-colors: active) {
+  .equipo__iniciales {
+    border-color: CanvasText;
+    background: Canvas;
+  }
+
+  .nexo__union .asterisco-icono,
+  .nexo__marca .asterisco-icono {
+    background: CanvasText;
+  }
+}
