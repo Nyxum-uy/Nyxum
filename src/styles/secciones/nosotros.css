@@ -58,7 +58,9 @@
   max-width: 52rem;
 }
 
-/* Resplandor de la marca detrás de la palabra (el degradado, difuminado) */
+/* Resplandor de la marca detrás de la palabra. Sin filter: blur(): sobre un área tan
+   grande, en pantallas Retina Safari lo recalcula a cada paso del scroll (bajaba a ~30
+   cuadros por segundo). Los degradados radiales ya se desvanecen suaves solos. */
 .nexo__entrada::before {
   content: '';
   position: absolute;
@@ -66,10 +68,9 @@
   inset: -20% -30% auto -15%;
   height: 120%;
   background:
-    radial-gradient(closest-side at 30% 55%, rgb(244 80 46 / 0.22), transparent),
-    radial-gradient(closest-side at 62% 45%, rgb(205 176 242 / 0.2), transparent),
-    radial-gradient(closest-side at 80% 70%, rgb(166 227 216 / 0.12), transparent);
-  filter: blur(40px);
+    radial-gradient(closest-side at 30% 55%, rgb(244 80 46 / 0.2), rgb(244 80 46 / 0.06) 55%, transparent),
+    radial-gradient(closest-side at 62% 45%, rgb(205 176 242 / 0.18), rgb(205 176 242 / 0.05) 55%, transparent),
+    radial-gradient(closest-side at 80% 70%, rgb(166 227 216 / 0.1), transparent);
   pointer-events: none;
 }
 
