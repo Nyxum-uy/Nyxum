@@ -95,7 +95,7 @@ test('si el envío falla, avisa y deja el mail como alternativa', async ({ page 
   const estado = page.locator('[data-estado]');
   await expect(estado).toBeVisible();
   await expect(estado).toContainText('No pudimos enviar el mensaje.');
-  await expect(estado.getByRole('link', { name: 'somosnyxus.uy@gmail.com' })).toBeVisible();
+  await expect(estado.getByRole('link', { name: 'somosnyxum.uy@gmail.com' })).toBeVisible();
   await expect(formulario(page).getByRole('button', { name: 'Enviar mensaje' })).toBeEnabled();
 });
 

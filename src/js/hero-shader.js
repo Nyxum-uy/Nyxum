@@ -2,10 +2,11 @@
 // solo shader con dos modos (src/shaders/degradado.frag). Hay un único lienzo, que se
 // muda a la sección que esté a la vista, y deja de dibujar cuando no se ve ninguna.
 //
-// Dibuja en otro hilo (js/shader-worker.js): crear el contexto de WebGL bloquea unos
-// 100 a 250 ms en Windows, y así eso no traba el scroll, el cursor ni las animaciones.
-// Si el navegador no deja dibujar WebGL desde un worker, dibuja la página misma, con el
-// mismo código (js/shader-dibujo.js).
+// En Chrome y Edge dibuja en otro hilo (js/shader-worker.js): crear el contexto de WebGL
+// bloquea unos 100 a 250 ms en Windows, y así eso no traba el scroll, el cursor ni las
+// animaciones. En los demás navegadores dibuja la página misma, con el mismo código
+// (js/shader-dibujo.js): Firefox se colgaba al cambiar de página si el worker todavía
+// estaba armando WebGL, y Safari se probó siempre dibujando en la página.
 //
 // Va con WebGL 2 directo y no con Three.js: para un rectángulo con un shader, Three.js
 // sumaba 132 KB (gzip) y ~80 ms de arranque en un celular, y no aportaba nada más.
@@ -14,6 +15,8 @@
 // Si algo falla (sin WebGL 2, contexto perdido, un dispositivo que no llega a ~30
 // cuadros por segundo) se retira y vuelve a verse la versión estática, sin errores.
 
+// En el celular se dibuja a 30 cuadros por segundo; en la compu, hasta ~100, también en
+// pantallas de 120, 144 o 240 Hz (el ritmo lo lleva js/shader-dibujo.js)
 const TACTIL = window.matchMedia('(pointer: coarse)').matches;
 
 // Resolución del dibujo, en proporción de los píxeles CSS. El degradado del hero es
@@ -25,11 +28,10 @@ const ESCALA = {
 };
 const MODO = { hero: 0, banda: 1 };
 
-// El fondo se mueve lento: en la compu alcanza con 60 cuadros por segundo (en pantallas
-// de 120 Hz o más no hace falta dibujar el doble) y en el celular con 30, que ahorra batería
-const ENTRE_CUADROS = TACTIL ? 1000 / 30 : 1000 / 60;
-
-const EN_WORKER = 'transferControlToOffscreen' in HTMLCanvasElement.prototype && 'Worker' in window;
+// navigator.userAgentData solo existe en los navegadores basados en Chromium (Chrome, Edge,
+// Opera, Samsung Internet): es la forma de reconocerlos sin leer el texto del navegador
+const EN_WORKER =
+  'userAgentData' in navigator && 'transferControlToOffscreen' in HTMLCanvasElement.prototype && 'Worker' in window;
 
 export function iniciarShader() {
   // En el inicio, el hero; en las otras páginas, su cabecera (cada una con su color al
@@ -174,7 +176,7 @@ export function iniciarShader() {
     import('./shader-dibujo.js')
       .then(({ crearDibujo }) => {
         if (retirado) return;
-        const dibujo = crearDibujo(canvas, { avisar: alAvisar, entreCuadros: ENTRE_CUADROS });
+        const dibujo = crearDibujo(canvas, { avisar: alAvisar, tactil: TACTIL });
         if (!dibujo) {
           anterior?.remove();
           return retirar();
@@ -218,7 +220,7 @@ function motorEnWorker(canvas, alAvisar) {
     evento.preventDefault();
     alAvisar('sin-worker');
   });
-  worker.postMessage({ tipo: 'iniciar', canvas: fuera, entreCuadros: ENTRE_CUADROS }, [fuera]);
+  worker.postMessage({ tipo: 'iniciar', canvas: fuera, tactil: TACTIL }, [fuera]);
   const enviar = (tipo, ...args) => worker.postMessage({ tipo, args });
   return {
     ajustar: (...args) => enviar('ajustar', ...args),

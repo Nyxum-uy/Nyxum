@@ -23,13 +23,25 @@ const PRUEBA = { calentamiento: 30, muestras: 60, maximo: 34, rapida: 3, muyLent
 // GPU, donde compilar lleva cientos de milisegundos) se le da un tiempo antes de tocarlo.
 const ESPERA_SIN_EXTENSION = 1000;
 
+// Cada cuántos refrescos de la pantalla se dibuja. El fondo se mueve lento: en el celular
+// alcanza con 30 cuadros por segundo (ahorra batería). En la compu se dibuja en cada
+// refresco hasta ~100 Hz; en pantallas más rápidas, uno de cada 2 o 3 (120 Hz → 60,
+// 144 → 72, 165 → 82, 240 → 80): dibujarlo 240 veces por segundo no se nota y le saca
+// placa de video al scroll, que sí va a todos los Hz de la pantalla.
+// Se cuentan refrescos (no milisegundos), así el ritmo queda parejo; los Hz de la pantalla
+// se miden mientras anda (cambian al pasar la ventana a otro monitor, o en ahorro de batería).
+// El movimiento se calcula con el tiempo real: va a la misma velocidad en cualquier pantalla.
+function cadaCuantosRefrescos(intervalo, tactil) {
+  return tactil ? Math.max(1, Math.round(1000 / 30 / intervalo)) : Math.max(1, Math.ceil(9.5 / intervalo));
+}
+
 /**
- * @param canvas        un <canvas> o un OffscreenCanvas
- * @param avisar        función que recibe 'listo', 'sin-webgl', 'lento' o 'perdido'
- * @param entreCuadros  ms mínimos entre dibujos (para no dibujar de más en pantallas de 120 Hz o en el celular)
+ * @param canvas  un <canvas> o un OffscreenCanvas
+ * @param avisar  función que recibe 'listo', 'sin-webgl', 'lento' o 'perdido'
+ * @param tactil  true en celulares y tablets: dibuja a 30 cuadros por segundo
  * @returns el control del dibujo, o null si no hay WebGL 2
  */
-export function crearDibujo(canvas, { avisar, entreCuadros }) {
+export function crearDibujo(canvas, { avisar, tactil }) {
   const gl = canvas.getContext('webgl2', {
     alpha: false,
     antialias: false,
@@ -57,6 +69,10 @@ export function crearDibujo(canvas, { avisar, entreCuadros }) {
   let activo = false;
   // El tamaño y el modo que pidió la página mientras el shader compilaba
   let lugarPendiente = null;
+  // Ritmo de la pantalla: los últimos intervalos entre refrescos
+  const intervalos = [];
+  let cadaCuantos = cadaCuantosRefrescos(1000 / 60, tactil);
+  let refrescos = 0;
 
   function dibujar() {
     gl.uniform1f(u.uTiempo, tiempo);
@@ -67,9 +83,10 @@ export function crearDibujo(canvas, { avisar, entreCuadros }) {
   function cuadro(ahora) {
     pedido = requestAnimationFrame(cuadro);
     medir(ahora - anterior);
+    medirPantalla(ahora - anterior);
     anterior = ahora;
-    // 4 ms de margen: a 120 Hz se dibuja un cuadro sí y uno no (60 por segundo)
-    if (ahora - ultimoDibujo < entreCuadros - 4) return;
+    if (++refrescos < cadaCuantos) return;
+    refrescos = 0;
     const paso = Math.min(ahora - ultimoDibujo, 100) / 1000;
     ultimoDibujo = ahora;
     tiempo += paso;
@@ -78,6 +95,16 @@ export function crearDibujo(canvas, { avisar, entreCuadros }) {
     mouse.x += (objetivo.x - mouse.x) * seguir;
     mouse.y += (objetivo.y - mouse.y) * seguir;
     dibujar();
+  }
+
+  function medirPantalla(intervalo) {
+    if (intervalo <= 0 || intervalo > 100) return; // saltos (pestaña oculta, tirón): no cuentan
+    intervalos.push(intervalo);
+    if (intervalos.length < 24) return;
+    // El promedio (los saltos largos ya se descartaron): si los cuadros llegan desparejos
+    // (uno corto, uno largo), la mediana engaña y el promedio no
+    cadaCuantos = cadaCuantosRefrescos(intervalos.reduce((a, b) => a + b, 0) / intervalos.length, tactil);
+    intervalos.length = 0;
   }
 
   // Con la pestaña en segundo plano no se dibuja (la página avisa con detener), así
@@ -104,6 +131,7 @@ export function crearDibujo(canvas, { avisar, entreCuadros }) {
   function seguirSiCorresponde() {
     if (pedido || !listo || !activo || terminado) return;
     anterior = ultimoDibujo = performance.now();
+    refrescos = cadaCuantos; // el primer cuadro se dibuja enseguida
     pedido = requestAnimationFrame(cuadro);
   }
 

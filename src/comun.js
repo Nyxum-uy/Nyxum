@@ -23,7 +23,6 @@ const REDUCIDO = '(prefers-reduced-motion: reduce)';
  *   movimiento  false en páginas de puro texto (la política de privacidad)
  */
 export function iniciarPagina({ movimiento = true } = {}) {
-  marcarLlegada();
   iniciarNav();
   if (!movimiento || window.matchMedia(REDUCIDO).matches) return;
 
@@ -35,6 +34,9 @@ export function iniciarPagina({ movimiento = true } = {}) {
   const caos = document.querySelector('.caos');
   caos?.classList.add('caos--animado');
   const cargado = import('./js/movimiento.js')
+    // Si venís de otra página, el movimiento (y después el fondo vivo) se arma cuando
+    // terminó la entrada: armarlo es trabajo pesado y, en medio de la transición, la traba
+    .then((modulo) => finDeLaEntrada().then(() => modulo))
     // Cargar las librerías y ponerlas en marcha van en dos tareas separadas,
     // para no trabar la página en una sola tarea larga
     .then(({ iniciarMovimiento }) => new Promise((listo) => setTimeout(() => listo(iniciarMovimiento()))))
@@ -44,17 +46,19 @@ export function iniciarPagina({ movimiento = true } = {}) {
 }
 
 /**
- * Si llegaste desde otra página del sitio, la navegación ya estaba en pantalla: no
- * vuelve a hacer su entrada (con la transición entre páginas, queda quieta en su lugar).
+ * Si llegaste desde otra página del sitio (la clase la pone src/llegada-interna.js antes
+ * del primer cuadro), está corriendo la transición entre páginas y la entrada del
+ * encabezado: esto espera a que termine la transición. Si no hay, sigue enseguida.
  */
-function marcarLlegada() {
-  try {
-    if (document.referrer && new URL(document.referrer).origin === window.location.origin) {
-      document.documentElement.classList.add('llegada-interna');
-    }
-  } catch {
-    // referrer con una forma rara: se hace la entrada como siempre
-  }
+function finDeLaEntrada() {
+  if (!document.documentElement.classList.contains('llegada-interna')) return Promise.resolve();
+  const transicion = document.getAnimations().filter((a) => /^(pagina-entra|-ua-view-transition)/.test(a.animationName ?? ''));
+  const esperar = Promise.all(transicion.map((a) => a.finished.catch(() => {})));
+  // Como mínimo lo que dura la subida (0,8 s) y nunca más de un segundo
+  return Promise.race([
+    Promise.all([esperar, new Promise((listo) => setTimeout(listo, 800))]),
+    new Promise((listo) => setTimeout(listo, 1000)),
+  ]);
 }
 
 // El fondo vivo de la cabecera (WebGL) llega último. Crear el contexto WebGL y compilar

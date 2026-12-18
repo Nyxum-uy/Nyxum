@@ -1,9 +1,16 @@
 /* =========================================================
-   Transición entre páginas (View Transitions entre documentos).
-   Al ir de una página a otra del sitio, la que se va se apaga
-   apenas desenfocándose y la nueva sube suave. La navegación
-   queda quieta en su lugar. En navegadores que no lo soportan,
-   se pasa de página como siempre. Con movimiento reducido, no hay transición.
+   Transición entre páginas (View Transitions entre documentos: Chrome, Edge,
+   Safari 18.2+). Al ir de una página a otra del sitio, la que se va se apaga
+   desenfocándose y la nueva sube suave. La navegación queda quieta en su lugar.
+
+   Chrome a veces saltea la transición (si el mouse se mueve justo mientras cambia
+   la página) y Firefox no la tiene: en esos casos el contenido hace la misma subida
+   por su cuenta (.sin-transicion), así no hay corte seco. Las clases las pone
+   src/llegada-interna.js antes del primer cuadro (y con .llegada-interna la
+   navegación no repite su entrada).
+
+   Mientras dura la entrada no se arma nada pesado (GSAP, el fondo vivo): comun.js
+   espera a que termine. Con movimiento reducido, no hay transición.
    ========================================================= */
 
 @media (prefers-reduced-motion: no-preference) {
@@ -16,10 +23,12 @@
     view-transition-name: nav;
   }
 
+  /* La que se va: se apaga desenfocándose */
   ::view-transition-old(root) {
     animation: pagina-sale 0.4s var(--ease-power3-out) both;
   }
 
+  /* La nueva sube y aparece */
   ::view-transition-new(root) {
     animation: pagina-entra 0.8s var(--ease-expo-out) both;
   }
@@ -27,6 +36,14 @@
   ::view-transition-group(nav) {
     animation-duration: 0.6s;
     animation-timing-function: var(--ease-expo-out);
+  }
+
+  /* Sin la transición del navegador, el contenido sube y aparece igual.
+     "backwards" y no "both": al terminar no queda ningún transform puesto en <main>
+     (uno que quedara rompería la sección fijada de "Del caos al nexo") */
+  .sin-transicion main,
+  .sin-transicion .pie {
+    animation: pagina-entra 0.8s var(--ease-expo-out) backwards;
   }
 }
 

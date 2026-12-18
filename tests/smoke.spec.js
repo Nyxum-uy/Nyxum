@@ -7,8 +7,13 @@ test('inicio: carga sin errores (ni de CSP), con fuentes propias y sin pedidos e
   const respuesta = await page.goto('/');
   expect(respuesta.status()).toBe(200);
 
-  await expect(page.locator('h1')).toContainText('Nyxum');
-  await expect(page.locator('h1')).toContainText('Lo repetitivo, resuelto.');
+  // El h1 dice qué hacemos (lo que se busca en Google); el logotipo y el eslogan van arriba
+  await expect(page.locator('h1')).toContainText('Automatizamos las tareas repetitivas');
+  await expect(page.locator('.hero__titulo')).toContainText('Nyxum');
+  await expect(page.locator('.hero__titulo')).toContainText('Lo repetitivo, resuelto.');
+  // El logotipo y el eslogan van con la letra de los títulos, aunque no sean el h1
+  await expect(page.locator('.wordmark')).toHaveCSS('font-family', /Bricolage Grotesque/);
+  await expect(page.locator('.hero__eslogan')).toHaveCSS('font-family', /Bricolage Grotesque/);
 
   const fuentes = await page.evaluate(async () => {
     await document.fonts.ready;
@@ -41,6 +46,7 @@ test('inicio: carga sin errores (ni de CSP), con fuentes propias y sin pedidos e
 // ni pedidos externos, nada se sale de la pantalla, y queda una captura de cada sección.
 for (const { ruta, nombre, titulo } of PAGINAS) {
   test(`${nombre}: se recorre entera sin errores ni desbordes`, async ({ page }, info) => {
+    test.setTimeout(90_000); // recorre despacio y saca una captura por sección
     const { errores, externos } = vigilar(page);
     const respuesta = await page.goto(ruta);
     expect(respuesta.status()).toBe(200);
@@ -66,7 +72,7 @@ for (const { ruta, nombre, titulo } of PAGINAS) {
 }
 
 test('política de privacidad: menciona la ley y tiene la navegación del sitio', async ({ page }) => {
-  await page.goto('/politica-de-privacidad.html');
+  await page.goto('/politica-de-privacidad/');
   await expect(page.getByText('Ley N.º 18.331')).toBeVisible();
   await expect(page.locator('.nav').getByRole('link', { name: /Nyxum/ })).toHaveAttribute('href', '/');
 });
@@ -76,7 +82,7 @@ test('página no encontrada: ofrece volver al inicio y no se indexa', async ({ p
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
   await page.locator('main').getByRole('link', { name: 'Ir al inicio' }).click();
   await expect(page).toHaveURL(/\/$/);
-  await expect(page.locator('h1')).toContainText('Nyxum');
+  await expect(page.locator('h1')).toContainText('Automatizamos las tareas repetitivas');
 });
 
 test('recursos fijos: favicon, robots.txt y mapa del sitio', async ({ request }) => {
@@ -89,9 +95,11 @@ test('recursos fijos: favicon, robots.txt y mapa del sitio', async ({ request })
   const mapa = await request.get('/sitemap.xml');
   expect(mapa.status()).toBe(200);
   const xml = await mapa.text();
-  for (const ruta of ['/', '/como-trabajamos/', '/que-automatizamos/', '/contacto/', '/politica-de-privacidad.html']) {
+  for (const { ruta } of PAGINAS.filter((p) => p.nombre !== '404')) {
     expect(xml).toContain(`${ruta}</loc>`);
   }
+  // Cada página con la fecha de su último cambio (AAAA-MM-DD)
+  expect(xml.match(/<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/g)).toHaveLength(PAGINAS.length - 1);
   expect(xml, 'la 404 no va en el mapa').not.toContain('404');
 });
 

@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { vigilar, recorrer, CAPTURAS, PAGINAS } from './utilidades.js';
+import { vigilar, recorrer, acercarse, CAPTURAS, PAGINAS } from './utilidades.js';
 
 /** Textos que quedaron transparentes o desenfocados (una entrada que no terminó). */
 const escondidos = (page) =>
@@ -38,13 +38,15 @@ test('los títulos se dividen en palabras sin perder su texto para lectores de p
   // momento no se vuelve a esconder): se baja como una persona, primero hasta que el
   // título está cerca y después hasta verlo
   await expect(titulo.locator('.palabra')).toHaveCount(0);
-  const arriba = await titulo.evaluate((el) => el.getBoundingClientRect().top + window.scrollY - window.innerHeight * 1.3);
-  await page.evaluate((y) => window.scrollTo(0, y), Math.round(arriba));
-  await page.waitForTimeout(800);
+  await acercarse(page, titulo);
+  await page.waitForTimeout(400);
   await titulo.scrollIntoViewIfNeeded();
   await expect(titulo.locator('.palabra').first()).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Una demo con tu problema, en 48 horas.' })).toBeVisible();
-  await expect(page.getByRole('heading', { level: 1 })).toHaveAccessibleName(/^Nyxum\s+Lo repetitivo, resuelto\.$/);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveAccessibleName('Automatizamos las tareas repetitivas que le roban horas a tu empresa.');
+  // El logotipo, con sus letras separadas para la entrada, se lee "Nyxum" de corrido
+  await expect(page.locator('.hero__titulo .wordmark')).toHaveAttribute('aria-hidden', 'true');
+  await expect(page.locator('.hero__titulo .solo-lectores')).toHaveText('Nyxum');
 });
 
 test('la demo en 48 horas: el reloj y la línea avanzan con el scroll', async ({ page }, info) => {
@@ -52,7 +54,7 @@ test('la demo en 48 horas: el reloj y la línea avanzan con el scroll', async ({
   await expect(page.locator('html')).toHaveClass(/con-movimiento/);
   const tramo = page.locator('[data-tramo]');
   const horas = tramo.locator('[data-tramo-horas]');
-  await tramo.scrollIntoViewIfNeeded();
+  await acercarse(page, tramo);
   await expect(tramo).toHaveClass(/tramo--animado/);
 
   // Con el tramo apenas asomando abajo, el reloj marca pocas horas
@@ -63,10 +65,16 @@ test('la demo en 48 horas: el reloj y la línea avanzan con el scroll', async ({
   const alPrincipio = Number(await horas.textContent());
   expect(alPrincipio).toBeLessThan(24);
 
-  // Más abajo llega a 48 y se enciende el final
-  await page.evaluate((y) => window.scrollTo(0, y), Math.round(top));
-  await page.waitForTimeout(1500);
-  await expect(horas).toHaveText('48');
+  // Más abajo llega a 48 y se enciende el final (termina cuando el pie del tramo pasa el
+  // 45 % de la pantalla: en el celular el tramo es más alto que en la compu)
+  // Se baja de a poco, como una persona (un salto de golpe deja posiciones viejas)
+  for (let i = 0; i < 40; i++) {
+    const pie = await tramo.evaluate((el) => el.getBoundingClientRect().bottom / window.innerHeight);
+    if (pie < 0.3) break;
+    await page.evaluate(() => window.scrollBy(0, window.innerHeight * 0.05));
+    await page.waitForTimeout(120);
+  }
+  await expect(horas).toHaveText('48', { timeout: 4000 });
   await expect(tramo).toHaveClass(/tramo--listo/);
   await tramo.screenshot({ path: `${CAPTURAS}/${info.project.name}-demo-48h.png` });
 });
@@ -75,6 +83,8 @@ test('cómo trabajamos: cada etapa se enciende al llegar a ella', async ({ page 
   await page.goto('/como-trabajamos/');
   await expect(page.locator('html')).toHaveClass(/con-movimiento/);
   const lista = page.locator('[data-proceso]');
+  // Se arma recién cuando la sección se acerca (en el celular queda más abajo)
+  await lista.scrollIntoViewIfNeeded();
   await expect(lista).toHaveClass(/proceso--animado/);
   const etapas = lista.locator('.etapa');
   await expect(etapas).toHaveCount(5);

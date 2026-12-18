@@ -115,6 +115,12 @@ function mover(item, items, seccion, cambiar, animar) {
   // Sin el "anclaje" del navegador: la compensación la hacemos acá, una sola vez
   const raiz = document.documentElement;
   raiz.style.overflowAnchor = 'none';
+  // Las secciones que todavía no se dibujaron (content-visibility) reservan un alto
+  // estimado. Si la compensación acerca una de las de arriba, se dibuja con su alto real
+  // y todo salta (Safari no corrige esos saltos solo). Se dibujan todas ahora, en la
+  // misma tarea: el cambio entra en la compensación y no se llega a ver.
+  // (ScrollTrigger recalcula después de cada desplegable: js/scroll.js)
+  raiz.classList.add('sin-diferir');
   cambiar();
 
   const corrimiento = resumen.getBoundingClientRect().top - resumenAntes;
@@ -270,6 +276,9 @@ function iniciarRecorrido(raiz) {
     parada.addEventListener('click', () => {
       detener();
       elegir(n);
+      // Safari no le da el foco a un botón al hacerle clic: sin esto, las flechas
+      // no responden después de tocar un paso
+      parada.focus({ preventScroll: true });
     });
     // Con el teclado: flechas, Inicio y Fin pasan de paso
     parada.addEventListener('keydown', (evento) => {

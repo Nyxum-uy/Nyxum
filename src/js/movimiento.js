@@ -17,6 +17,7 @@ import { iniciarMiniUIs } from './ui-mocks.js';
 import { iniciarDemo } from './demo.js';
 import { iniciarProceso } from './proceso.js';
 import { iniciarSeguridad } from './seguridad.js';
+import { iniciarNosotros } from './nosotros.js';
 import { iniciarInteracciones } from './interacciones.js';
 import { iniciarCursor } from './cursor.js';
 
@@ -45,6 +46,7 @@ export function iniciarMovimiento() {
     iniciarDemo(alAcercarse);
     iniciarProceso(alAcercarse);
     iniciarSeguridad(alAcercarse);
+    iniciarNosotros(alAcercarse);
     return () => {
       alAcercarse.dejar();
       deshacerCaos?.();

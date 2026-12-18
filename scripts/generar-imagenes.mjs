@@ -1,6 +1,7 @@
 // Genera las imágenes para compartir y para la pantalla de inicio del celular:
 //   public/og-nyxum.jpg          1200 × 630: la vista previa al compartir el link (WhatsApp, redes)
 //   public/apple-touch-icon.png  180 × 180: el ícono al guardar el sitio en un iPhone
+//   public/logo-nyxum.png        512 × 512: el logo para buscadores (datos estructurados)
 //
 // Se arman con HTML y CSS (las mismas fuentes, colores y grano del sitio) y se sacan
 // con el Chromium de Playwright. Nada de imágenes de stock.
@@ -100,11 +101,13 @@ const icono = `
 `;
 
 const navegador = await chromium.launch();
-for (const [archivo, html, ancho, alto] of [
+// [archivo, html, ancho, alto, escala]: el logo es el mismo ícono dibujado a más resolución
+for (const [archivo, html, ancho, alto, escala = 1] of [
   ['public/og-nyxum.jpg', og, 1200, 630],
   ['public/apple-touch-icon.png', icono, 180, 180],
+  ['public/logo-nyxum.png', icono, 180, 180, 512 / 180],
 ]) {
-  const pagina = await navegador.newPage({ viewport: { width: ancho, height: alto } });
+  const pagina = await navegador.newPage({ viewport: { width: ancho, height: alto }, deviceScaleFactor: escala });
   await pagina.setContent(`<!doctype html><html lang="es"><body>${html}</body></html>`);
   await pagina.evaluate(() => document.fonts.ready);
   // La vista previa va en JPEG: con el grano, un PNG pesa ~800 KB y WhatsApp puede no mostrarlo

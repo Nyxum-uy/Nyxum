@@ -280,3 +280,17 @@
 .planilla__nueva {
   background: rgb(205 176 242 / 0.08);
 }
+
+/* Link a la página de cada ejemplo, con más detalle */
+.celda__mas {
+  justify-self: start;
+  margin-top: var(--esp-2xs);
+  font-weight: var(--peso-texto-medio);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+}
+
+.celda__mas::after {
+  content: '\a0→';
+  content: '\a0→' / ''; /* la flecha es decorativa: el lector de pantalla no la lee */
+}

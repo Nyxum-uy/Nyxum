@@ -75,7 +75,8 @@ export function iniciarFormulario() {
     enviando(true);
 
     try {
-      const respuesta = await fetch('/', {
+      // A la raíz del sitio (Netlify recibe ahí los formularios); BASE_URL es "/" salvo en GitHub Pages
+      const respuesta = await fetch(import.meta.env.BASE_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
         body: new URLSearchParams(new FormData(formulario)).toString(),

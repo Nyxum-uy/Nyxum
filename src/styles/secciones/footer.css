@@ -53,6 +53,18 @@
   text-underline-offset: 0.2em;
 }
 
+/* Con el dedo: cada link con alto suficiente para tocarlo sin errarle (44 px, como pide Apple) */
+@media (pointer: coarse) {
+  .pie__lista {
+    gap: 0;
+  }
+
+  .pie__lista a {
+    display: inline-block;
+    padding-block: 0.6875rem;
+  }
+}
+
 /* Links a las páginas: sin subrayar hasta pasar el mouse */
 .pie__nav a {
   color: var(--texto-suave);

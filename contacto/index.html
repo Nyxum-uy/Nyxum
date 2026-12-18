@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Contacto · Nyxum*</title>
+    <title>Contacto: pedí tu demo de automatización sin costo · Nyxum*</title>
     <meta
       name="description"
       content="Contanos qué tarea te gustaría dejar de hacer. Te respondemos al mail y en 48 horas te mostramos una demo con tu problema, sin costo."
@@ -24,6 +24,28 @@
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="Nyxum*: lo repetitivo, resuelto." />
     <meta name="twitter:card" content="summary_large_image" />
+    <!-- parcial: datos-empresa -->
+    <!-- Ruta de la página, para buscadores -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Inicio",
+          "item": "__SITIO__/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Contacto",
+          "item": "__SITIO__/contacto/"
+        }
+      ]
+    }
+    </script>
     <script type="module" src="/src/paginas/contacto.js"></script>
   </head>
   <body data-pagina="contacto">
@@ -54,7 +76,7 @@
               data-formulario
             >
               <input type="hidden" name="form-name" value="contacto" />
-              <!-- Asunto del aviso que Netlify manda a somosnyxus.uy@gmail.com. El campo "email" de abajo
+              <!-- Asunto del aviso que Netlify manda a somosnyxum.uy@gmail.com. El campo "email" de abajo
                    queda como "Responder a": se contesta directo desde Gmail. -->
               <input type="hidden" name="subject" data-remove-prefix value="Nuevo mensaje desde la web de Nyxum" />
               <p class="trampa" aria-hidden="true">
@@ -88,14 +110,14 @@
               <div class="campo campo--casilla">
                 <label class="casilla">
                   <input type="checkbox" name="privacidad" value="acepto" required aria-describedby="error-privacidad" data-validar />
-                  <span>Leí y acepto la <a href="/politica-de-privacidad.html" target="_blank" rel="noopener">política de privacidad<span class="solo-lectores"> (se abre en otra pestaña)</span></a>.</span>
+                  <span>Leí y acepto la <a href="/politica-de-privacidad/" target="_blank" rel="noopener">política de privacidad<span class="solo-lectores"> (se abre en otra pestaña)</span></a>.</span>
                 </label>
                 <p class="campo__error" id="error-privacidad" hidden><span class="icono icono--alerta" aria-hidden="true"></span><span data-texto></span></p>
               </div>
 
               <p class="formulario__estado" role="alert" hidden data-estado>
                 <span class="icono icono--alerta" aria-hidden="true"></span>
-                <span>No pudimos enviar el mensaje. Probá de nuevo o escribinos a <a href="mailto:somosnyxus.uy@gmail.com">somosnyxus.uy@gmail.com</a>.</span>
+                <span>No pudimos enviar el mensaje. Probá de nuevo o escribinos a <a href="mailto:somosnyxum.uy@gmail.com">somosnyxum.uy@gmail.com</a>.</span>
               </p>
 
               <button class="boton boton--coral boton--grande formulario__enviar" type="submit"><span class="asterisco-icono formulario__giro" aria-hidden="true"></span><span class="boton__texto" data-boton-texto>Enviar mensaje</span></button>
@@ -121,8 +143,8 @@
             <div class="contacto__directo" data-revelar="bloque">
               <p>¿Preferís escribirnos directo?</p>
               <ul class="contacto__enlaces">
-                <li><a href="mailto:somosnyxus.uy@gmail.com"><span class="icono icono--mail" aria-hidden="true"></span>somosnyxus.uy@gmail.com</a></li>
-                <li><a href="https://www.instagram.com/nyxus_uy/" target="_blank" rel="noopener"><span class="icono icono--camara" aria-hidden="true"></span>@nyxus_uy<span class="solo-lectores"> en Instagram (se abre en otra pestaña)</span></a></li>
+                <li><a href="mailto:somosnyxum.uy@gmail.com"><span class="icono icono--mail" aria-hidden="true"></span>somosnyxum.uy@gmail.com</a></li>
+                <li><a href="https://www.instagram.com/nyxum_uy/" target="_blank" rel="noopener"><span class="icono icono--camara" aria-hidden="true"></span>@nyxum_uy<span class="solo-lectores"> en Instagram (se abre en otra pestaña)</span></a></li>
               </ul>
             </div>
           </aside>

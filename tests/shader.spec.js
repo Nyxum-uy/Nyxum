@@ -23,8 +23,12 @@ test('el fondo vivo espera al primer gesto, aparece en el hero y se muda a la ba
   const lienzo = page.locator('canvas.shader');
   await expect(lienzo).toHaveCount(1);
   await expect(page.locator('.hero__fondo > canvas.shader')).toHaveClass(/shader--listo/);
-  // Dibuja en otro hilo: no traba la página
-  expect(pedidos.some((url) => /shader-worker/.test(url)), 'el worker del fondo vivo').toBe(true);
+  // En Chrome y Edge dibuja en otro hilo, que no traba la página; en Firefox y Safari
+  // dibuja la página (js/hero-shader.js explica por qué)
+  const puedeEnWorker = await page.evaluate(
+    () => 'userAgentData' in navigator && 'transferControlToOffscreen' in HTMLCanvasElement.prototype,
+  );
+  expect(pedidos.some((url) => /shader-worker/.test(url)), 'el worker del fondo vivo').toBe(puedeEnWorker);
 
   // En el hero se dibuja a menos resolución que la pantalla (el degradado es difuso)
   const { ancho, anchoCss } = await lienzo.evaluate((c) => ({ ancho: c.width, anchoCss: c.clientWidth }));

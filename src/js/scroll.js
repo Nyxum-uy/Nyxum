@@ -98,16 +98,19 @@ function dibujarTodo() {
 }
 
 /**
- * Cuando una sección diferida se dibuja por primera vez, cambia de alto y corre lo que
- * está debajo. Se recalculan solo las animaciones que pueden haberse movido: las de esa
- * sección, las de más abajo y las que abarcan toda la página (el giro del logo). Lo de
- * arriba quedó en su lugar.
- * Recalcular todo (ScrollTrigger.refresh) deshace y rehace también la sección fijada:
- * en una compu lenta frenaba el scroll ~100 ms cada vez que aparecía una sección.
+ * Cuando una sección diferida se dibuja por primera vez, puede cambiar de alto y correr
+ * lo que está debajo: ScrollTrigger recalcula las posiciones (una vez, agrupando los cambios).
+ * Recalcular cuesta (en un celular modesto, cientos de ms), así que:
+ * - se espera a que la persona deje de scrollear, y si el alto de la página no cambió, no se hace;
+ * - se recalculan solo las animaciones que pueden haberse movido: las de esa sección, las de
+ *   más abajo y las que abarcan toda la página (el giro del logo). Lo de arriba quedó en su
+ *   lugar. Recalcular todo (ScrollTrigger.refresh) deshace y rehace también la sección fijada.
  */
 function recalcularAlDibujar() {
   const dibujadas = new WeakSet();
   const recienDibujadas = new Set();
+  const raiz = document.documentElement;
+  let altoMedido = raiz.scrollHeight;
   let espera;
 
   const elemento = (valor) => (typeof valor === 'string' ? document.querySelector(valor) : valor);
@@ -123,16 +126,30 @@ function recalcularAlDibujar() {
   };
 
   const recalcular = () => {
+    if (!recienDibujadas.size) return;
+    if (ScrollTrigger.isScrolling()) return; // lo retoma el fin del scroll
     const secciones = [...recienDibujadas];
     recienDibujadas.clear();
+    const alto = raiz.scrollHeight;
+    if (alto === altoMedido) return;
+    altoMedido = alto;
     ScrollTrigger.getAll()
       .filter((st) => sePuedeHaberMovido(st, secciones))
       .forEach((st) => st.refresh());
   };
+  const alTerminarScroll = () => {
+    clearTimeout(espera);
+    espera = setTimeout(recalcular, 150);
+  };
+  const alRecalcular = () => { altoMedido = raiz.scrollHeight; };
 
   const alCambiar = (evento) => {
     if (evento.skipped || dibujadas.has(evento.target)) return;
     dibujadas.add(evento.target);
+    // Con "sin-diferir" se dibujaron todas juntas a propósito, y quien lo pidió recalcula
+    // (dibujarTodo, o el desplegable del índice): otro recálculo al terminar el scroll
+    // caería justo cuando la persona va a tocar algo, y en Safari mueve la página.
+    if (raiz.classList.contains('sin-diferir')) return;
     recienDibujadas.add(evento.target);
     clearTimeout(espera);
     espera = setTimeout(recalcular, 200);
@@ -140,9 +157,13 @@ function recalcularAlDibujar() {
 
   const secciones = document.querySelectorAll('.diferida');
   secciones.forEach((s) => s.addEventListener('contentvisibilityautostatechange', alCambiar));
+  ScrollTrigger.addEventListener('scrollEnd', alTerminarScroll);
+  ScrollTrigger.addEventListener('refresh', alRecalcular);
   return () => {
     clearTimeout(espera);
     secciones.forEach((s) => s.removeEventListener('contentvisibilityautostatechange', alCambiar));
+    ScrollTrigger.removeEventListener('scrollEnd', alTerminarScroll);
+    ScrollTrigger.removeEventListener('refresh', alRecalcular);
   };
 }
 

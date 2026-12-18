@@ -12,7 +12,7 @@ self.onmessage = ({ data }) => {
   if (data.tipo === 'iniciar') {
     // Sin requestAnimationFrame en el worker (navegadores viejos) dibuja la página
     if (typeof self.requestAnimationFrame !== 'function') return avisar('sin-worker');
-    dibujo = crearDibujo(data.canvas, { avisar, entreCuadros: data.entreCuadros });
+    dibujo = crearDibujo(data.canvas, { avisar, tactil: data.tactil });
     // Sin WebGL desde un worker (pero quizá sí en la página): que pruebe la página
     if (!dibujo) avisar('sin-worker');
     return;

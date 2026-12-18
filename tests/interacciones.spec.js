@@ -134,7 +134,7 @@ test.describe('con mouse', () => {
     expect(debajo.y).toBeGreaterThan(delLink.y);
 
     // Pasar el mouse por otro link lo lleva hasta ahí; al salir, vuelve a la página actual
-    const otro = page.locator('.nav__links a[href="/contacto/"]');
+    const otro = page.locator('.nav__links a[href="/nosotros/"]');
     await otro.hover();
     await page.waitForTimeout(1200);
     expect(Math.abs((await centro(indicador)).x - (await centro(otro)).x)).toBeLessThan(2);

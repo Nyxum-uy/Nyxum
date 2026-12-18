@@ -9,17 +9,20 @@ El brief completo y las fases de trabajo están en [CLAUDE.md](CLAUDE.md).
 |---|---|---|
 | `/` | `index.html` | Hero, del caos al nexo, manifiesto, la demo en 48 horas, "Cómo trabajamos" y "Qué automatizamos" en corto (se abren ahí mismo, con una animación que se maneja), para quién, seguridad (con una escena animada por compromiso), banda |
 | `/como-trabajamos/` | `como-trabajamos/index.html` | Las 4 tarjetas, el proceso paso a paso (con la demo) y preguntas frecuentes |
-| `/que-automatizamos/` | `que-automatizamos/index.html` | Cinta de tareas y los 4 ejemplos con sus mini-interfaces |
+| `/que-automatizamos/` | `que-automatizamos/index.html` | Cinta de tareas y los 4 ejemplos con sus mini-interfaces (cada uno lleva a su página) |
+| `/que-automatizamos/reservas-y-turnos/` y las otras 3 | `que-automatizamos/<servicio>/index.html` | Una página por servicio (reservas y turnos, reportes automáticos, mails y mensajes, planillas y stock): la mini-interfaz, el problema, cómo lo resolvemos, preguntas frecuentes y links a las otras. Comparten `src/paginas/servicio.js` |
+| `/nosotros/` | `nosotros/index.html` | Quiénes somos: el nombre, cómo pensamos y las personas (link en el footer) |
 | `/contacto/` | `contacto/index.html` | Formulario (Netlify Forms) y qué pasa después |
-| `/politica-de-privacidad.html` | `politica-de-privacidad.html` | Política de privacidad |
+| `/politica-de-privacidad/` | `politica-de-privacidad/index.html` | Política de privacidad (la dirección vieja, `.html`, redirige acá) |
 | (cualquier otra) | `404.html` | Página no encontrada (Netlify la muestra sola) |
 
 La navegación, el footer y el cierre ("Contanos qué te frena") son iguales en todas: están una sola vez
 en `src/parciales/` y Vite los pega en cada página al armar (`<!-- parcial: nav -->` en el HTML).
 El link de la página en la que estás queda marcado solo (`aria-current`).
 
-Para sumar una página: crear su HTML (copiando una interior), su entrada en `src/paginas/`, y agregarla
-a `PAGINAS` (y a `EN_EL_MAPA` si va en el mapa del sitio) en `vite.config.js`.
+Para sumar una página: crear su HTML (copiando una interior, con su `<!-- parcial: datos-empresa -->`), su entrada
+en `src/paginas/`, y agregarla a `PAGINAS` en `vite.config.js` (entra sola al mapa del sitio, con la fecha de su
+último commit).
 
 ## Requisitos
 
@@ -29,13 +32,14 @@ a `PAGINAS` (y a `EN_EL_MAPA` si va en el mapa del sitio) en `vite.config.js`.
 
 ```bash
 npm install                       # instalar dependencias (la primera vez)
-npx playwright install chromium   # navegador para las pruebas (la primera vez)
+npx playwright install chromium webkit firefox   # navegadores para las pruebas (la primera vez)
 
 npm run dev       # servidor local con recarga en vivo → http://localhost:5173
 npm run build     # genera el sitio final en dist/
 npm run preview   # sirve dist/ para verlo como va a quedar publicado
 npm run go-live   # rearma dist/ cada vez que guardás, para verlo con "Go Live" (ver abajo)
-npm test          # pruebas con Playwright (desktop 1440px y mobile 390px)
+npm test          # pruebas con Playwright en compu y celulares (ver abajo)
+npm run test:fluidez  # mide los cuadros por segundo al recorrer cada página (de a una, tarda ~5 min)
 npm run grano     # regenera src/assets/grano.png (textura de grano del hero)
 npm run imagenes  # regenera la vista previa para compartir y el ícono para iPhone (public/)
 ```
@@ -44,6 +48,21 @@ npm run imagenes  # regenera la vista previa para compartir y el ícono para iPh
 así las pruebas detectan cualquier cosa que la CSP bloquearía en producción.
 
 Las pruebas guardan capturas en `capturas/` para revisarlas (esa carpeta no se sube al repo).
+
+**Dónde se prueba** (`playwright.config.js`): Chrome/Edge, Safari y Firefox en compu (1440 px), iPhone 15,
+iPhone SE, Android (Pixel 7) y un Android angosto (320 px). Además, notebook de Windows (1366), MacBook Air (1280),
+monitor (1920), tablet y celulares acostados. Para correr uno solo: `npx playwright test --project=iphone`.
+En Android la prueba de fluidez frena el procesador 4 veces, para parecerse a un celular de gama media.
+Las pruebas arman el sitio en `dist-pruebas/`, así se pueden correr con `npm run go-live` abierto.
+
+- **`windows`**: laptop con Windows típica (1920 × 1080 con el zoom del sistema en 125%), con las barras de
+  scroll ocupando lugar, la ruedita de a saltos de 100 px y el zoom en 150% (`tests/windows.spec.js`).
+- **`github-pages`** y **`github-pages-iphone`**: el sitio armado para `/Nyxum/`, como lo publica el workflow,
+  en `dist-pruebas-pages/` (puerto 4174): links, estilos, fuentes y páginas (`tests/github-pages.spec.js`).
+- **Pantallas de 120, 144 y 240 Hz** (`tests/alta-frecuencia.spec.js`, va con `npm run test:fluidez`): compara el
+  sitio a 60 Hz con un Chrome sin límite de cuadros; el scroll, la cinta y el fondo se tienen que mover igual.
+- **Firefox** no arranca en macOS 27 (falla el Firefox de Playwright, no el sitio): en la Mac se saltea.
+  En Windows sí anda: `npx playwright test --project=desktop-firefox`.
 
 Funciona igual en Windows y en Mac. El MCP de Playwright para Claude Code (`.mcp.json`) se arranca con
 `node` desde `node_modules`, así no depende de `cmd` (Windows) ni de la terminal de Mac: solo hace falta `npm install`.
@@ -65,13 +84,14 @@ Si cambia `vite.config.js` (por ejemplo, al sumar una página), hay que cortar `
 ## Estructura
 
 ```
-index.html, como-trabajamos/, que-automatizamos/, contacto/, politica-de-privacidad.html, 404.html
+index.html, como-trabajamos/, que-automatizamos/ (y una carpeta por servicio), nosotros/, contacto/,
+politica-de-privacidad/, 404.html
 netlify.toml                build y cabeceras de seguridad
 vite.config.js              lista de páginas, parciales, mapa del sitio y robots.txt
 src/
   comun.js                  lo de todas las páginas: fuentes, estilos base, navegación y arranque del movimiento
   paginas/*.js              entrada de cada página: suma los estilos y el JS de sus secciones
-  parciales/                navegación, footer y cierre, compartidos
+  parciales/                navegación, footer, cierre y datos-empresa (datos estructurados para buscadores), compartidos
   styles/tokens.css         colores, tipografía, espacios y movimiento
   styles/base.css           reset y estilos globales
   styles/componentes.css    botones, vidrio, borde degradé, mini-interfaces
@@ -95,18 +115,43 @@ src/
   js/cursor.js              el cursor con el asterisco (solo con mouse y con movimiento; en los campos vuelve el de siempre)
   js/al-acercarse.js        arma cada sección recién cuando se está por ver
   js/hero-shader.js         fondo vivo del hero, de las cabeceras y de la banda (WebGL 2); arranca con el primer gesto y se retira solo si el equipo no da
-  js/shader-worker.js       el fondo vivo se dibuja en otro hilo (un worker): no traba el scroll ni el cursor
-  js/shader-dibujo.js       el dibujo en sí (lo usa el worker, o la página si el navegador no deja dibujar desde un worker)
+  js/shader-worker.js       en Chrome y Edge el fondo vivo se dibuja en otro hilo (un worker): no traba el scroll ni el cursor
+  js/shader-dibujo.js       el dibujo en sí (lo usa el worker, o la página en Firefox y Safari)
   shaders/degradado.*       el shader del degradado de marca (modo hero y modo banda; cada página con su color al frente)
   assets/asterisco.svg      el asterisco de 8 puntas
   assets/iconos/            íconos de línea propios
   assets/grano.png          textura de grano (generada por scripts/generar-grano.mjs)
-public/                     favicon, ícono para iPhone y vista previa para compartir
+public/                     favicon, ícono para iPhone, logo para buscadores (512 px) y vista previa para compartir
 scripts/                    scripts de apoyo
 tests/                      pruebas de Playwright
 ```
 
 `sitemap.xml` y `robots.txt` no están en el repo: los genera el build con la dirección del sitio.
+
+## Publicación en GitHub Pages (la de ahora)
+
+El sitio está en **https://nyxum-uy.github.io/Nyxum/**. GitHub Pages no sabe armar el sitio: si publica los
+archivos del repo tal cual, sale sin estilos ni animaciones. Por eso lo publica un workflow
+(`.github/workflows/github-pages.yml`): cada vez que se sube algo a `main`, arma el sitio con Vite y publica `dist/`.
+Se puede seguir en la pestaña **Actions** del repo (tarda un par de minutos).
+
+**La primera vez:** en el repo, *Settings → Pages → Build and deployment → Source*: elegir **GitHub Actions**
+(si queda en "Deploy from a branch", sigue mostrando los archivos sin armar).
+
+Como el sitio vive en la carpeta `/Nyxum/`, el workflow le pasa a Vite `BASE=/Nyxum/` y Vite se la agrega a
+scripts, estilos, fuentes e imágenes; `vite.config.js` se la agrega a los links entre páginas. En la compu y en
+Netlify, `BASE` no se usa y todo queda en la raíz, como siempre.
+
+**Lo que no anda en GitHub Pages:**
+
+- **El formulario de contacto no envía.** Usa Netlify Forms, que solo funciona en Netlify. En GitHub Pages, al
+  enviar aparece el aviso de error con el mail para escribir directo. Para que funcione hay que pasarse a Netlify
+  o sumar otro servicio de formularios.
+- **Sin cabeceras de seguridad** (la Content-Security-Policy y las demás de `netlify.toml`): GitHub Pages no deja
+  configurarlas.
+- **`robots.txt` no cuenta:** Google solo lo lee en la raíz del dominio (`nyxum-uy.github.io/robots.txt`), no en
+  `/Nyxum/`. El mapa del sitio igual se puede mandar a mano en Search Console:
+  `https://nyxum-uy.github.io/Nyxum/sitemap.xml`.
 
 ## Publicación en Netlify
 
@@ -121,9 +166,9 @@ No hay claves ni datos sensibles en el código; Netlify no necesita ninguna vari
    la versión de Node la toma de `.nvmrc`. Tocar **Deploy**.
 3. **Formulario:** en *Forms*, tocar **Enable form detection** (en los sitios nuevos viene apagado)
    y volver a publicar (*Deploys → Trigger deploy*).
-4. **Que cada mensaje llegue a somosnyxus.uy@gmail.com:** en *Forms → Submission notifications* tocar
+4. **Que cada mensaje llegue a somosnyxum.uy@gmail.com:** en *Forms → Submission notifications* tocar
    **Add notification → Email notification**, elegir el evento *New form submission*, poner
-   somosnyxus.uy@gmail.com y el formulario *contacto*, y guardar.
+   somosnyxum.uy@gmail.com y el formulario *contacto*, y guardar.
    - Si esa cuenta de Gmail no es la que se usa para entrar a Netlify, Netlify le manda un mail de confirmación:
      hay que abrirlo y confirmar (hasta entonces no llega ningún aviso). Mirar también en *Spam*.
    - Los avisos llegan desde formresponses@netlify.com con el asunto "Nuevo mensaje desde la web de Nyxum"
@@ -140,5 +185,29 @@ No hay claves ni datos sensibles en el código; Netlify no necesita ninguna vari
 - Revisar la política de privacidad con alguien que sepa y completar los `[datos pendientes]`.
 - Mirar la vista previa del link pegándolo en un chat de WhatsApp.
 
-La imagen de la vista previa (`public/og-nyxum.jpg`) y el ícono para iPhone (`public/apple-touch-icon.png`)
-se generan con `npm run imagenes`; hay que volver a correrlo solo si cambia el logo o el eslogan.
+La imagen de la vista previa (`public/og-nyxum.jpg`), el ícono para iPhone (`public/apple-touch-icon.png`) y el logo
+para buscadores (`public/logo-nyxum.png`) se generan con `npm run imagenes`; hay que volver a correrlo solo si cambia el logo o el eslogan.
+
+## Buscadores (SEO)
+
+Lo técnico ya está resuelto en el código: título y descripción propios en cada página, canonical, Open Graph,
+`sitemap.xml` con fechas, `robots.txt`, datos estructurados (la empresa y el sitio en todas las páginas, la ruta
+de cada página, cada servicio y las preguntas frecuentes) y una página por servicio con texto propio.
+
+Las pruebas revisan que los datos estructurados sean JSON válido y que las preguntas frecuentes declaradas sean
+las mismas que se ven: **si cambian una pregunta en la página, cambiarla también en el bloque `ld+json` de arriba**.
+
+**Pendiente (no se resuelve con código):**
+
+- [ ] **Dominio propio antes de difundir**, idealmente `.uy`, configurado como dominio principal en Netlify.
+      Mudarse después obliga a Google a volver a aprender todas las direcciones.
+- [ ] **Google Search Console** (y Bing Webmaster Tools): verificar el dominio y mandar `/sitemap.xml`.
+      A las semanas, mirar en *Rendimiento* qué buscó la gente que llegó, y ajustar títulos y textos con eso.
+- [ ] **Perfil de Empresa de Google**, como "empresa de zona de servicio" (sin mostrar dirección), con el mismo
+      nombre, web y mail del sitio. Es lo que más pesa para búsquedas como "automatización Montevideo".
+- [ ] **Confirmar las herramientas** que nombran las páginas de servicio (Google Calendar, Excel, Google Sheets,
+      WhatsApp): solo tienen que quedar las que de verdad usamos. Están marcadas con `CONFIRMAR` en cada HTML.
+- [ ] **Completar `/nosotros/`**: apellido, rol y una frase de cada uno (`[dato pendiente]`).
+- [ ] **Caso real** (La Cocina de Pedro, si da permiso): una página con el problema, la solución y el resultado
+      es el mejor contenido que puede tener el sitio.
+
