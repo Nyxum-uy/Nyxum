@@ -4,6 +4,7 @@ node_modules/
 # Build
 dist/
 dist-pruebas/
+dist-pruebas-pages/
 
 # Variables de entorno y secretos (nunca se suben)
 .env

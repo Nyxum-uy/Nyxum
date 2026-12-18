@@ -118,9 +118,9 @@ export function iniciarShader() {
     if (intervalo <= 0 || intervalo > 100) return; // saltos (pestaña oculta, tirón): no cuentan
     intervalos.push(intervalo);
     if (intervalos.length < 24) return;
-    // La mediana: un cuadro lento suelto no cambia el ritmo
-    intervalos.sort((a, b) => a - b);
-    cadaCuantos = cadaCuantosRefrescos(intervalos[intervalos.length >> 1]);
+    // El promedio (los saltos largos ya se descartaron): si los cuadros llegan desparejos
+    // (uno corto, uno largo), la mediana engaña y el promedio no
+    cadaCuantos = cadaCuantosRefrescos(intervalos.reduce((a, b) => a + b, 0) / intervalos.length);
     intervalos.length = 0;
   }
 

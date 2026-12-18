@@ -54,8 +54,8 @@ export function iniciarCinta() {
 
   window.addEventListener(
     'scroll',
-    () => {
-      const ahora = performance.now();
+    (evento) => {
+      const ahora = evento.timeStamp; // cuándo pasó (no cuándo se atendió el aviso)
       const y = window.scrollY;
       // Velocidad del scroll (px por cuadro de 60 Hz), sin importar cada cuánto llegan
       // los avisos: a más Hz llegan más seguido y cada uno trae menos movimiento

@@ -55,6 +55,15 @@ monitor (1920), tablet y celulares acostados. Para correr uno solo: `npx playwri
 En Android la prueba de fluidez frena el procesador 4 veces, para parecerse a un celular de gama media.
 Las pruebas arman el sitio en `dist-pruebas/`, así se pueden correr con `npm run go-live` abierto.
 
+- **`windows`**: laptop con Windows típica (1920 × 1080 con el zoom del sistema en 125%), con las barras de
+  scroll ocupando lugar, la ruedita de a saltos de 100 px y el zoom en 150% (`tests/windows.spec.js`).
+- **`github-pages`** y **`github-pages-iphone`**: el sitio armado para `/Nyxum/`, como lo publica el workflow,
+  en `dist-pruebas-pages/` (puerto 4174): links, estilos, fuentes y páginas (`tests/github-pages.spec.js`).
+- **Pantallas de 120, 144 y 240 Hz** (`tests/alta-frecuencia.spec.js`, va con `npm run test:fluidez`): compara el
+  sitio a 60 Hz con un Chrome sin límite de cuadros; el scroll, la cinta y el fondo se tienen que mover igual.
+- **Firefox** no arranca en macOS 27 (falla el Firefox de Playwright, no el sitio): en la Mac se saltea.
+  En Windows sí anda: `npx playwright test --project=desktop-firefox`.
+
 Funciona igual en Windows y en Mac. El MCP de Playwright para Claude Code (`.mcp.json`) se arranca con
 `node` desde `node_modules`, así no depende de `cmd` (Windows) ni de la terminal de Mac: solo hace falta `npm install`.
 
