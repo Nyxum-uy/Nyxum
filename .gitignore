@@ -10,6 +10,9 @@ dist-pruebas-pages/
 .env
 .env.*
 *.local
+# La configuración del formulario con la clave de Brevo (el modelo, brevo.ejemplo.php, sí va)
+brevo.php
+nyxum-privado/
 
 # Netlify
 .netlify/

@@ -67,18 +67,15 @@
       <section class="contacto seccion" id="formulario" aria-label="Formulario de contacto">
         <div class="contenedor contacto__grid">
           <div class="contacto__principal">
+            <!-- Lo recibe public/api/contacto.php (en Bluehost), que manda con Brevo el aviso a
+                 somosnyxum.uy@gmail.com y la confirmación a quien escribió -->
             <form
               class="formulario"
               name="contacto"
               method="POST"
-              data-netlify="true"
-              netlify-honeypot="bot-field"
+              action="/api/contacto.php"
               data-formulario
             >
-              <input type="hidden" name="form-name" value="contacto" />
-              <!-- Asunto del aviso que Netlify manda a somosnyxum.uy@gmail.com. El campo "email" de abajo
-                   queda como "Responder a": se contesta directo desde Gmail. -->
-              <input type="hidden" name="subject" data-remove-prefix value="Nuevo mensaje desde la web de Nyxum" />
               <p class="trampa" aria-hidden="true">
                 <label>No completes este campo: <input name="bot-field" tabindex="-1" autocomplete="off" /></label>
               </p>
@@ -118,7 +115,7 @@
             <div class="exito borde-degradado" tabindex="-1" hidden data-exito>
               <span class="asterisco-icono" aria-hidden="true"></span>
               <p class="exito__titulo">Mensaje enviado.</p>
-              <p class="exito__texto">Te respondemos a tu mail para arrancar con tu demo.</p>
+              <p class="exito__texto">Te mandamos un mail de confirmación. En un par de horas te escribimos para arrancar con tu demo.</p>
             </div>
           </div>
 

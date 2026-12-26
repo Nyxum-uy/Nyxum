@@ -1,4 +1,5 @@
-// Formulario de contacto (Netlify Forms): validación en el cliente y envío con fetch.
+// Formulario de contacto: validación en el cliente y envío con fetch a public/api/contacto.php
+// (en Bluehost), que manda los mails con Brevo y responde { ok: true } si salió bien.
 // Sin JavaScript el formulario igual funciona con la validación nativa del navegador.
 
 const MAIL_VALIDO = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -72,13 +73,14 @@ export function iniciarFormulario() {
     enviando(true);
 
     try {
-      // A la raíz del sitio (Netlify recibe ahí los formularios); BASE_URL es "/" salvo en GitHub Pages
-      const respuesta = await fetch(import.meta.env.BASE_URL, {
+      // BASE_URL es "/" salvo en GitHub Pages (que no corre PHP: ahí sale el aviso de error)
+      const respuesta = await fetch(`${import.meta.env.BASE_URL}api/contacto.php`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded', Accept: 'application/json' },
         body: new URLSearchParams(new FormData(formulario)).toString(),
       });
-      if (!respuesta.ok) throw new Error(`Respuesta ${respuesta.status}`);
+      const resultado = await respuesta.json().catch(() => null);
+      if (!respuesta.ok || resultado?.ok !== true) throw new Error(`Respuesta ${respuesta.status}`);
 
       formulario.hidden = true;
       exito.hidden = false;
