@@ -13,7 +13,6 @@ El brief completo y las fases de trabajo están en [CLAUDE.md](CLAUDE.md).
 | `/que-automatizamos/reservas-y-turnos/` y las otras 3 | `que-automatizamos/<servicio>/index.html` | Una página por servicio (reservas y turnos, reportes automáticos, mails y mensajes, planillas y stock): la mini-interfaz, el problema, cómo lo resolvemos, preguntas frecuentes y links a las otras. Comparten `src/paginas/servicio.js` |
 | `/nosotros/` | `nosotros/index.html` | Quiénes somos: el nombre, cómo pensamos y las personas (link en el footer) |
 | `/contacto/` | `contacto/index.html` | Formulario (Netlify Forms) y qué pasa después |
-| `/politica-de-privacidad/` | `politica-de-privacidad/index.html` | Política de privacidad (la dirección vieja, `.html`, redirige acá) |
 | (cualquier otra) | `404.html` | Página no encontrada (Netlify la muestra sola) |
 
 La navegación, el footer y el cierre ("Contanos qué te frena") son iguales en todas: están una sola vez
@@ -85,7 +84,7 @@ Si cambia `vite.config.js` (por ejemplo, al sumar una página), hay que cortar `
 
 ```
 index.html, como-trabajamos/, que-automatizamos/ (y una carpeta por servicio), nosotros/, contacto/,
-politica-de-privacidad/, 404.html
+404.html
 netlify.toml                build y cabeceras de seguridad
 vite.config.js              lista de páginas, parciales, mapa del sitio y robots.txt
 src/
@@ -182,7 +181,6 @@ No hay claves ni datos sensibles en el código; Netlify no necesita ninguna vari
 
 **Antes de difundir el link:**
 
-- Revisar la política de privacidad con alguien que sepa y completar los `[datos pendientes]`.
 - Mirar la vista previa del link pegándolo en un chat de WhatsApp.
 
 La imagen de la vista previa (`public/og-nyxum.jpg`), el ícono para iPhone (`public/apple-touch-icon.png`) y el logo

@@ -71,12 +71,6 @@ for (const { ruta, nombre, titulo } of PAGINAS) {
   });
 }
 
-test('política de privacidad: menciona la ley y tiene la navegación del sitio', async ({ page }) => {
-  await page.goto('/politica-de-privacidad/');
-  await expect(page.getByText('Ley N.º 18.331')).toBeVisible();
-  await expect(page.locator('.nav').getByRole('link', { name: /Nyxum/ })).toHaveAttribute('href', '/');
-});
-
 test('página no encontrada: ofrece volver al inicio y no se indexa', async ({ page }) => {
   await page.goto('/404.html');
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);

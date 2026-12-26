@@ -14,7 +14,6 @@ export const PAGINAS = [
   { ruta: '/que-automatizamos/planillas-y-stock/', nombre: 'planillas-y-stock', titulo: /Planillas\s*y\s*stock\s*automáticos/ },
   { ruta: '/nosotros/', nombre: 'nosotros', titulo: /Quiénes\s*somos/ },
   { ruta: '/contacto/', nombre: 'contacto', titulo: /Contanos\s*qué\s*te\s*frena/ },
-  { ruta: '/politica-de-privacidad/', nombre: 'privacidad', titulo: /Política de privacidad/ },
   { ruta: '/404.html', nombre: '404', titulo: /Esta página no existe/ },
 ];
 

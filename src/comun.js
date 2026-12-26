@@ -20,7 +20,7 @@ const REDUCIDO = '(prefers-reduced-motion: reduce)';
 /**
  * Arranca la página. La navegación va siempre; el movimiento (GSAP, ScrollTrigger,
  * SplitText y Lenis) y el fondo vivo, solo si la persona no pidió reducir el movimiento.
- *   movimiento  false en páginas de puro texto (la política de privacidad)
+ *   movimiento  false en páginas de puro texto (hoy ninguna)
  */
 export function iniciarPagina({ movimiento = true } = {}) {
   iniciarNav();

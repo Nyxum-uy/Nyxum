@@ -23,7 +23,6 @@ const PAGINAS = {
   'planillas-y-stock': 'que-automatizamos/planillas-y-stock/index.html',
   nosotros: 'nosotros/index.html',
   contacto: 'contacto/index.html',
-  privacidad: 'politica-de-privacidad/index.html',
   'no-encontrada': '404.html',
 };
 

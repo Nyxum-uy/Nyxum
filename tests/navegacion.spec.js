@@ -26,11 +26,8 @@ test('en ninguna página hay anclas (#) sin destino ni links internos rotos', as
         expect(href).toBe('mailto:somosnyxum.uy@gmail.com');
       } else if (href.startsWith('https://')) {
         // No salimos a internet en las pruebas: solo se revisa que sea uno de los conocidos
-        // (Instagram de Nyxum y, en la política de privacidad, la URCDP)
-        expect([
-          'https://www.instagram.com/nyxum_uy/',
-          'https://www.gub.uy/unidad-reguladora-control-datos-personales/',
-        ]).toContain(href);
+        // (el Instagram de Nyxum)
+        expect(['https://www.instagram.com/nyxum_uy/']).toContain(href);
       } else {
         const [camino, ancla] = href.split('#');
         expect((await request.get(camino)).status(), `link roto: ${href} (en ${ruta})`).toBe(200);

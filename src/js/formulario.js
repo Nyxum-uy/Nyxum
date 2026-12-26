@@ -8,13 +8,10 @@ const MENSAJES = {
   email: (valor) =>
     valor ? 'Escribí un mail válido, por ejemplo nombre@empresa.com.' : 'Escribí tu mail.',
   mensaje: () => 'Contanos qué tarea te gustaría dejar de hacer.',
-  privacidad: () => 'Para enviar, aceptá la política de privacidad.',
 };
 
 /** Devuelve el mensaje de error del campo, o '' si está bien. */
 function validar(campo) {
-  if (campo.type === 'checkbox') return campo.checked ? '' : MENSAJES[campo.name]();
-
   const valor = campo.value.trim();
   if (campo.name === 'email' && (!valor || !MAIL_VALIDO.test(valor))) return MENSAJES.email(valor);
   if (!valor) return MENSAJES[campo.name]();

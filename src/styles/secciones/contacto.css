@@ -146,35 +146,6 @@ textarea.campo__control {
   color: var(--coral);
 }
 
-/* Casilla de aceptación */
-.campo--casilla {
-  gap: 0.4rem;
-}
-
-.casilla {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.7rem;
-  font-size: var(--texto-s);
-  color: var(--texto-suave);
-  cursor: pointer;
-}
-
-.casilla input {
-  /* 24 px: se puede tocar con el dedo sin errarle */
-  width: 1.5rem;
-  height: 1.5rem;
-  margin-top: 0;
-  flex-shrink: 0;
-  accent-color: var(--coral);
-  cursor: pointer;
-}
-
-.casilla a {
-  color: var(--blanco);
-  text-underline-offset: 0.2em;
-}
-
 /* Trampa para bots: fuera de la vista y de la navegación por teclado */
 .trampa {
   position: absolute;
@@ -224,11 +195,6 @@ textarea.campo__control {
     animation: estado-aparece 0.9s var(--ease-expo-out) backwards;
   }
 
-  /* La casilla, al marcarla, late una vez */
-  .casilla input:checked {
-    animation: casilla-late 0.5s var(--ease-expo-out);
-  }
-
   /* El asterisco del éxito entra girando */
   .exito:not([hidden]) .asterisco-icono {
     animation: exito-asterisco 1.4s var(--ease-expo-out) 0.1s backwards;
@@ -249,12 +215,6 @@ textarea.campo__control {
   60% { transform: translateX(-3px); }
   80% { transform: translateX(2px); }
   100% { transform: translateX(0); }
-}
-
-@keyframes casilla-late {
-  40% {
-    scale: 1.2;
-  }
 }
 
 @keyframes exito-asterisco {

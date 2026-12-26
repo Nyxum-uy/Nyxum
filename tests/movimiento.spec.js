@@ -15,7 +15,7 @@ const escondidos = (page) =>
       .map((el) => `${el.tagName.toLowerCase()}.${el.className}: "${el.textContent.trim().slice(0, 40)}"`),
   );
 
-for (const { ruta, nombre } of PAGINAS.filter((p) => p.nombre !== 'privacidad')) {
+for (const { ruta, nombre } of PAGINAS) {
   test(`${nombre}: el movimiento se activa y, al recorrerla, ningún texto queda escondido`, async ({ page }) => {
     const { errores } = vigilar(page);
     await page.goto(ruta);

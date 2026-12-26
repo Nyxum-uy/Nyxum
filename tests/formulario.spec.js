@@ -18,7 +18,6 @@ async function completar(page, { mail = 'nombre@empresa.com' } = {}) {
   await form.getByLabel('Nombre').fill('Ana');
   await form.getByLabel('Mail').fill(mail);
   await form.getByLabel('¿Qué tarea te gustaría dejar de hacer?').fill('Pasar las ventas a una planilla.');
-  await form.getByRole('checkbox').check();
 }
 
 test('tiene lo que Netlify Forms necesita y la trampa para bots está oculta', async ({ page }) => {
@@ -39,7 +38,6 @@ test('con los campos vacíos muestra un error en cada campo obligatorio', async 
   await expect(page.getByText('Escribí tu nombre.')).toBeVisible();
   await expect(page.getByText('Escribí tu mail.')).toBeVisible();
   await expect(page.getByText('Contanos qué tarea te gustaría dejar de hacer.')).toBeVisible();
-  await expect(page.getByText('Para enviar, aceptá la política de privacidad.')).toBeVisible();
   await expect(form.getByLabel('Nombre')).toHaveAttribute('aria-invalid', 'true');
   await expect(form.getByLabel('Nombre')).toBeFocused();
   await form.screenshot({ path: `capturas/${info.project.name}-formulario-errores.png` });
