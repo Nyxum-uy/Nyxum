@@ -159,6 +159,13 @@ textarea.campo__control {
   justify-self: start;
 }
 
+/* Aviso de privacidad, debajo del botón (Ley 18.331: para qué se usan los datos y quién los envía) */
+.formulario__privacidad {
+  margin-top: calc(var(--esp-m) * -0.5);
+  font-size: var(--texto-xs);
+  color: var(--texto-tenue);
+}
+
 .formulario__enviar[disabled] {
   opacity: 0.6;
   cursor: progress;
