@@ -12,6 +12,7 @@
     "test": "playwright test --grep-invert @fluidez",
     "grano": "node scripts/generar-grano.mjs",
     "imagenes": "node scripts/generar-imagenes.mjs",
+    "zip": "node scripts/armar-zip.mjs",
     "test:fluidez": "playwright test --grep @fluidez --workers=1"
   },
   "dependencies": {

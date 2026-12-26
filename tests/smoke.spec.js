@@ -82,6 +82,19 @@ test('página no encontrada: ofrece volver al inicio y no se indexa', async ({ p
 test('recursos fijos: favicon, robots.txt y mapa del sitio', async ({ request }) => {
   expect((await request.get('/favicon.svg')).status()).toBe(200);
 
+  // Google no acepta SVG para el ícono de sus resultados: tiene que haber un PNG cuadrado de más de 48 px
+  const icono = await request.get('/favicon.png');
+  expect(icono.headers()['content-type']).toBe('image/png');
+  const png = await icono.body();
+  expect([png.readUInt32BE(16), png.readUInt32BE(20)], 'ancho y alto del PNG').toEqual([192, 192]);
+  // El .ico de la raíz: 3 imágenes (16, 32 y 48 px)
+  const ico = await (await request.get('/favicon.ico')).body();
+  expect([ico.readUInt16LE(2), ico.readUInt16LE(4)], 'tipo ícono, 3 medidas').toEqual([1, 3]);
+
+  for (const { ruta } of PAGINAS) {
+    expect(await (await request.get(ruta)).text(), ruta).toMatch(/<link rel="icon" href="\/favicon\.png"/);
+  }
+
   const robots = await request.get('/robots.txt');
   expect(robots.status()).toBe(200);
   expect(await robots.text()).toMatch(/User-agent[\s\S]*Sitemap: .*\/sitemap\.xml/);

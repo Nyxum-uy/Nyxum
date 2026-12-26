@@ -1,6 +1,8 @@
 # Nyxum\* · sitio web
 
 Lo repetitivo, resuelto. Sitio de Nyxum hecho con Vite, HTML, CSS y JavaScript (sin frameworks).
+El sitio publicado es **https://nyxum.uy** y se actualiza subiendo un zip al hosting
+([cómo publicarlo](#publicación-en-nyxumuy-la-principal)).
 El brief completo y las fases de trabajo están en [CLAUDE.md](CLAUDE.md).
 
 ## Páginas
@@ -12,8 +14,8 @@ El brief completo y las fases de trabajo están en [CLAUDE.md](CLAUDE.md).
 | `/que-automatizamos/` | `que-automatizamos/index.html` | Cinta de tareas y los 4 ejemplos con sus mini-interfaces (cada uno lleva a su página) |
 | `/que-automatizamos/reservas-y-turnos/` y las otras 3 | `que-automatizamos/<servicio>/index.html` | Una página por servicio (reservas y turnos, reportes automáticos, mails y mensajes, planillas y stock): la mini-interfaz, el problema, cómo lo resolvemos, preguntas frecuentes y links a las otras. Comparten `src/paginas/servicio.js` |
 | `/nosotros/` | `nosotros/index.html` | Quiénes somos: el nombre, cómo pensamos y las personas (link en el footer) |
-| `/contacto/` | `contacto/index.html` | Formulario (Netlify Forms) y qué pasa después |
-| (cualquier otra) | `404.html` | Página no encontrada (Netlify la muestra sola) |
+| `/contacto/` | `contacto/index.html` | Formulario (en nyxum.uy lo manda `public/enviar.php`) y qué pasa después |
+| (cualquier otra) | `404.html` | Página no encontrada (en nyxum.uy la muestra `public/.htaccess`) |
 
 La navegación, el footer y el cierre ("Contanos qué te frena") son iguales en todas: están una sola vez
 en `src/parciales/` y Vite los pega en cada página al armar (`<!-- parcial: nav -->` en el HTML).
@@ -39,8 +41,9 @@ npm run preview   # sirve dist/ para verlo como va a quedar publicado
 npm run go-live   # rearma dist/ cada vez que guardás, para verlo con "Go Live" (ver abajo)
 npm test          # pruebas con Playwright en compu y celulares (ver abajo)
 npm run test:fluidez  # mide los cuadros por segundo al recorrer cada página (de a una, tarda ~5 min)
+npm run zip -- 6  # arma el sitio para nyxum.uy y lo deja en Descargas, en un zip con ese número (ver "Publicación")
 npm run grano     # regenera src/assets/grano.png (textura de grano del hero)
-npm run imagenes  # regenera la vista previa para compartir y el ícono para iPhone (public/)
+npm run imagenes  # regenera la vista previa para compartir y los íconos en PNG e ICO (public/)
 ```
 
 `npm run preview` manda la misma Content-Security-Policy que Netlify (la lee de `netlify.toml`),
@@ -75,7 +78,7 @@ le indica a Live Server que muestre `dist/`, el sitio ya armado.
 1. En una terminal de VS Code: `npm run go-live` (dejala abierta; rearma `dist/` cada vez que guardás).
 2. Tocá **Go Live**. Cada vez que guardes un cambio, la página se recarga sola con la versión nueva.
 
-El formulario no envía desde Go Live (eso lo hace Netlify ya publicado); para probarlo está `npm test`.
+El formulario no envía desde Go Live (eso lo hace el hosting de nyxum.uy); para probarlo está `npm test`.
 
 Si cambia `vite.config.js` (por ejemplo, al sumar una página), hay que cortar `npm run go-live`
 (Ctrl + C) y volver a correrlo: la configuración se lee solo al arrancar.
@@ -120,16 +123,40 @@ src/
   assets/asterisco.svg      el asterisco de 8 puntas
   assets/iconos/            íconos de línea propios
   assets/grano.png          textura de grano (generada por scripts/generar-grano.mjs)
-public/                     favicon, ícono para iPhone, logo para buscadores (512 px) y vista previa para compartir
+public/                     favicon (SVG, PNG e ICO), ícono para iPhone, logo para buscadores (512 px), vista previa para
+                            compartir y los dos archivos del hosting: .htaccess y enviar.php
 scripts/                    scripts de apoyo
 tests/                      pruebas de Playwright
 ```
 
 `sitemap.xml` y `robots.txt` no están en el repo: los genera el build con la dirección del sitio.
 
-## Publicación en GitHub Pages (la de ahora)
+## Publicación en nyxum.uy (la principal)
 
-El sitio está en **https://nyxum-uy.github.io/Nyxum/**. GitHub Pages no sabe armar el sitio: si publica los
+El sitio está en **https://nyxum.uy**, en un hosting Apache con PHP (Bluehost). **No se actualiza con el push:** hay
+que armar un zip y subirlo a mano.
+
+1. Hacer primero el commit: las fechas del mapa del sitio salen del último commit de cada página.
+2. Con `npm run go-live` cerrado (también escribe en `dist/`), correr `npm run zip -- 6`, con el número que siga.
+   Arma el sitio con `URL=https://nyxum.uy` (la dirección del canonical, la vista previa al compartir y el mapa del
+   sitio) y sin `BASE`, revisa que no falte nada y deja `nyxum-uy-web-v6.zip` en Descargas.
+3. En el administrador de archivos del hosting, subirlo a la carpeta del sitio y extraerlo ahí, pisando lo anterior.
+   Extraer no borra archivos viejos: si se saca una página, hay que borrar su carpeta a mano o redirigirla en `.htaccess`.
+4. Entrar a https://nyxum.uy y mandar un mensaje de prueba por el formulario.
+
+Mejor no comprimir `dist/` a mano en Windows: el zip puede salir con rutas o permisos que el hosting no acepta
+(el detalle está en `scripts/armar-zip.mjs`).
+
+Dos archivos de `public/` son solo para este hosting:
+
+- **`enviar.php`**: recibe el formulario y lo manda a somosnyxum.uy@gmail.com. No guarda los mensajes. Si cambian los
+  campos obligatorios de `contacto/index.html`, hay que cambiarlos también ahí.
+- **`.htaccess`**: https, página 404, envío del formulario (todos los POST van a `enviar.php`) y cabeceras de seguridad.
+  La Content-Security-Policy tiene que ser igual a la de `netlify.toml`, que es la que revisan las pruebas.
+
+## Publicación en GitHub Pages (copia de prueba)
+
+La copia de prueba está en **https://nyxum-uy.github.io/Nyxum/**. GitHub Pages no sabe armar el sitio: si publica los
 archivos del repo tal cual, sale sin estilos ni animaciones. Por eso lo publica un workflow
 (`.github/workflows/github-pages.yml`): cada vez que se sube algo a `main`, arma el sitio con Vite y publica `dist/`.
 Se puede seguir en la pestaña **Actions** del repo (tarda un par de minutos).
@@ -139,22 +166,20 @@ Se puede seguir en la pestaña **Actions** del repo (tarda un par de minutos).
 
 Como el sitio vive en la carpeta `/Nyxum/`, el workflow le pasa a Vite `BASE=/Nyxum/` y Vite se la agrega a
 scripts, estilos, fuentes e imágenes; `vite.config.js` se la agrega a los links entre páginas. En la compu y en
-Netlify, `BASE` no se usa y todo queda en la raíz, como siempre.
+nyxum.uy, `BASE` no se usa y todo queda en la raíz, como siempre.
 
 **Lo que no anda en GitHub Pages:**
 
-- **El formulario de contacto no envía.** Usa Netlify Forms, que solo funciona en Netlify. En GitHub Pages, al
-  enviar aparece el aviso de error con el mail para escribir directo. Para que funcione hay que pasarse a Netlify
-  o sumar otro servicio de formularios.
+- **El formulario de contacto no envía.** GitHub Pages no ejecuta PHP: al enviar aparece el aviso de error con el
+  mail para escribir directo.
 - **Sin cabeceras de seguridad** (la Content-Security-Policy y las demás de `netlify.toml`): GitHub Pages no deja
   configurarlas.
-- **`robots.txt` no cuenta:** Google solo lo lee en la raíz del dominio (`nyxum-uy.github.io/robots.txt`), no en
-  `/Nyxum/`. El mapa del sitio igual se puede mandar a mano en Search Console:
-  `https://nyxum-uy.github.io/Nyxum/sitemap.xml`.
+- **`robots.txt` no cuenta:** Google solo lo lee en la raíz del dominio, no en `/Nyxum/`.
 
-## Publicación en Netlify
+## Publicación en Netlify (alternativa, hoy no se usa)
 
-El sitio se publica en Netlify (plan gratis), conectado a este repo: cada push a `main` publica una versión nueva.
+Si algún día se publica en Netlify (plan gratis), se conecta a este repo y cada push a `main` publica una versión nueva.
+`netlify.toml` hace falta igual: de ahí sacan la Content-Security-Policy el build y las pruebas.
 No hay claves ni datos sensibles en el código; Netlify no necesita ninguna variable de entorno.
 
 **La primera vez:**
@@ -184,7 +209,8 @@ No hay claves ni datos sensibles en el código; Netlify no necesita ninguna vari
 - Mirar la vista previa del link pegándolo en un chat de WhatsApp.
 
 La imagen de la vista previa (`public/og-nyxum.jpg`), el ícono para iPhone (`public/apple-touch-icon.png`) y el logo
-para buscadores (`public/logo-nyxum.png`) se generan con `npm run imagenes`; hay que volver a correrlo solo si cambia el logo o el eslogan.
+para buscadores (`public/logo-nyxum.png`) y el ícono de la pestaña en PNG e ICO (`public/favicon.png` y
+`public/favicon.ico`, porque Google no acepta SVG) se generan con `npm run imagenes`; hay que volver a correrlo solo si cambia el logo o el eslogan.
 
 ## Buscadores (SEO)
 
@@ -197,10 +223,13 @@ las mismas que se ven: **si cambian una pregunta en la página, cambiarla tambi�
 
 **Pendiente (no se resuelve con código):**
 
-- [ ] **Dominio propio antes de difundir**, idealmente `.uy`, configurado como dominio principal en Netlify.
-      Mudarse después obliga a Google a volver a aprender todas las direcciones.
-- [ ] **Google Search Console** (y Bing Webmaster Tools): verificar el dominio y mandar `/sitemap.xml`.
-      A las semanas, mirar en *Rendimiento* qué buscó la gente que llegó, y ajustar títulos y textos con eso.
+- [x] **Dominio propio:** nyxum.uy.
+- [x] **Google Search Console:** nyxum.uy verificado, mapa del sitio enviado y portada indexada.
+- [ ] **Ícono en los resultados de Google:** publicar la versión con `favicon.png` y pedir la indexación de la portada
+      en Search Console. Puede tardar de días a semanas.
+- [ ] **Bing Webmaster Tools:** se puede importar desde Search Console.
+- [ ] **Mirar qué busca la gente:** a las semanas, ver en *Rendimiento* (Search Console) qué buscó la gente que
+      llegó, y ajustar títulos y textos con eso.
 - [ ] **Perfil de Empresa de Google**, como "empresa de zona de servicio" (sin mostrar dirección), con el mismo
       nombre, web y mail del sitio. Es lo que más pesa para búsquedas como "automatización Montevideo".
 - [ ] **Confirmar las herramientas** que nombran las páginas de servicio (Google Calendar, Excel, Google Sheets,
