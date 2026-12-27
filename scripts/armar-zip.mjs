@@ -16,8 +16,8 @@ const SITIO = 'https://nyxum.uy';
 const EN_LA_RAIZ = [
   'index.html', '404.html', '.htaccess', 'enviar.php', 'favicon.png', 'favicon.ico', 'favicon.svg',
   // La agenda de demos y los mails
-  'agenda.php', 'revision/index.html', 'reunion/index.html', 'correo/cabecera.jpg',
-  'servidor/.htaccess', 'servidor/nucleo.php', 'servidor/calendario.php', 'servidor/correos.php',
+  'agenda.php', 'revision/index.html', 'reunion/index.html', 'correo/fondo.gif', 'correo/fondo.jpg', 'correo/grano.png', 'correo/linea.gif', 'correo/logo.png',
+  'servidor/.htaccess', 'servidor/nucleo.php', 'servidor/calendario.php', 'servidor/correos.php', 'servidor/titulos.json',
   'servidor/reuniones.php', 'servidor/recordatorios.php',
 ];
 
@@ -35,6 +35,8 @@ await build({ root: raiz });
 const dist = resolve(raiz, 'dist');
 const archivos = readdirSync(dist, { recursive: true, withFileTypes: true })
   .filter((entrada) => entrada.isFile())
+  // Las copias que a veces deja iCloud en la carpeta ("index 2.html") no van
+  .filter((entrada) => !/ \d+(\.\w+)?$/.test(entrada.name))
   .map((entrada) => join(entrada.parentPath, entrada.name))
   .map((ruta) => ({ nombre: relative(dist, ruta).replaceAll('\\', '/'), datos: readFileSync(ruta) }))
   .sort((a, b) => (a.nombre < b.nombre ? -1 : 1));

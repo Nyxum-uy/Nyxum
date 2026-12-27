@@ -62,6 +62,11 @@
   mask-image: url('../assets/iconos/factura.svg');
 }
 
+.icono--flecha {
+  -webkit-mask-image: url('../assets/iconos/flecha.svg');
+  mask-image: url('../assets/iconos/flecha.svg');
+}
+
 .icono--lapiz {
   -webkit-mask-image: url('../assets/iconos/lapiz.svg');
   mask-image: url('../assets/iconos/lapiz.svg');

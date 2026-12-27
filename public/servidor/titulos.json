@@ -1,0 +1,17 @@
+{
+  "recibido": { "lineas": ["Recibimos", "tu mensaje"], "acento": "lila" },
+  "revisado": { "lineas": ["Elegí el día", "de tu demo"], "acento": "lila" },
+  "agendada": { "lineas": ["Tu demo", "quedó confirmada"], "acento": "menta" },
+  "cambiada": { "lineas": ["Cambiaste", "el horario"], "acento": "lila" },
+  "movida": { "lineas": ["Tuvimos que", "mover tu demo"], "acento": "lila" },
+  "cancelada": { "lineas": ["La reunión", "quedó cancelada"], "acento": "coral" },
+  "manana": { "lineas": ["Nos vemos", "mañana"], "acento": "menta" },
+  "una-hora": { "lineas": ["Nos vemos", "en una hora"], "acento": "menta" },
+  "nuevo": { "lineas": ["Nuevo mensaje", "desde la web"], "acento": "lila" },
+  "nosotros-agendada": { "lineas": ["Agendaron", "una demo"], "acento": "menta" },
+  "nosotros-cambiada": { "lineas": ["Cambió el horario", "de una demo"], "acento": "lila" },
+  "nosotros-cancelada": { "lineas": ["Se canceló", "una demo"], "acento": "coral" },
+  "nosotros-manana": { "lineas": ["Mañana tienen", "una demo"], "acento": "menta" },
+  "nosotros-una-hora": { "lineas": ["En una hora", "tienen una demo"], "acento": "menta" },
+  "clave": { "lineas": ["La clave de Brevo", "dejó de andar"], "acento": "coral" }
+}

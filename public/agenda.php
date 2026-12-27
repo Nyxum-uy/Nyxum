@@ -2,7 +2,7 @@
 // API de las páginas /revision/ y /reunion/. Responde JSON.
 //   POST accion=estado    t=link firmado            → qué mostrar en la página
 //   POST accion=confirmar t=r...                    → nosotros confirmamos la revisión
-//   POST accion=agendar   t=c... o n...  inicio=…   → agenda o cambia la reunión
+//   POST accion=agendar   t=c... o n...  inicio=…  calendario=…  → agenda o cambia la reunión
 //   POST accion=cancelar  t=c... o n...             → cancela la reunión
 //   GET  accion=ics       t=c... o n...             → el archivo para agregarla al calendario
 // Lo que cambia algo va solo por POST: los programas de correo que abren los links para revisarlos
@@ -30,7 +30,8 @@ if ($metodo === 'GET' && $accion === 'ics') {
         exit('No hay una reunión agendada con este link.');
     }
     header('Content-Type: text/calendar; charset=utf-8');
-    header('Content-Disposition: attachment; filename="demo-nyxum.ics"');
+    // "inline": el iPhone muestra enseguida la ficha para agregarla; los demás la bajan igual
+    header('Content-Disposition: inline; filename="demo-nyxum.ics"');
     header('Cache-Control: no-store');
     echo ics($s, $r, $firma[0] === 'n');
     exit;
@@ -55,13 +56,26 @@ function estado(array $s, string $rol): array
         'rol' => $rol,
         'nombre' => $rol === 'c' ? saludo($s['nombre']) : linea($s['nombre']),
         'revisada' => $s['revisada'] !== null,
-        'reunion' => $r ? ['inicio' => (int) $r['inicio'], 'cuando' => cuando((int) $r['inicio']), 'dia' => diaEnPalabras((int) $r['inicio']), 'hora' => hora((int) $r['inicio'])] : null,
-        'puede_cambiar' => $r ? (int) $r['inicio'] > time() : true,
+        'reunion' => $r ? [
+            'inicio' => (int) $r['inicio'],
+            'cuando' => cuando((int) $r['inicio']),
+            'dia' => diaEnPalabras((int) $r['inicio']),
+            'hora' => hora((int) $r['inicio']),
+            'fin' => hora((int) $r['inicio'] + config()['duracion'] * 60),
+            'limite' => diaYHora(limiteDeCambios((int) $r['inicio'])),
+        ] : null,
+        'puede_cambiar' => $r ? puedeCambiar((int) $r['inicio'], $rol) : true,
         'duracion' => config()['duracion'],
         'anticipacion_horas' => config()['anticipacion_horas'],
+        'limite_horas' => config()['limite_cambios_horas'],
+        'hoy' => date('Y-m-d'),
     ];
     if ($rol !== 'c') {
-        $datos += ['empresa' => linea($s['empresa']), 'email' => $s['email'], 'mensaje' => $s['mensaje']];
+        $datos += [
+            'empresa' => linea($s['empresa']), 'email' => $s['email'], 'mensaje' => $s['mensaje'],
+            'recibido' => diaYHora((int) $s['creada']),
+            'revisado' => $s['revisada'] !== null ? diaYHora((int) $s['revisada']) : null,
+        ];
     }
     if ($r && $rol !== 'r') {
         $datos['meet'] = config()['meet'];
@@ -71,7 +85,7 @@ function estado(array $s, string $rol): array
             'ics' => '/agenda.php?' . http_build_query(['accion' => 'ics', 't' => firmar($rol, $s['id'])]),
         ];
     }
-    if ($rol !== 'r' && $s['revisada'] !== null) $datos['turnos'] = turnosLibres();
+    if ($rol !== 'r' && $s['revisada'] !== null) $datos['turnos'] = turnosLibres(null, $rol === 'n');
     return $datos;
 }
 
@@ -89,7 +103,8 @@ switch ($accion) {
         if ($rol === 'r') json(403, ['error' => 'Este link no sirve para eso.']);
         $inicio = filter_var($_POST['inicio'] ?? '', FILTER_VALIDATE_INT);
         if ($inicio === false) json(422, ['error' => 'Elegí un horario.']);
-        $resultado = agendar($s, $inicio, $rol);
+        $calendario = (string) ($_POST['calendario'] ?? '');
+        $resultado = agendar($s, $inicio, $rol, array_key_exists($calendario, CALENDARIOS) ? $calendario : '');
         if (is_string($resultado)) json(409, ['error' => $resultado] + estado($s, $rol));
         json(200, ['agendada' => true] + estado($s, $rol));
 

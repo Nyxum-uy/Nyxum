@@ -1,8 +1,8 @@
 /* =========================================================
    Agenda de demos: /revision/ (interna) y /reunion/ (cliente y
-   nosotros). El contenido lo arma js/agenda.js. El calendario
-   de turnos es lo único que destaca: días en una fila que se
-   desliza y horas en una grilla de píldoras.
+   nosotros). El contenido lo arma js/agenda.js. Lo que destaca
+   es el almanaque: una hoja por mes, con sus anillas, que se
+   pasa como una de papel.
    ========================================================= */
 
 .cabecera--agenda {
@@ -19,18 +19,97 @@
   padding-top: var(--esp-m);
 }
 
-/* El texto y el calendario van angostos, pero alineados con el título */
-.agenda__contenido > * {
+.agenda {
+  position: relative;
+  overflow: clip; /* el asterisco del fondo se sale por el costado */
+}
+
+.agenda__contenido {
+  position: relative;
+}
+
+.agenda__contenido > .agenda__problema {
   max-width: 46rem;
+}
+
+/* ---------- El asterisco del fondo: enorme, apenas visible, gira muy lento ---------- */
+.agenda__adorno {
+  position: absolute;
+  top: 4rem; /* entero de arriba a abajo mientras gira: solo se sale por el costado */
+  right: -10rem;
+  width: 22rem;
+  opacity: 0.08;
+  pointer-events: none;
+}
+
+@media (min-width: 900px) {
+  .agenda__adorno {
+    top: 2rem;
+    right: -13rem;
+    width: 32rem;
+  }
+}
+
+.agenda__adorno .asterisco-icono {
+  display: block;
+  width: 100%;
+  background: var(--degradado-borde);
+}
+
+/* ---------- Dos columnas en la compu ---------- */
+.agenda__columnas {
+  display: grid;
+  gap: var(--esp-l);
+}
+
+.agenda__columna {
+  display: grid;
+  align-content: start;
+  gap: var(--esp-m);
+  min-width: 0;
+}
+
+@media (min-width: 900px) {
+  .agenda__columnas {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(2rem, 4vw, 4rem);
+  }
+
+  .agenda__columnas--reunion {
+    grid-template-columns: minmax(0, 24rem) minmax(0, 1fr);
+  }
+}
+
+.agenda__tarjeta {
+  display: grid;
+  gap: var(--esp-l);
+  padding: clamp(1.25rem, 1rem + 1vw, 2rem);
+  border: 1px solid var(--linea);
+  border-radius: var(--radio-l);
+  background: var(--superficie);
+}
+
+.agenda__bloque {
+  display: grid;
+  gap: var(--esp-xs);
+}
+
+.agenda__bloque--suave {
+  padding: var(--esp-m);
+  border: 1px solid var(--linea);
+  border-radius: var(--radio-l);
+}
+
+.agenda__bloque .agenda__acciones {
+  margin-top: var(--esp-2xs);
 }
 
 .agenda__panel {
   display: grid;
-  gap: var(--esp-m);
+  gap: var(--esp-l);
 }
 
 .agenda__subtitulo {
-  margin-top: var(--esp-s);
   font-size: var(--titulo-s);
   font-weight: var(--peso-titulo);
   letter-spacing: var(--tracking-titulo);
@@ -113,9 +192,10 @@
   display: none;
 }
 
-.agenda__gestion {
-  padding-top: var(--esp-s);
-  border-top: 1px solid var(--linea);
+.agenda__secundario {
+  border-color: var(--linea-fuerte);
+  background: none;
+  color: var(--texto);
 }
 
 .agenda__calendario {
@@ -124,6 +204,7 @@
   color: var(--texto);
 }
 
+.agenda__secundario:hover,
 .agenda__calendario:hover {
   border-color: rgb(255 255 255 / 0.5);
 }
@@ -166,13 +247,7 @@
   cursor: progress;
 }
 
-/* ---------- Estado y avisos ---------- */
-.agenda__estado {
-  display: grid;
-  justify-items: start;
-  gap: var(--esp-xs);
-}
-
+/* ---------- Avisos ---------- */
 .agenda__aviso {
   display: flex;
   align-items: flex-start;
@@ -237,90 +312,418 @@
 
 .agenda__cambio {
   display: grid;
-  gap: var(--esp-s);
+  gap: var(--esp-m);
+  scroll-margin-top: 7rem;
 }
 
-/* ---------- Calendario de turnos ---------- */
+/* ---------- El recorrido del pedido (/revision/) ---------- */
+.recorrido {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.recorrido__paso {
+  position: relative;
+  display: grid;
+  grid-template-columns: 2rem 1fr;
+  column-gap: var(--esp-s);
+  padding-bottom: var(--esp-m);
+}
+
+.recorrido__paso:last-child {
+  padding-bottom: 0;
+}
+
+/* La línea que une un paso con el que sigue: gris, y con los colores cuando el paso está hecho */
+.recorrido__paso:not(:last-child)::before,
+.recorrido__paso--hecho:not(:last-child)::after {
+  position: absolute;
+  top: 2.25rem;
+  bottom: 0.25rem;
+  left: calc(1rem - 1px);
+  width: 2px;
+  border-radius: 2px;
+  background: var(--linea);
+  content: '';
+}
+
+.recorrido__paso--hecho:not(:last-child)::after {
+  background: linear-gradient(var(--menta), var(--lila));
+  transform-origin: top;
+}
+
+.recorrido__marca {
+  display: grid;
+  place-items: center;
+  grid-row: span 2;
+  align-self: start;
+  width: 2rem;
+  aspect-ratio: 1;
+  border: 1px solid var(--linea-fuerte);
+  border-radius: 50%;
+  color: var(--texto-tenue);
+}
+
+.recorrido__marca .asterisco-icono {
+  width: 0.9rem;
+}
+
+.recorrido__paso--hecho .recorrido__marca {
+  border-color: transparent;
+  background: var(--menta);
+  color: var(--negro);
+}
+
+.recorrido__paso--ahora .recorrido__marca {
+  border-color: var(--coral);
+  color: var(--coral);
+}
+
+.recorrido__titulo {
+  font-weight: var(--peso-texto-medio);
+  line-height: 2rem;
+}
+
+.recorrido__paso--falta .recorrido__titulo {
+  color: var(--texto-suave);
+}
+
+.recorrido__detalle {
+  color: var(--texto-suave);
+  font-size: var(--texto-s);
+}
+
+/* ---------- Los tres pasos para agendar ---------- */
 .agenda__selector {
   display: grid;
-  gap: var(--esp-s);
+  gap: var(--esp-l);
   min-width: 0;
 }
 
-.agenda__paso {
-  color: var(--texto-tenue);
-  font-size: var(--texto-xs);
+.agenda__zona {
+  display: grid;
+  align-content: start;
+  gap: var(--esp-m);
+  min-width: 0;
 }
 
-/* Los días: una fila que se desliza con el dedo, sin barra visible */
-.agenda__dias {
-  display: flex;
-  gap: var(--esp-2xs);
-  margin-inline: calc(-1 * var(--margen-lateral));
-  padding: 0.25rem var(--margen-lateral) 0.5rem;
-  overflow-x: auto;
-  scroll-snap-type: x proximity;
-  scroll-padding-inline: var(--margen-lateral); /* el primer día, alineado con el texto */
-  scrollbar-width: none;
-}
+@media (min-width: 900px) {
+  .agenda__selector {
+    grid-template-columns: minmax(0, 30rem) minmax(0, 1fr);
+    column-gap: clamp(2rem, 5vw, 5rem);
+  }
 
-.agenda__dias::-webkit-scrollbar {
-  display: none;
-}
-
-/* En compu se ven todos los días a la vez, de a una semana por fila: con mouse no se puede
-   deslizar la fila */
-@media (min-width: 768px) {
-  .agenda__dias {
-    display: grid;
-    grid-template-columns: repeat(7, 1fr);
-    margin-inline: 0;
-    padding-inline: 0;
-    overflow: visible;
+  .agenda__zona--calendario,
+  .agenda__confirmar {
+    grid-column: 1 / -1;
   }
 }
 
-.agenda__dia {
-  display: grid;
-  justify-items: center;
-  flex: 0 0 4.25rem;
-  gap: 0.1rem;
-  padding: 0.7rem 0.4rem;
-  border: 1px solid var(--linea-fuerte);
-  border-radius: var(--radio-m);
-  background: var(--superficie);
-  color: var(--texto);
-  scroll-snap-align: start;
-  cursor: pointer;
-  transition:
-    border-color var(--dur-corta) var(--ease-power3-out),
-    background-color var(--dur-corta) var(--ease-power3-out);
+.agenda__paso {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  font-size: var(--texto-l);
+  font-weight: var(--peso-titulo);
+  letter-spacing: -0.02em;
+  line-height: 1.2;
 }
 
-.agenda__dia-semana,
-.agenda__dia-mes {
+.agenda__numero {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 1.9rem;
+  aspect-ratio: 1;
+  border: 1px solid var(--linea-fuerte);
+  border-radius: 50%;
+  color: var(--lila);
+  font-family: var(--font-titulos);
+  font-size: 1rem;
+  letter-spacing: 0;
+}
+
+.agenda__aparte {
+  color: var(--texto-tenue);
+  font-family: var(--font-texto);
+  font-size: var(--texto-s);
+  font-weight: var(--peso-texto);
+  letter-spacing: 0;
+}
+
+/* ---------- El almanaque ---------- */
+.hoja {
+  position: relative;
+  border: 1px solid var(--linea);
+  border-radius: var(--radio-l);
+  background: var(--superficie);
+}
+
+.hoja__cabeza {
+  position: relative;
+  z-index: 1; /* las hojas pasan por atrás de la tira de color */
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 4.5rem;
+  padding: 0.9rem 0.75rem 0.6rem;
+  border-radius: calc(var(--radio-l) - 1px) calc(var(--radio-l) - 1px) 0 0;
+  background: var(--degradado-borde);
+  color: var(--negro);
+}
+
+/* Las anillas de las que cuelga */
+.hoja__anilla {
+  position: absolute;
+  top: -0.7rem;
+  left: 22%;
+  width: 0.6rem;
+  height: 1.5rem;
+  border: 1px solid rgb(255 255 255 / 0.35);
+  border-radius: var(--radio-pildora);
+  background: linear-gradient(90deg, #5a5a61, #d9d9dd 45%, #6a6a71);
+}
+
+.hoja__anilla + .hoja__anilla {
+  right: 22%;
+  left: auto;
+}
+
+.hoja__mes {
+  flex: 1;
+  font-family: var(--font-titulos);
+  font-size: var(--texto-l);
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  text-align: center;
+}
+
+.hoja__mes strong {
+  font-size: 1.35em;
+  font-weight: var(--peso-titulo-fuerte);
+}
+
+.hoja__flecha {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  aspect-ratio: 1;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--negro);
+  cursor: pointer;
+  transition:
+    background-color var(--dur-corta) var(--ease-power3-out),
+    opacity var(--dur-corta) var(--ease-power3-out);
+}
+
+.hoja__flecha .icono {
+  width: 1.5rem;
+}
+
+.hoja__flecha--atras .icono {
+  transform: scaleX(-1);
+}
+
+.hoja__flecha:hover {
+  background: rgb(11 11 12 / 0.14);
+}
+
+.hoja__flecha:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.hoja__cuerpo {
+  position: relative;
+  perspective: 60rem;
+}
+
+.hoja__pagina {
+  padding: var(--esp-s) clamp(0.5rem, 3vw, 1.25rem) clamp(0.75rem, 3vw, 1.25rem);
+  border-radius: 0 0 calc(var(--radio-l) - 1px) calc(var(--radio-l) - 1px);
+  background: var(--superficie);
+}
+
+.hoja__semana,
+.hoja__dias {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  justify-items: center;
+}
+
+.hoja__semana {
+  padding-bottom: 0.4rem;
   color: var(--texto-suave);
   font-size: var(--texto-xs);
 }
 
-.agenda__dia-numero {
+.hoja__dias {
+  row-gap: 0.15rem;
+  border-top: 1px solid var(--linea);
+  padding-top: 0.5rem;
+}
+
+.hoja__dia {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  max-width: 3.4rem;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: rgb(255 255 255 / 0.3); /* sin lugar: se ve apagado y no se puede tocar */
   font-family: var(--font-titulos);
-  font-size: 1.6rem;
-  font-weight: var(--peso-titulo);
+  font-size: clamp(1.05rem, 0.95rem + 0.5vw, 1.3rem);
   font-variant-numeric: tabular-nums;
-  line-height: 1.1;
+  line-height: 1;
 }
 
-.agenda__dia:hover {
-  border-color: rgb(255 255 255 / 0.5);
+/* Hoy, como en cualquier calendario: una rayita abajo del número */
+.hoja__dia--hoy::after {
+  position: absolute;
+  bottom: 18%;
+  width: 1rem;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--coral);
+  content: '';
 }
 
-/* El día elegido: borde con el degradado de marca */
-.agenda__dia[aria-pressed='true'] {
-  border-color: transparent;
-  background:
-    linear-gradient(var(--superficie-alta), var(--superficie-alta)) padding-box,
-    var(--degradado-borde) border-box;
+.hoja__dia--libre {
+  color: var(--texto);
+  font-weight: var(--peso-titulo);
+  cursor: pointer;
+}
+
+/* El círculo del día: al pasar, el borde; al elegirlo, los colores de marca */
+.hoja__dia--libre::before {
+  position: absolute;
+  z-index: -1;
+  inset: 6%;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.07);
+  content: '';
+  transition: opacity var(--dur-corta) var(--ease-power3-out);
+}
+
+.hoja__dias {
+  isolation: isolate;
+}
+
+.hoja__dia--libre:hover::before {
+  background: rgb(255 255 255 / 0.18);
+}
+
+.hoja__dia--libre[aria-pressed='true'] {
+  color: var(--negro);
+  font-weight: var(--peso-titulo-fuerte);
+}
+
+.hoja__dia--libre[aria-pressed='true']::before {
+  background: var(--degradado-borde);
+}
+
+.hoja__dia:focus-visible,
+.hoja__flecha:focus-visible,
+.agenda__turno:focus-visible,
+.agenda__opcion:focus-visible {
+  outline: 2px solid var(--foco);
+  outline-offset: 2px;
+}
+
+.hoja__flecha:focus-visible {
+  outline-color: var(--negro);
+  outline-offset: -4px;
+}
+
+/* La hoja que se levanta va encima de la nueva mientras se va */
+.hoja__pagina--sale {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* Mientras se mueve es un poco más clara y se le ve el borde: así se distingue de la de abajo */
+.hoja__pagina--sale,
+.hoja__pagina--cae {
+  background: var(--superficie-alta);
+  box-shadow: 0 1px 0 var(--linea-fuerte);
+}
+
+/* La hoja del día de la demo */
+.hoja--dia .hoja__cuerpo {
+  display: grid;
+  justify-items: center;
+  gap: 0.15rem;
+  padding: var(--esp-m);
+  text-align: center;
+}
+
+.hoja__semana-dia {
+  color: var(--texto-suave);
+  font-size: var(--texto-l);
+}
+
+.hoja__numero {
+  font-family: var(--font-titulos);
+  font-size: clamp(6.5rem, 5rem + 6vw, 9rem);
+  font-weight: var(--peso-titulo-fuerte);
+  letter-spacing: var(--tracking-gigante);
+  line-height: 0.95;
+}
+
+.hoja__hora {
+  margin-top: 0.4rem;
+  font-size: var(--texto-l);
+  font-weight: var(--peso-texto-medio);
+  font-variant-numeric: tabular-nums;
+}
+
+.hoja--dia .chip {
+  margin-top: 0.7rem;
+  font-size: var(--texto-xs);
+}
+
+.agenda__entrar {
+  justify-self: stretch;
+}
+
+/* ---------- Las horas ---------- */
+.agenda__horas {
+  display: grid;
+  gap: var(--esp-m);
+}
+
+.agenda__vacio {
+  padding: var(--esp-m);
+  border: 1px dashed var(--linea-fuerte);
+  border-radius: var(--radio-l);
+  color: var(--texto-suave);
+}
+
+.agenda__dia-elegido {
+  font-family: var(--font-titulos);
+  font-size: var(--titulo-s);
+  font-weight: var(--peso-titulo);
+  letter-spacing: var(--tracking-titulo);
+  line-height: 1.05;
+}
+
+.agenda__grupo {
+  display: grid;
+  gap: var(--esp-2xs);
+}
+
+.agenda__grupo-titulo {
+  color: var(--texto-suave);
+  font-size: var(--texto-s);
 }
 
 .agenda__turnos {
@@ -354,34 +757,156 @@
   font-weight: var(--peso-texto-medio);
 }
 
-.agenda__dia:focus-visible,
-.agenda__turno:focus-visible {
-  outline: 2px solid var(--foco);
-  outline-offset: 2px;
+/* ---------- Dónde guardarla ---------- */
+.agenda__zona--calendario {
+  gap: var(--esp-s);
 }
 
-.agenda__confirmar {
+.agenda__opciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-2xs);
+}
+
+.agenda__opcion {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 3rem;
+  padding: 0 1.15rem 0 0.9rem;
+  border: 1px solid var(--linea-fuerte);
+  border-radius: var(--radio-pildora);
+  background: var(--superficie);
+  color: var(--texto);
+  cursor: pointer;
+  transition: border-color var(--dur-corta) var(--ease-power3-out);
+}
+
+.agenda__opcion:hover {
+  border-color: rgb(255 255 255 / 0.5);
+}
+
+.agenda__opcion[aria-pressed='true'] {
+  border-color: transparent;
+  background:
+    linear-gradient(var(--superficie-alta), var(--superficie-alta)) padding-box,
+    var(--degradado-borde) border-box;
+}
+
+/* El calendario se cambia por la tilde cuando está elegido */
+.agenda__opcion-marca {
   display: grid;
-  justify-items: start;
-  gap: var(--esp-s);
-  margin-top: var(--esp-xs);
+}
+
+.agenda__opcion-marca .icono {
+  grid-area: 1 / 1;
+  transition:
+    opacity var(--dur-corta) var(--ease-expo-out),
+    transform var(--dur-corta) var(--ease-expo-out);
+}
+
+.agenda__opcion-marca .icono--check,
+.agenda__opcion[aria-pressed='true'] .icono--calendario {
+  opacity: 0;
+  transform: scale(0.4) rotate(-45deg);
+}
+
+.agenda__opcion[aria-pressed='true'] .icono--check {
+  color: var(--menta);
+  opacity: 1;
+  transform: none;
+}
+
+/* ---------- Confirmar ---------- */
+.agenda__confirmar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--esp-m);
   padding-top: var(--esp-m);
   border-top: 1px solid var(--linea);
 }
 
-/* ---------- Movimiento ---------- */
+.agenda__confirmar > div {
+  flex: 1 1 20rem;
+  display: grid;
+  gap: 0.25rem;
+}
+
+.agenda__resumen {
+  font-size: var(--texto-l);
+}
+
+@media (max-width: 599px) {
+  .agenda__confirmar .boton {
+    width: 100%;
+  }
+}
+
+/* ---------- Movimiento: solo transform y opacity ---------- */
 @media (prefers-reduced-motion: no-preference) {
-  .agenda__panel > * {
+  .agenda__panel > *,
+  .agenda__columna > *,
+  .agenda__zona,
+  .agenda__cambio > * {
     animation: agenda-entra 0.8s var(--ease-expo-out) backwards;
   }
 
-  .agenda__panel > :nth-child(2) { animation-delay: 0.05s; }
-  .agenda__panel > :nth-child(3) { animation-delay: 0.1s; }
-  .agenda__panel > :nth-child(4) { animation-delay: 0.15s; }
-  .agenda__panel > :nth-child(n + 5) { animation-delay: 0.2s; }
+  .agenda__columna > :nth-child(2),
+  .agenda__zona:nth-child(2) { animation-delay: 0.08s; }
+  .agenda__columna:nth-child(2) > :nth-child(1),
+  .agenda__zona:nth-child(3) { animation-delay: 0.14s; }
+  .agenda__columna:nth-child(2) > :nth-child(n + 2) { animation-delay: 0.22s; }
 
-  .agenda__cambio > * {
+  .agenda__adorno {
+    animation: agenda-girar 120s linear infinite;
+  }
+
+  .agenda__adorno--festeja .asterisco-icono {
+    animation: agenda-festeja 2.2s var(--ease-expo-out);
+  }
+
+  /* Los días con lugar aparecen de a uno, en orden */
+  .hoja__dia--libre {
+    animation: hoja-dia 0.6s var(--ease-expo-out) calc(0.15s + var(--i) * 14ms) backwards;
+  }
+
+  /* El día elegido: el círculo de color se cierra sobre el número */
+  .hoja__dia--libre[aria-pressed='true']::before {
+    animation: hoja-elegido 0.7s var(--ease-expo-out);
+  }
+
+  /* Pasar de mes: la hoja se levanta desde las anillas; al volver, cae desde arriba */
+  .hoja__pagina {
+    transform-origin: 50% 0;
+    backface-visibility: hidden;
+  }
+
+  .hoja__pagina--sale {
+    animation: hoja-sale 0.8s cubic-bezier(0.45, 0.05, 0.3, 1) forwards;
+  }
+
+  .hoja__pagina--cae {
+    animation: hoja-cae 0.8s var(--ease-power3-out) backwards;
+  }
+
+  .hoja__pagina--sale .hoja__dia--libre {
+    animation: none;
+  }
+
+  /* La hoja de la demo se acomoda en las anillas, como recién colgada */
+  .hoja--dia {
+    transform-origin: 50% 0;
+    animation: hoja-cuelga 1.2s var(--ease-expo-out) backwards;
+  }
+
+  .agenda__dia-elegido {
     animation: agenda-entra 0.6s var(--ease-expo-out) backwards;
+  }
+
+  .agenda__turno {
+    animation: agenda-entra 0.6s var(--ease-expo-out) calc(0.05s + var(--i) * 18ms) backwards;
   }
 
   /* Al elegir una hora, la píldora "late" una vez */
@@ -391,6 +916,19 @@
 
   .agenda__aviso--ok .asterisco-icono {
     animation: agenda-asterisco 1.2s var(--ease-expo-out) 0.1s backwards;
+  }
+
+  /* El paso en curso respira; al confirmar, la línea baja y el paso hecho se marca */
+  .recorrido__paso--ahora .asterisco-icono {
+    animation: agenda-girar 14s linear infinite;
+  }
+
+  .recorrido--avanza .recorrido__paso--hecho:nth-child(2)::after {
+    animation: recorrido-linea 0.9s var(--ease-expo-out) 0.45s backwards;
+  }
+
+  .recorrido--avanza .recorrido__paso--hecho:nth-child(2) .recorrido__marca {
+    animation: agenda-asterisco 1.1s var(--ease-expo-out) 0.15s backwards;
   }
 }
 
@@ -420,8 +958,68 @@
   }
 }
 
+@keyframes agenda-festeja {
+  from {
+    transform: rotate(-90deg) scale(0.92);
+  }
+}
+
+@keyframes hoja-dia {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+@keyframes hoja-elegido {
+  from {
+    opacity: 0;
+    transform: scale(1.5) rotate(-60deg);
+  }
+}
+
+@keyframes hoja-sale {
+  70% {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+    transform: rotateX(88deg);
+  }
+}
+
+@keyframes hoja-cae {
+  from {
+    opacity: 0;
+    transform: rotateX(80deg);
+  }
+
+  30% {
+    opacity: 1;
+  }
+}
+
+@keyframes hoja-cuelga {
+  from {
+    opacity: 0;
+    transform: translateY(-1rem) rotate(-3deg);
+  }
+
+  45% {
+    transform: rotate(1.2deg);
+  }
+}
+
+@keyframes recorrido-linea {
+  from {
+    transform: scaleY(0);
+  }
+}
+
 @media (forced-colors: active) {
-  .agenda__dia[aria-pressed='true'],
+  .hoja__dia--libre[aria-pressed='true'],
+  .agenda__opcion[aria-pressed='true'],
   .agenda__turno[aria-pressed='true'] {
     border: 2px solid Highlight;
   }

@@ -39,12 +39,15 @@ function config(): array
 
     $config = array_merge([
         'brevo_clave' => '',          // la API key de Brevo (SMTP y API → Claves de API)
+        'brevo_api' => 'https://api.brevo.com/v3', // solo se cambia en las pruebas
         'meet' => '',                 // link fijo de Google Meet
         'sitio' => 'https://nyxum.uy',
         'hora_inicio' => 9,           // primer turno del día
         'hora_fin' => 18,             // el último turno termina a esta hora
         'duracion' => 30,             // minutos por reunión
-        'anticipacion_horas' => 48,   // el primer turno que se ofrece
+        'anticipacion_horas' => 48,   // el primer turno que se le ofrece al cliente
+        'anticipacion_nosotros_horas' => 1, // y a nosotros, cuando movemos una demo
+        'limite_cambios_horas' => 12, // el cliente cambia o cancela hasta estas horas antes; nosotros, siempre
         'dias_a_mostrar' => 14,
         'dias_bloqueados' => [],      // ['2027-01-01', ...]: días sin turnos
         'correos_a_carpeta' => '',    // solo para probar en la compu: guarda los mails en vez de mandarlos

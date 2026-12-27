@@ -46,7 +46,7 @@ npm run test:fluidez  # mide los cuadros por segundo al recorrer cada página (d
 npm run zip -- 6  # arma el sitio para nyxum.uy y lo deja en Descargas, en un zip con ese número (ver "Publicación")
 npm run grano     # regenera src/assets/grano.png (textura de grano del hero)
 npm run imagenes  # regenera la vista previa para compartir y los íconos en PNG e ICO (public/)
-npm run imagenes -- correo   # solo la cabecera y las fuentes de los mails (public/correo/)
+npm run imagenes -- correo   # solo las de los mails: fondo que se mueve, logo y títulos animados (public/correo/)
 ```
 
 `npm run preview` manda la misma Content-Security-Policy que Netlify (la lee de `netlify.toml`),
@@ -66,7 +66,7 @@ Las pruebas arman el sitio en `dist-pruebas/`, así se pueden correr con `npm ru
   en `dist-pruebas-pages/` (puerto 4174): links, estilos, fuentes y páginas (`tests/github-pages.spec.js`).
 - **Pantallas de 120, 144 y 240 Hz** (`tests/alta-frecuencia.spec.js`, va con `npm run test:fluidez`): compara el
   sitio a 60 Hz con un Chrome sin límite de cuadros; el scroll, la cinta y el fondo se tienen que mover igual.
-- **Mails y agenda** (`tests/agenda.spec.js`): el recorrido completo, los recordatorios y capturas de los 13 mails.
+- **Mails y agenda** (`tests/agenda.spec.js`): el recorrido completo, hasta cuándo se puede cambiar, los recordatorios y capturas de los mails.
   Necesita PHP 8.1 o más en la compu; si no hay, se saltea. Si `php` no está en el PATH:
   `PHP=/ruta/a/php npx playwright test tests/agenda.spec.js --project=desktop`. No manda mails de verdad.
 - **Firefox** no arranca en macOS 27 (falla el Firefox de Playwright, no el sitio): en la Mac se saltea.
@@ -132,7 +132,7 @@ src/
   assets/grano.png          textura de grano (generada por scripts/generar-grano.mjs)
 public/                     favicon (SVG, PNG e ICO), ícono para iPhone, logo para buscadores (512 px), vista previa para
                             compartir y lo que usa solo el hosting: .htaccess, enviar.php, agenda.php y servidor/
-  correo/                   la imagen de cabecera y las fuentes de los mails
+  correo/                   las imágenes y fuentes de los mails (las arma scripts/imagenes-correo.mjs)
   servidor/                 el PHP de los mails y la agenda (cerrado desde la web)
 docs/                       mails y agenda, Brevo y el borrador de la política de privacidad
 scripts/                    scripts de apoyo

@@ -135,3 +135,77 @@ for (const { ruta, nombre } of PAGINAS) {
     expect(quieto.fps, 'cuadros por segundo con el hero quieto').toBeGreaterThanOrEqual(isMobile ? 25 : 45);
   });
 }
+
+// La agenda con datos: acá no hay PHP, así que las respuestas del servidor son de mentira.
+// Se mide mientras se usa: pasar de mes, elegir día, hora y calendario, y confirmar.
+const FIRMA = (rol) => `#t=${rol}.0123456789abcdef.${'a'.repeat(24)}`;
+
+function turnosDeMentira() {
+  return Array.from({ length: 14 }, (_, d) => {
+    const dia = new Date(Date.UTC(2027, 0, 25 + d)); // cruza de enero a febrero
+    return {
+      fecha: dia.toISOString().slice(0, 10),
+      dia: `${['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'][dia.getUTCDay()]} ${dia.getUTCDate()} de ${['enero', 'febrero'][dia.getUTCMonth()]}`,
+      turnos: Array.from({ length: 18 }, (_, i) => ({ inicio: dia.getTime() / 1000 + (12 + i / 2) * 3600, hora: `${String(9 + (i >> 1)).padStart(2, '0')}:${i % 2 ? '30' : '00'}` })),
+    };
+  });
+}
+
+async function servidorDeMentira(page) {
+  const base = { nombre: 'Ana', empresa: 'Ejemplo', email: 'ana@ejemplo.com', mensaje: 'Una tarea', recibido: 'lunes 18 de enero a las 10:00', duracion: 30, anticipacion_horas: 48, limite_horas: 12, hoy: '2027-01-22', puede_cambiar: true, reunion: null };
+  await page.route('**/agenda.php', (ruta) => {
+    const pedido = new URLSearchParams(ruta.request().postData());
+    const datos = { ...base, rol: pedido.get('t')[0], revisada: pedido.get('t')[0] !== 'r', turnos: turnosDeMentira() };
+    if (pedido.get('accion') === 'confirmar') Object.assign(datos, { revisada: true, revisado: 'lunes 18 de enero a las 11:00', confirmada: true, ya_estaba: false });
+    if (pedido.get('accion') === 'agendar') {
+      Object.assign(datos, {
+        reunion: { inicio: Number(pedido.get('inicio')), cuando: 'martes 2 de febrero, de 10:30 a 11:00 (hora de Uruguay)', dia: 'martes 2 de febrero', hora: '10:30', fin: '11:00', limite: 'lunes 1 de febrero a las 22:30' },
+        meet: 'https://meet.google.com/abc-defg-hij',
+        calendario: { google: 'https://calendar.google.com/', outlook: 'https://outlook.live.com/', ics: '/agenda.php?accion=ics' },
+      });
+    }
+    return ruta.fulfill({ json: datos });
+  });
+}
+
+const RECORRIDOS = {
+  reunion: async (page, tocar) => {
+    for (const boton of ['Mes siguiente', 'Mes anterior', 'Mes siguiente']) await tocar(page.getByRole('button', { name: boton }), 1000);
+    await tocar(page.locator('.hoja__pagina .hoja__dia--libre').nth(1), 1000);
+    await tocar(page.locator('.agenda__turno').nth(3), 900);
+    await tocar(page.locator('.agenda__opcion').last(), 700);
+    await tocar(page.locator('.agenda__opcion').last(), 700); // lo saca: acá no hay que abrir nada
+    await tocar(page.getByRole('button', { name: 'Confirmar horario' }), 1800);
+    await expect(page.locator('.hoja--dia')).toBeVisible();
+  },
+  revision: async (page, tocar) => {
+    await tocar(page.getByRole('button', { name: 'Confirmar revisión' }), 2500);
+    await expect(page.getByRole('status')).toContainText('Listo');
+  },
+};
+
+for (const [nombre, usar] of Object.entries(RECORRIDOS)) {
+  test(`fluidez: usar /${nombre}/ no se traba`, { tag: '@fluidez' }, async ({ page, isMobile }, info) => {
+    const { errores } = vigilar(page);
+    await servidorDeMentira(page);
+    await page.goto(`/${nombre}/${FIRMA(nombre === 'reunion' ? 'c' : 'r')}`);
+    await expect(page.locator('html')).toHaveClass(/con-movimiento/);
+    await expect(page.locator('.agenda__panel')).toBeVisible();
+    if (isMobile) await page.touchscreen.tap(5, 5).catch(() => {});
+    else await page.mouse.move(400, 300);
+    await page.waitForTimeout(2500);
+
+    await empezar(page);
+    await usar(page, async (boton, despues) => {
+      await (isMobile ? boton.tap() : boton.click());
+      await page.waitForTimeout(despues); // se mide la animación entera
+    });
+    const usando = await terminar(page);
+
+    mkdirSync(`${CAPTURAS}/fluidez`, { recursive: true });
+    writeFileSync(`${CAPTURAS}/fluidez/${info.project.name}-usar-${nombre}.json`, JSON.stringify({ usando }, null, 2));
+    expect(errores, 'errores en la consola').toEqual([]);
+    expect(usando.tironesPct, 'porcentaje de cuadros con tirón').toBeLessThanOrEqual(isMobile ? 5 : 3);
+    expect(usando.peorMs, 'el peor cuadro').toBeLessThan(isMobile ? 400 : 250);
+  });
+}

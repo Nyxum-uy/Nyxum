@@ -18,22 +18,28 @@ $s = [
     'mensaje' => "Todos los lunes paso las ventas de la semana a una planilla.\nMe lleva toda la mañana.",
     'revisada' => time(),
 ];
-$r = ['id' => 'fedcba9876543210', 'solicitud' => $s['id'], 'inicio' => strtotime('next tuesday 15:30'), 'estado' => 'agendada', 'secuencia' => 0];
+$r = ['id' => 'fedcba9876543210', 'solicitud' => $s['id'], 'inicio' => strtotime('+3 days 15:30'), 'estado' => 'agendada', 'secuencia' => 0];
+$movida = $r + ['antes' => strtotime('+5 days 10:00')];
+// Para los recordatorios, la reunión tiene que estar cerca
+$manana = ['inicio' => time() + 23 * 3600] + $r;
+$enUnaHora = ['inicio' => time() + 3300] + $r;
 
 $correos = [
     'cliente-1-recibido' => alClienteRecibido($s),
     'cliente-2-revisado' => alClienteRevisado($s),
     'cliente-3-agendada' => alClienteAgendada($s, $r),
-    'cliente-4-cambiada-por-cliente' => alClienteCambiada($s, $r, false),
-    'cliente-5-cambiada-por-nosotros' => alClienteCambiada($s, $r, true),
+    'cliente-3b-agendada-con-calendario' => alClienteAgendada($s, $r, 'google'),
+    'cliente-4-cambiada-por-cliente' => alClienteCambiada($s, $movida),
+    'cliente-5-cambiada-por-nosotros' => alClienteMovida($s, $movida),
     'cliente-6-cancelada' => alClienteCancelada($s, $r, false),
-    'cliente-7-recordatorio-24h' => alClienteRecordatorio($s, $r, false),
-    'cliente-8-recordatorio-1h' => alClienteRecordatorio($s, $r, true),
+    'cliente-7-recordatorio-24h' => alClienteRecordatorio($s, $manana, false),
+    'cliente-8-recordatorio-1h' => alClienteRecordatorio($s, $enUnaHora, true),
     'nosotros-1-nuevo' => aNosotrosNuevo($s),
     'nosotros-2-agendada' => aNosotrosAgendada($s, $r),
-    'nosotros-3-cambiada' => aNosotrosAgendada($s, $r, 'pasó'),
+    'nosotros-3-cambiada' => aNosotrosCambiada($s, $movida, false),
     'nosotros-4-cancelada' => aNosotrosCancelada($s, $r, false),
-    'nosotros-5-recordatorio-1h' => aNosotrosRecordatorio($s, $r, true),
+    'nosotros-5-recordatorio-24h' => aNosotrosRecordatorio($s, $manana, false),
+    'nosotros-6-recordatorio-1h' => aNosotrosRecordatorio($s, $enUnaHora, true),
 ];
 foreach ($correos as $nombre => $correo) {
     file_put_contents("$carpeta/$nombre.html", $correo['html']);

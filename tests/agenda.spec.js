@@ -140,7 +140,8 @@ test('recorrido completo: formulario → revisión → agendar → cambiar → c
   expect(aviso.responder_a).toBe(CLIENTE);
   expect(aviso.texto).toContain('Todos los lunes paso las ventas');
   const recibido = ultimo(CLIENTE, /^Recibimos tu mensaje$/);
-  expect(recibido.texto).toContain('Recibimos tu mensaje, Ana.');
+  expect(recibido.texto).toContain('Recibimos tu mensaje.');
+  expect(recibido.texto).toContain('Ana, gracias por escribirnos.');
   expect(recibido.texto).toContain('Stefa y Fran');
   // Al cliente no le repetimos lo que escribió: nadie puede usar el formulario para mandar spam a otro
   expect(recibido.texto).not.toContain('spam.example');
@@ -151,12 +152,13 @@ test('recorrido completo: formulario → revisión → agendar → cambiar → c
   await capturar(page, `agenda-revision-${info.project.name}`);
   await page.getByRole('button', { name: 'Confirmar revisión' }).click();
   await expect(page.getByRole('status')).toContainText('le llegó el mail para elegir el día');
-  const revisado = ultimo(CLIENTE, /^Revisamos tu mensaje/);
+  const revisado = ultimo(CLIENTE, /ya revisamos tu mensaje$/);
   expect(revisado.texto).toContain('Ana, ya revisamos tu pedido.');
   // Abrir otra vez el link no lo vuelve a mandar
   await page.reload();
   await expect(page.getByText('Revisión confirmada')).toBeVisible();
-  expect(correos().filter((c) => /^Revisamos tu mensaje/.test(c.asunto))).toHaveLength(1);
+  await expect(page.locator('.recorrido__paso--ahora')).toContainText('Elige día y hora');
+  expect(correos().filter((c) => /ya revisamos tu mensaje$/.test(c.asunto))).toHaveLength(1);
 
   // 3. El cliente elige día y hora (desde 48 h en adelante)
   const respuesta = page.waitForResponse((r) => r.url().endsWith('/agenda.php'));
@@ -169,34 +171,71 @@ test('recorrido completo: formulario → revisión → agendar → cambiar → c
     for (const { hora } of dia.turnos) expect(hora >= '09:00' && hora <= '17:30').toBe(true);
   }
 
-  await expect(page.locator('.agenda__dia').first()).toBeVisible();
-  // En compu se ven todos los días sin deslizar: con mouse no habría forma de llegar a los últimos
-  if (info.project.name === 'desktop') {
-    await expect(page.locator('.agenda__dia').last()).toBeInViewport({ ratio: 1 });
+  // El almanaque: una hoja por mes, de lunes a domingo, y solo se pueden tocar los días con turnos
+  await expect(page.locator('.hoja__dia--libre').first()).toBeVisible();
+  const siguiente = page.getByRole('button', { name: 'Mes siguiente' });
+  const vistos = [];
+  for (;;) {
+    vistos.push(...(await page.locator('.hoja__pagina:not(.hoja__pagina--sale) .hoja__dia--libre').evaluateAll((dias) => dias.map((d) => d.dataset.fecha))));
+    if (await siguiente.isDisabled()) break;
+    await siguiente.click();
+    await expect(page.locator('.hoja__pagina')).toHaveCount(1); // la hoja anterior terminó de irse
   }
+  expect(vistos).toEqual(estado.turnos.map((d) => d.fecha));
+  while (await page.getByRole('button', { name: 'Mes anterior' }).isEnabled()) await page.getByRole('button', { name: 'Mes anterior' }).click();
+  // El primer día cae en la columna que le toca
+  const [anio, mes, numero] = estado.turnos[0].fecha.split('-').map(Number);
+  const columna = await page.locator('.hoja__dias').evaluate((hoja, n) => [...hoja.children].findIndex((d) => d.textContent === String(n)) % 7, numero);
+  expect(columna).toBe((new Date(Date.UTC(anio, mes - 1, numero)).getUTCDay() + 6) % 7);
   await capturar(page, `agenda-elegir-${info.project.name}`);
   // Tampoco se sale de la pantalla en el celular más angosto
   const pantalla = page.viewportSize();
   await page.setViewportSize({ width: 320, height: 640 });
   await capturar(page, `agenda-elegir-320-${info.project.name}`);
   const izquierda = (selector) => page.locator(selector).first().evaluate((e) => Math.round(e.getBoundingClientRect().left));
-  expect(await izquierda('.agenda__dia'), 'el primer día, alineado con el título').toBe(await izquierda('.agenda__subtitulo'));
+  expect(await izquierda('.hoja'), 'el almanaque, alineado con el título').toBe(await izquierda('h1'));
   await page.setViewportSize(pantalla);
-  await page.locator('.agenda__dia').nth(1).click();
+  await page.locator('.hoja__dia--libre').nth(0).click();
+  await expect(page.getByRole('button', { name: 'Confirmar horario' })).toBeDisabled();
   await page.locator('.agenda__turno').nth(2).click();
   await expect(page.locator('.agenda__resumen')).toContainText('Elegiste el');
-  await page.getByRole('button', { name: 'Confirmar horario' }).click();
-  await expect(page.getByRole('status')).toContainText('quedó agendada');
+  // Antes de confirmar puede elegir dónde guardarla. Se puede sacar tocando de nuevo
+  const google = page.locator('.agenda__opcion', { hasText: 'Google Calendar' });
+  await google.click();
+  await google.click();
+  await expect(google).toHaveAttribute('aria-pressed', 'false');
+  await google.click();
+  await expect(google).toHaveAttribute('aria-pressed', 'true');
+  await capturar(page, `agenda-elegido-${info.project.name}`);
+  // Al confirmar, se abre ese calendario con la reunión cargada (acá no se sale a internet de verdad)
+  await page.context().route(/^https:\/\/calendar\.google\.com\//, (ruta) => ruta.fulfill({ contentType: 'text/html', body: 'Google Calendar' }));
+  const [pestania] = await Promise.all([page.context().waitForEvent('page'), page.getByRole('button', { name: 'Confirmar horario' }).click()]);
+  await pestania.waitForURL(/^https:\/\/calendar\.google\.com\/calendar\/render\?action=TEMPLATE&text=Demo%20con%20Nyxum&dates=\d{8}T\d{6}Z/);
+  await pestania.close();
+  await expect(page.getByRole('status')).toContainText('quedó confirmada');
+  await expect(page.locator('.hoja--dia')).toBeVisible();
+  // Y si el navegador no dejó abrir la pestaña, el botón de ese calendario queda primero
+  await expect(page.locator('.agenda__calendarios a').first()).toContainText('Google Calendar');
   await expect(page.getByRole('link', { name: /Entrar a la reunión/ })).toHaveAttribute('href', MEET);
   await capturar(page, `agenda-agendada-${info.project.name}`);
 
-  const agendada = ultimo(CLIENTE, /^Tu demo con Nyxum quedó agendada/);
+  const agendada = ultimo(CLIENTE, /^Tu demo quedó confirmada: [a-zé]+ \d+ de [a-z]+ a las \d\d:\d\d$/);
   expect(agendada.adjunto.nombre).toBe('demo-nyxum.ics');
   revisarIcs(agendada.adjunto.contenido);
   expect(agendada.adjunto.contenido).toContain('SEQUENCE:0');
   expect(agendada.texto).toContain('calendar.google.com');
+  // En el texto plano, la fecha va en un renglón y el título, en palabras
+  expect(agendada.texto).toMatch(/Tu demo\n[a-zé]+ \d+ de [a-z]+, de \d\d:\d\d a \d\d:\d\d \(hora de Uruguay\)/);
+  expect(agendada.texto).toContain('Tu demo quedó confirmada.');
+  // Si ya eligió un calendario en la página, el mail lo da por guardado; y dice hasta cuándo puede cambiarla
+  expect(agendada.texto).toContain('¿La guardaste en Google Calendar?');
+  expect(agendada.texto).toMatch(/hasta el [a-zé]+ \d+ de [a-z]+ a las \d\d:\d\d \(12 horas antes\)/);
   const paraNosotros = ultimo(NOSOTROS, /^Demo agendada: Ana Pérez, de Ferretería del Centro/);
   expect(paraNosotros.responder_a).toBe(CLIENTE);
+  // A nosotros: quién, de qué empresa, para cuándo, qué pidió y los botones para el calendario
+  expect(paraNosotros.texto).toMatch(/Ana Pérez, de Ferretería del Centro, agendó un Meet para el [a-zé]+ \d+ de [a-z]+ a las \d\d:\d\d\./);
+  expect(paraNosotros.texto).toContain('Todos los lunes paso las ventas');
+  expect(paraNosotros.texto).toContain('calendar.google.com');
 
   // El botón "Apple y otros" baja el .ics
   const apple = agendada.texto.match(/\((http[^)]+accion=ics[^)]+)\)/)[1];
@@ -209,13 +248,14 @@ test('recorrido completo: formulario → revisión → agendar → cambiar → c
   await page.goto(link(paraNosotros, 'reunion'));
   await expect(page.locator('h1')).toContainText('Demo con Ana Pérez.');
   await page.getByRole('button', { name: 'Cambiar horario' }).click();
-  await page.locator('.agenda__cambio .agenda__dia').nth(2).click();
+  await page.locator('.agenda__cambio .hoja__dia--libre').first().click();
   await capturar(page, `agenda-cambiar-${info.project.name}`);
-  await page.locator('.agenda__cambio .agenda__turno').first().click();
+  await page.locator('.agenda__cambio .agenda__turno').last().click();
   await page.getByRole('button', { name: 'Confirmar nuevo horario' }).click();
   await expect(page.getByRole('status')).toContainText('Pasamos la demo');
   const movida = ultimo(CLIENTE, /^Nuevo horario para tu demo/);
-  expect(movida.texto).toContain('Ana, tuvimos que mover tu demo.');
+  expect(movida.texto).toContain('Tuvimos que mover tu demo.');
+  expect(movida.texto).toMatch(/Antes era el\n[a-zé]+ \d+ de/);
   expect(movida.adjunto.contenido).toContain('SEQUENCE:1');
   // Mismo evento: el calendario lo actualiza en vez de duplicarlo
   expect(movida.adjunto.contenido.match(/UID:.*/)[0]).toBe(agendada.adjunto.contenido.match(/UID:.*/)[0]);
@@ -282,6 +322,51 @@ test('links falsos, horarios ocupados y lo que no se puede hacer', async ({ page
   expect((await request.get(`${sitio}/agenda.php?accion=estado&t=${firma('c', id)}`)).status()).toBe(405);
 });
 
+test('cambiar o cancelar: el cliente hasta 12 horas antes; nosotros, hasta que empieza', async ({ page, request }) => {
+  const id = php(`$s = guardarSolicitud('Elena', '', 'elena@ejemplo.com', 'Prueba'); confirmarRevision($s); echo $s['id'];`).trim();
+  const firma = (rol) => php(`echo firmar('${rol}', '${id}');`).trim();
+  const [cliente, nosotros] = [firma('c'), firma('n')];
+  const api = async (datos) => {
+    const r = await request.post(`${sitio}/agenda.php`, { form: datos });
+    return { codigo: r.status(), ...(await r.json()) };
+  };
+  // Una demo que empieza dentro de tantas horas (se pone directo en la base)
+  const empiezaEn = (horas) =>
+    php(`base()->exec("DELETE FROM reuniones WHERE solicitud = '${id}'");
+      base()->prepare('INSERT INTO reuniones (id, solicitud, inicio, creada) VALUES (?, ?, ?, ?)')->execute([nuevoId(), '${id}', time() + (int) (${horas} * 3600), time()]);`);
+
+  // Faltan 11 horas: el cliente ya no puede, ni por la página ni por atrás
+  empiezaEn(11);
+  const suyo = await api({ accion: 'estado', t: cliente });
+  expect(suyo.puede_cambiar).toBe(false);
+  expect(await api({ accion: 'cancelar', t: cliente })).toMatchObject({ codigo: 409, error: expect.stringContaining('menos de 12 horas') });
+  expect((await api({ accion: 'agendar', t: cliente, inicio: String(suyo.turnos[0].turnos[0].inicio) })).codigo).toBe(409);
+  await page.goto(`${sitio}/reunion/#t=${cliente}`);
+  await expect(page.getByText('Faltan menos de 12 horas')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Cancelar reunión' })).toHaveCount(0);
+
+  // Nosotros sí, y además podemos ofrecer horarios antes de las 48 h
+  const nuestro = await api({ accion: 'estado', t: nosotros });
+  expect(nuestro.puede_cambiar).toBe(true);
+  const antes = nuestro.turnos[0].turnos[0].inicio;
+  expect(antes).toBeLessThan(suyo.turnos[0].turnos[0].inicio);
+  expect((await api({ accion: 'agendar', t: nosotros, inicio: String(antes) })).codigo).toBe(200);
+  // Queda para dentro de menos de un día: no puede salir un recordatorio que diga "mañana"
+  php('mandarRecordatorios();');
+  expect(correos().filter((c) => c.para === 'elena@ejemplo.com' && /^Mañana/.test(c.asunto))).toHaveLength(0);
+  expect((await api({ accion: 'cancelar', t: nosotros })).codigo).toBe(200);
+
+  // Con 13 horas por delante, el cliente todavía puede
+  empiezaEn(13);
+  expect((await api({ accion: 'estado', t: cliente })).puede_cambiar).toBe(true);
+  expect((await api({ accion: 'cancelar', t: cliente })).codigo).toBe(200);
+
+  // Un calendario que no existe no rompe nada ni llega al mail
+  const raro = await api({ accion: 'agendar', t: cliente, inicio: String(suyo.turnos[0].turnos[1].inicio), calendario: '<b>x' });
+  expect(raro.codigo).toBe(200);
+  expect(ultimo('elena@ejemplo.com', /quedó confirmada/).texto).toContain('Guardala en tu calendario');
+});
+
 test('recordatorios: 24 h y 1 h antes, a los dos y una sola vez', async () => {
   const id = php(`$s = guardarSolicitud('Diego', 'Taller', 'diego@ejemplo.com', 'Prueba'); confirmarRevision($s); echo $s['id'];`).trim();
   const inicio = Number(php(`$s = solicitud('${id}'); $d = turnosLibres(); $r = agendar($s, end($d)['turnos'][0]['inicio'], 'c'); echo $r['inicio'];`));
@@ -318,32 +403,148 @@ test('el formulario no sirve para llenarle el mail a otra persona', async ({ req
   expect(correos()).toHaveLength(antes);
 });
 
-for (const ancho of [600, 390]) {
+test('Brevo: cómo se le mandan los mails y el aviso si la clave vence', async ({}, info) => {
+  test.skip(process.platform === 'win32', 'En Windows, PHP no manda mails con un programa aparte');
+  const puerto = 8170 + info.parallelIndex;
+  const pedidos = join(privado, 'pedidos.txt');
+  const otra = join(privado, 'con-brevo'); // otra carpeta privada: esta sí "manda" por Brevo
+  mkdirSync(otra, { recursive: true });
+  const configurar = (clave) =>
+    writeFileSync(join(otra, 'config.php'), `<?php return ['brevo_clave' => '${clave}', 'brevo_api' => 'http://127.0.0.1:${puerto}', 'meet' => '${MEET}'];`);
+  // Lo que saldría con el correo del hosting queda en un archivo
+  const hosting = join(privado, 'hosting.eml');
+  const cartero = join(privado, 'cartero.sh');
+  writeFileSync(cartero, `#!/bin/sh\ncat >> "${hosting}"\n`, { mode: 0o755 });
+  const correr = (codigo) =>
+    execFileSync(PHP, ['-d', `sendmail_path=${cartero}`, '-r', `require '${RAIZ}/public/servidor/reuniones.php'; ${codigo}`], {
+      env: { ...process.env, NYXUM_PRIVADO: otra },
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+    });
+  const leer = () => readFileSync(pedidos, 'utf8').trim().split('\n').map((l) => JSON.parse(l));
+  const deHosting = () => { try { return readFileSync(hosting, 'utf8'); } catch { return ''; } };
+
+  const brevo = spawn(PHP, ['-S', `127.0.0.1:${puerto}`, join(RAIZ, 'tests/php/brevo-falso.php')], { env: { ...process.env, PEDIDOS: pedidos }, stdio: 'ignore' });
+  try {
+    await expect.poll(() => fetch(`http://127.0.0.1:${puerto}/listo`).then((r) => r.ok, () => false)).toBe(true);
+
+    // Con una clave buena, todo sale por Brevo y nada por el hosting
+    configurar('buena');
+    correr(`$s = guardarSolicitud('Ana', '', '${CLIENTE}', 'Prueba'); confirmarRevision($s); $s = solicitud($s['id']);
+      agendar($s, turnosLibres()[1]['turnos'][0]['inicio'], 'c');`);
+    const mails = leer().filter((p) => p.ruta === '/smtp/email');
+    expect(mails).toHaveLength(3); // la agenda al cliente, y la confirmación a los dos
+    const confirmacion = mails[1];
+    expect(confirmacion.metodo).toBe('POST');
+    expect(confirmacion.clave).toBe('buena');
+    expect(confirmacion.cuerpo.sender).toEqual({ name: 'Nyxum', email: 'web@nyxum.uy' });
+    expect(confirmacion.cuerpo.to).toEqual([{ email: CLIENTE, name: 'Ana' }]);
+    expect(confirmacion.cuerpo.replyTo).toEqual({ email: NOSOTROS });
+    expect(confirmacion.cuerpo.htmlContent).toContain('</html>');
+    expect(confirmacion.cuerpo.textContent).toContain('quedó confirmada');
+    revisarIcs(Buffer.from(confirmacion.cuerpo.attachment[0].content, 'base64').toString());
+    expect(mails[2].cuerpo.replyTo).toEqual({ email: CLIENTE });
+    expect(deHosting()).toBe('');
+
+    // La consulta semanal: una sola, y sin aviso si la clave anda
+    expect(correr('var_dump(cuidarClaveDeBrevo(), cuidarClaveDeBrevo());')).toMatch(/int\(200\)\s+NULL/);
+    expect(deHosting()).toBe('');
+
+    // Con la clave vencida: los mails salen con el correo del hosting y nos llega el aviso
+    configurar('vencida');
+    correr(`mandar('${CLIENTE}', 'Ana', alClienteRecibido(['nombre' => 'Ana', 'empresa' => '']));`);
+    expect(deHosting()).toContain(`To: ${CLIENTE}`);
+    expect(correr('var_dump(cuidarClaveDeBrevo(time() + 8 * 86400));')).toContain('int(401)');
+    expect(deHosting()).toContain(`To: ${NOSOTROS}`);
+    expect(deHosting()).toContain(Buffer.from('La clave de Brevo dejó de funcionar').toString('base64'));
+  } finally {
+    brevo.kill();
+  }
+});
+
+for (const ancho of [1440, 700, 390]) {
   test(`los mails se ven bien a ${ancho} px de ancho`, async ({ page }, info) => {
     test.skip(info.project.name !== 'desktop', 'Las capturas de los mails, una sola vez');
+    test.setTimeout(90_000); // son 15 mails y cada uno espera a que termine su animación
     const carpeta = join(privado, 'vista');
     execFileSync(PHP, [join(RAIZ, 'tests/php/vista-correos.php'), carpeta], { env: { ...process.env, NYXUM_PRIVADO: privado } });
     mkdirSync(`${CAPTURAS}/correos`, { recursive: true });
     const archivos = readdirSync(carpeta).filter((a) => a.endsWith('.html'));
-    expect(archivos.length).toBe(13);
+    expect(archivos.length).toBe(15);
 
-    await page.setViewportSize({ width: ancho, height: 900 });
     // Se abren desde la dirección del sitio (mismo origen), para que carguen las fuentes
-    await page.route(`${sitio}/vista/*`, (ruta) =>
+    const contexto = page.context();
+    await contexto.route(`${sitio}/vista/*`, (ruta) =>
       ruta.fulfill({ contentType: 'text/html; charset=utf-8', body: readFileSync(join(carpeta, ruta.request().url().split('/').pop())) }),
     );
-    for (const archivo of archivos) {
+    const revisar = async (page, archivo) => {
       const html = readFileSync(join(carpeta, archivo), 'utf8');
       // Nada de nombres de variables ni textos pendientes en un mail
       expect(html, archivo).not.toMatch(/\$[a-z]|dato pendiente|undefined|Array/);
       await page.goto(`${sitio}/vista/${archivo}`);
       await page.evaluate(() => document.fonts.ready);
-      // La imagen tiene que haber cargado de verdad, y las fuentes también
-      expect(await page.locator('img[src$="/correo/cabecera.jpg"]').evaluate((img) => img.naturalWidth), archivo).toBe(1200);
+      // Las imágenes tienen que haber cargado de verdad (el título animado, el logo y la barrita), y las fuentes también
+      await page.waitForFunction(() => [...document.images].every((img) => img.complete));
+      expect(await page.evaluate(() => [...document.images].filter((img) => !img.naturalWidth).map((img) => img.src)), archivo).toEqual([]);
+      const titulo = page.locator('h1 img');
+      expect(await titulo.getAttribute('src'), archivo).toMatch(/\/correo\/titulo-[a-z-]+\.gif\?v=[0-9a-f]{8}$/); // la marca evita que Gmail muestre una copia vieja
+      expect((await titulo.getAttribute('alt')).length, `${archivo}: el título se lee con las imágenes bloqueadas`).toBeGreaterThan(8);
       expect(await page.evaluate(() => [...document.fonts].filter((f) => f.status === 'error').length), archivo).toBe(0);
+      // En la compu, dos columnas; en el celular, una abajo de la otra
+      const [a, b] = await Promise.all(['.col-a', '.col-b'].map((c) => page.locator(c).boundingBox()));
+      if (ancho >= 900) expect(b.x, archivo).toBeGreaterThan(a.x + a.width);
+      else expect(b.y, archivo).toBeGreaterThanOrEqual(a.y + a.height - 1);
       // En celular no puede haber desplazamiento lateral
       expect(await page.evaluate(() => document.documentElement.scrollWidth), `${archivo} a ${ancho}px`).toBeLessThanOrEqual(ancho);
+      // Las capturas, con el título y la entrada terminados
+      await page.waitForTimeout(3200);
       await page.screenshot({ path: `${CAPTURAS}/correos/${archivo.replace('.html', '')}-${ancho}.png`, fullPage: true });
-    }
+    };
+    // Cada mail espera que termine su animación: se abren de a cinco, para no tardar un minuto
+    const pendientes = [...archivos];
+    await Promise.all(
+      Array.from({ length: 5 }, async () => {
+        const pestania = await contexto.newPage();
+        await pestania.setViewportSize({ width: ancho, height: 900 });
+        while (pendientes.length) await revisar(pestania, pendientes.shift());
+        await pestania.close();
+      }),
+    );
   });
 }
+
+test('los títulos de los mails se animan una sola vez y no pesan de más', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop', 'Son archivos: alcanza con una vez');
+  const titulos = JSON.parse(readFileSync(join(RAIZ, 'public/servidor/titulos.json'), 'utf8'));
+  const usados = new Set(readFileSync(join(RAIZ, 'public/servidor/correos.php'), 'utf8').match(/'[a-z]+(?:-[a-z]+)*'/g).map((t) => t.slice(1, -1)));
+  await page.goto(sitio);
+  for (const nombre of Object.keys(titulos)) {
+    expect(usados.has(nombre), `${nombre} se usa en algún mail`).toBe(true);
+    const gif = readFileSync(join(RAIZ, `public/correo/titulo-${nombre}.gif`));
+    expect(gif.length, nombre).toBeLessThan(360 * 1024);
+    // Sin la extensión que lo hace repetir, el programa de correo lo muestra una vez y lo deja quieto
+    expect(gif.includes('NETSCAPE'), nombre).toBe(false);
+    const { cuadros, segundos } = await page.evaluate(async (datos) => {
+      const lector = new ImageDecoder({ type: 'image/gif', data: Uint8Array.from(atob(datos), (c) => c.charCodeAt(0)) });
+      await Promise.all([lector.tracks.ready, lector.completed]);
+      const cuadros = lector.tracks.selectedTrack.frameCount;
+      let segundos = 0;
+      for (let i = 0; i < cuadros; i++) segundos += (await lector.decode({ frameIndex: i })).image.duration / 1e6;
+      return { cuadros, segundos };
+    }, gif.toString('base64'));
+    expect(cuadros / segundos, `${nombre}: cuadros por segundo`).toBeGreaterThan(20); // con menos se ve entrecortado
+    expect(segundos, nombre).toBeLessThan(5); // más de 5 segundos de movimiento pide un botón de pausa
+  }
+});
+
+test('el fondo de los mails se mueve sin parar, despacio y sin pesar de más', async ({}, info) => {
+  test.skip(info.project.name !== 'desktop', 'Son archivos: alcanza con una vez');
+  for (const [nombre, maximo] of [['fondo', 450], ['linea', 80]]) {
+    const gif = readFileSync(join(RAIZ, `public/correo/${nombre}.gif`));
+    expect(gif.length, nombre).toBeLessThan(maximo * 1024);
+    expect(gif.includes('NETSCAPE'), `${nombre} se repite`).toBe(true);
+  }
+  // Con "reducir movimiento", Apple Mail usa la foto quieta
+  const correos = readFileSync(join(RAIZ, 'public/servidor/correos.php'), 'utf8');
+  expect(correos).toMatch(/prefers-reduced-motion:reduce\)\{[^}]*\}\.fondo\{background-image:url\(' \. imagen\('fondo\.jpg'\)/);
+});

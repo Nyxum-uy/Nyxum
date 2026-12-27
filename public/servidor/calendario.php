@@ -25,6 +25,12 @@ function hora(int $momento): string
     return fecha($momento)->format('H:i');
 }
 
+/** "martes 5 de enero a las 15:30" */
+function diaYHora(int $momento): string
+{
+    return diaEnPalabras($momento) . ' a las ' . hora($momento);
+}
+
 /** "martes 5 de enero, de 15:30 a 16:00 (hora de Uruguay)" */
 function cuando(int $inicio): string
 {
@@ -32,14 +38,26 @@ function cuando(int $inicio): string
     return diaEnPalabras($inicio) . ', de ' . hora($inicio) . ' a ' . hora($fin) . ' (hora de Uruguay)';
 }
 
-/** El primer momento que se puede agendar o al que se puede pasar una reunión. */
-function primerTurnoPosible(?int $ahora = null): int
+/** El primer momento que se puede agendar o al que se puede pasar una reunión. Nosotros podemos con menos aviso. */
+function primerTurnoPosible(?int $ahora = null, bool $nosotros = false): int
 {
-    return ($ahora ?? time()) + config()['anticipacion_horas'] * 3600;
+    return ($ahora ?? time()) + config()[$nosotros ? 'anticipacion_nosotros_horas' : 'anticipacion_horas'] * 3600;
+}
+
+/** Hasta cuándo el cliente puede cambiar o cancelar su reunión. */
+function limiteDeCambios(int $inicio): int
+{
+    return $inicio - config()['limite_cambios_horas'] * 3600;
+}
+
+/** El cliente ('c') tiene que avisar con tiempo; nosotros ('n') podemos hasta que empieza. */
+function puedeCambiar(int $inicio, string $quien, ?int $ahora = null): bool
+{
+    return ($ahora ?? time()) < ($quien === 'n' ? $inicio : limiteDeCambios($inicio));
 }
 
 /** ¿Es un comienzo de turno válido (dentro del horario, no bloqueado, con anticipación)? */
-function esTurnoValido(int $inicio, ?int $ahora = null): bool
+function esTurnoValido(int $inicio, ?int $ahora = null, bool $nosotros = false): bool
 {
     $c = config();
     $f = fecha($inicio);
@@ -48,14 +66,14 @@ function esTurnoValido(int $inicio, ?int $ahora = null): bool
     if ($minutos < $c['hora_inicio'] * 60 || $minutos + $c['duracion'] > $c['hora_fin'] * 60) return false;
     if (in_array($f->format('Y-m-d'), $c['dias_bloqueados'], true)) return false;
     $ahora ??= time();
-    return $inicio >= primerTurnoPosible($ahora) && $inicio <= $ahora + ($c['dias_a_mostrar'] + 2) * 86400;
+    return $inicio >= primerTurnoPosible($ahora, $nosotros) && $inicio <= $ahora + ($c['dias_a_mostrar'] + 2) * 86400;
 }
 
 /**
  * Los turnos libres, agrupados por día:
  *   [['fecha' => '2027-01-05', 'dia' => 'martes 5 de enero', 'turnos' => [['inicio' => 1767..., 'hora' => '09:00'], ...]], ...]
  */
-function turnosLibres(?int $ahora = null): array
+function turnosLibres(?int $ahora = null, bool $nosotros = false): array
 {
     $c = config();
     $ahora ??= time();
@@ -64,13 +82,13 @@ function turnosLibres(?int $ahora = null): array
         ->fetchAll(PDO::FETCH_COLUMN)));
 
     $dias = [];
-    $hoy = fecha(primerTurnoPosible($ahora))->setTime(0, 0);
+    $hoy = fecha(primerTurnoPosible($ahora, $nosotros))->setTime(0, 0);
     for ($d = 0; $d < $c['dias_a_mostrar']; $d++) {
         $dia = $hoy->modify("+$d day");
         $turnos = [];
         for ($m = $c['hora_inicio'] * 60; $m + $c['duracion'] <= $c['hora_fin'] * 60; $m += $c['duracion']) {
             $inicio = $dia->setTime(intdiv($m, 60), $m % 60)->getTimestamp();
-            if (isset($ocupados[$inicio]) || !esTurnoValido($inicio, $ahora)) continue;
+            if (isset($ocupados[$inicio]) || !esTurnoValido($inicio, $ahora, $nosotros)) continue;
             $turnos[] = ['inicio' => $inicio, 'hora' => hora($inicio)];
         }
         if ($turnos) $dias[] = ['fecha' => $dia->format('Y-m-d'), 'dia' => diaEnPalabras($dia->getTimestamp()), 'turnos' => $turnos];

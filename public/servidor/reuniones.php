@@ -43,11 +43,15 @@ function confirmarRevision(array $s): ?bool
 /**
  * Agenda o cambia la reunión. Devuelve la reunión, o un texto con el problema.
  * $quien: 'c' (el cliente) o 'n' (nosotros).
+ * $calendario: dónde eligió guardarla en la página (google, apple, outlook, otro o ''); el mail la pone primero.
  */
-function agendar(array $s, int $inicio, string $quien): array|string
+function agendar(array $s, int $inicio, string $quien, string $calendario = ''): array|string
 {
     if ($s['revisada'] === null) return 'Todavía no revisamos tu pedido.';
-    if (!esTurnoValido($inicio)) return 'Ese horario ya no está disponible. Elegí otro.';
+    if (!esTurnoValido($inicio, null, $quien === 'n')) return 'Ese horario ya no está disponible. Elegí otro.';
+
+    // Si falta menos de un día (solo pasa cuando la movemos nosotros), el aviso de 24 h no va: diría "mañana"
+    $aviso24 = $inicio - time() < 86400 ? time() : null;
 
     $pdo = base();
     $pdo->exec('BEGIN IMMEDIATE');
@@ -57,10 +61,14 @@ function agendar(array $s, int $inicio, string $quien): array|string
             $pdo->exec('ROLLBACK');
             return 'La reunión ya está en ese horario.';
         }
+        if ($anterior && !puedeCambiar((int) $anterior['inicio'], $quien)) {
+            $pdo->exec('ROLLBACK');
+            return yaNoSePuede((int) $anterior['inicio'], 'cambiar');
+        }
         if ($anterior) {
             // Se mueve la misma reunión: mismo id (el calendario la actualiza) y una secuencia más
-            $pdo->prepare('UPDATE reuniones SET inicio = ?, secuencia = secuencia + 1, aviso24 = NULL, aviso1 = NULL WHERE id = ?')
-                ->execute([$inicio, $anterior['id']]);
+            $pdo->prepare('UPDATE reuniones SET inicio = ?, secuencia = secuencia + 1, aviso24 = ?, aviso1 = NULL WHERE id = ?')
+                ->execute([$inicio, $aviso24, $anterior['id']]);
             $id = $anterior['id'];
         } else {
             // Si la había cancelado, retoma la misma (así sigue el mismo evento en el calendario)
@@ -68,12 +76,12 @@ function agendar(array $s, int $inicio, string $quien): array|string
             $vieja->execute([$s['id']]);
             $id = $vieja->fetchColumn();
             if ($id) {
-                $pdo->prepare("UPDATE reuniones SET inicio = ?, estado = 'agendada', secuencia = secuencia + 1, aviso24 = NULL, aviso1 = NULL WHERE id = ?")
-                    ->execute([$inicio, $id]);
+                $pdo->prepare("UPDATE reuniones SET inicio = ?, estado = 'agendada', secuencia = secuencia + 1, aviso24 = ?, aviso1 = NULL WHERE id = ?")
+                    ->execute([$inicio, $aviso24, $id]);
             } else {
                 $id = nuevoId();
-                $pdo->prepare('INSERT INTO reuniones (id, solicitud, inicio, creada) VALUES (?, ?, ?, ?)')
-                    ->execute([$id, $s['id'], $inicio, time()]);
+                $pdo->prepare('INSERT INTO reuniones (id, solicitud, inicio, aviso24, creada) VALUES (?, ?, ?, ?, ?)')
+                    ->execute([$id, $s['id'], $inicio, $aviso24, time()]);
             }
         }
         $pdo->exec('COMMIT');
@@ -86,20 +94,29 @@ function agendar(array $s, int $inicio, string $quien): array|string
     $r = $pdo->query('SELECT * FROM reuniones WHERE id = ' . $pdo->quote($id))->fetch();
     $esCambio = (bool) $anterior;
     if ($esCambio) {
-        mandar($s['email'], $s['nombre'], alClienteCambiada($s, $r, $quien === 'n'));
-        mandar(DESTINO, 'Nyxum', aNosotrosAgendada($s, $r, $quien === 'n' ? 'pasaron desde Nyxum' : 'pasó'), $s['email']);
+        $r['antes'] = (int) $anterior['inicio'];
+        mandar($s['email'], $s['nombre'], $quien === 'n' ? alClienteMovida($s, $r) : alClienteCambiada($s, $r, $calendario));
+        mandar(DESTINO, 'Nyxum', aNosotrosCambiada($s, $r, $quien === 'n'), $s['email']);
     } else {
-        mandar($s['email'], $s['nombre'], alClienteAgendada($s, $r));
+        mandar($s['email'], $s['nombre'], alClienteAgendada($s, $r, $quien === 'c' ? $calendario : ''));
         mandar(DESTINO, 'Nyxum', aNosotrosAgendada($s, $r), $s['email']);
     }
     return $r;
+}
+
+/** Por qué ya no se puede cambiar o cancelar: empezó, o falta menos del aviso que pedimos. */
+function yaNoSePuede(int $inicio, string $que): string
+{
+    if ($inicio <= time()) return 'La reunión ya empezó.';
+    $horas = config()['limite_cambios_horas'];
+    return "Faltan menos de $horas horas y ya no se puede $que desde acá. Escribinos a " . DESTINO . ' y lo vemos.';
 }
 
 function cancelar(array $s, string $quien): array|string
 {
     $r = reunionActiva($s['id']);
     if (!$r) return 'No hay una reunión agendada.';
-    if ((int) $r['inicio'] <= time()) return 'La reunión ya empezó.';
+    if (!puedeCambiar((int) $r['inicio'], $quien)) return yaNoSePuede((int) $r['inicio'], 'cancelar');
     $cambio = base()->prepare("UPDATE reuniones SET estado = 'cancelada', secuencia = secuencia + 1 WHERE id = ? AND estado = 'agendada'");
     $cambio->execute([$r['id']]);
     if ($cambio->rowCount() === 0) return 'No hay una reunión agendada.';
@@ -111,7 +128,7 @@ function cancelar(array $s, string $quien): array|string
 }
 
 /**
- * Lo corre el cron cada 10 minutos: avisos de 24 h y de 1 h antes, a los dos. Cada aviso se marca
+ * Lo corre el cron cada 5 minutos: avisos de 24 h y de 1 h antes, a los dos. Cada aviso se marca
  * antes de mandarlo, así nunca sale dos veces aunque se crucen dos corridas.
  * Devuelve cuántos avisos mandó.
  */

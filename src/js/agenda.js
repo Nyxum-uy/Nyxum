@@ -15,6 +15,11 @@ function el(etiqueta, atributos = {}, ...hijos) {
   const nodo = document.createElement(etiqueta);
   for (const [clave, valor] of Object.entries(atributos)) {
     if (valor === false || valor == null) continue;
+    // Los estilos van por acá y no como atributo: la CSP del sitio bloquea los style="" en el HTML
+    if (clave.startsWith('--')) {
+      nodo.style.setProperty(clave, valor);
+      continue;
+    }
     if (clave.startsWith('on')) nodo.addEventListener(clave.slice(2), valor);
     else nodo.setAttribute(clave, valor === true ? '' : valor);
   }
@@ -93,6 +98,17 @@ async function conEspera(elBoton, tarea) {
   }
 }
 
+/** Baja suave hasta que algo se vea, si quedó fuera de la pantalla (en el celular, el paso que sigue). */
+function acercar(nodo) {
+  const { top, bottom } = nodo.getBoundingClientRect();
+  if (top >= 0 && Math.min(bottom, top + 260) <= window.innerHeight) return;
+  const y = Math.max(0, window.scrollY + top - window.innerHeight * 0.3);
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return window.scrollTo(0, y);
+  // Si el scroll suave está activo lo lleva él (js/scroll.js); si no, el navegador
+  const pedido = new CustomEvent('nyxum:desplazar', { cancelable: true, detail: { y } });
+  if (document.dispatchEvent(pedido)) window.scrollTo({ top: y, behavior: 'smooth' });
+}
+
 function aviso(texto, tipo = 'ok') {
   return el(
     'div',
@@ -112,6 +128,20 @@ function problema(texto) {
   );
 }
 
+const enlaceMail = (email, texto = email) => el('a', { href: `mailto:${email}` }, texto);
+
+/** Quién es y qué pidió, siempre en el mismo orden (como en los mails). */
+function fichaCliente(datos) {
+  return ficha([
+    ['Cliente', datos.nombre],
+    ['Empresa', datos.empresa || 'No la puso'],
+    ['Mail', enlaceMail(datos.email)],
+    ['Lo que pidió', el('span', { class: 'agenda__mensaje' }, datos.mensaje)],
+  ]);
+}
+
+const escribirle = (datos) => enlaceBoton('Escribirle', `mailto:${datos.email}?subject=${encodeURIComponent('Tu mensaje a Nyxum')}`, 'agenda__secundario');
+
 function cambiarTitulo(texto) {
   const titulo = document.querySelector('[data-titulo]');
   if (!titulo) return;
@@ -125,8 +155,26 @@ function cambiarBajada(texto) {
 
 // ---------- /revision/ ----------
 
+/** El recorrido del pedido. Cada paso: [título, detalle, 'hecho' | 'ahora' | 'falta']. */
+function recorrido(pasos, avanza) {
+  return el(
+    'ol',
+    { class: `recorrido${avanza ? ' recorrido--avanza' : ''}` },
+    pasos.map(([titulo, detalle, estado], i) =>
+      el(
+        'li',
+        { class: `recorrido__paso recorrido__paso--${estado}`, '--i': i, 'aria-current': estado === 'ahora' ? 'step' : null },
+        el('span', { class: 'recorrido__marca', 'aria-hidden': 'true' }, el('span', { class: 'asterisco-icono' })),
+        el('p', { class: 'recorrido__titulo' }, titulo, el('span', { class: 'solo-lectores' }, estado === 'hecho' ? ' (listo)' : '')),
+        el('p', { class: 'recorrido__detalle' }, detalle),
+      ),
+    ),
+  );
+}
+
 export async function iniciarRevision() {
-  const contenido = document.querySelector('[data-agenda="revision"] [data-contenido]');
+  const seccion = document.querySelector('[data-agenda="revision"]');
+  const contenido = seccion?.querySelector('[data-contenido]');
   if (!contenido) return;
   const token = leerToken();
   recargarConOtroLink(token);
@@ -135,36 +183,56 @@ export async function iniciarRevision() {
     return;
   }
 
-  const mostrar = (datos, mensaje = null) => {
-    const pedido = ficha([
-      ['Nombre', datos.nombre],
-      ['Empresa', datos.empresa || 'No la puso'],
-      ['Mail', el('a', { href: `mailto:${datos.email}` }, datos.email)],
-      ['Lo que nos contó', el('span', { class: 'agenda__mensaje' }, datos.mensaje)],
-    ]);
+  const mostrar = (datos, mensaje = null, recien = false) => {
+    const { revisada, reunion } = datos;
+    const pasos = recorrido(
+      [
+        ['Mensaje recibido', `Llegó el ${datos.recibido}.`, 'hecho'],
+        ['Revisión', revisada ? `Confirmada el ${datos.revisado}.` : 'Falta que la confirmen.', revisada ? 'hecho' : 'ahora'],
+        [
+          'Elige día y hora',
+          reunion ? `Eligió el ${reunion.dia} a las ${reunion.hora}.` : revisada ? 'Ya tiene la agenda en su mail. Cuando elija, les avisamos.' : 'Cuando confirmen, le mandamos la agenda por mail.',
+          reunion ? 'hecho' : revisada ? 'ahora' : 'falta',
+        ],
+        ['Demo', reunion ? `Por Google Meet, de ${reunion.hora} a ${reunion.fin}.` : `Una llamada de ${datos.duracion} minutos por Google Meet.`, reunion ? 'ahora' : 'falta'],
+      ],
+      recien,
+    );
 
     let accion;
-    if (datos.revisada) {
-      const estado = datos.reunion
-        ? `Agendó la demo para el ${datos.reunion.cuando}.`
-        : 'Todavía no eligió horario. Cuando lo haga, les llega un mail.';
-      accion = el('div', { class: 'agenda__estado' }, el('p', { class: 'chip chip--ok' }, 'Revisión confirmada'), el('p', {}, estado));
+    if (revisada) {
+      cambiarBajada(reunion ? 'Ya está confirmada y la demo tiene fecha.' : 'Ya está confirmada. Le mandamos el mail para elegir el día de su demo.');
+      accion = el('div', { class: 'agenda__acciones' }, el('p', { class: 'chip chip--ok' }, 'Revisión confirmada'), escribirle(datos));
     } else {
       const confirmar = boton('Confirmar revisión', { grande: true });
       confirmar.addEventListener('click', () =>
         conEspera(confirmar, async () => {
           const { ok, datos: nuevos } = await pedir('confirmar', token);
           if (!ok) return mostrar(datos, aviso(nuevos.error, 'error'));
+          if (!nuevos.ya_estaba) festejar(seccion);
           mostrar(
             nuevos,
             aviso(nuevos.ya_estaba ? 'Esta revisión ya estaba confirmada.' : `Listo. A ${nuevos.nombre} le llegó el mail para elegir el día de su demo.`),
+            !nuevos.ya_estaba,
           );
         }),
       );
-      accion = el('div', { class: 'agenda__acciones' }, confirmar, el('p', { class: 'agenda__nota' }, 'Le llega un mail con el botón para elegir día y hora.'));
+      accion = el('div', { class: 'agenda__acciones' }, confirmar, escribirle(datos));
     }
 
-    contenido.replaceChildren(el('div', { class: 'agenda__panel' }, mensaje, el('h2', { class: 'agenda__subtitulo' }, 'El pedido'), pedido, accion));
+    contenido.replaceChildren(
+      el(
+        'div',
+        { class: 'agenda__panel' },
+        mensaje,
+        el(
+          'div',
+          { class: 'agenda__columnas' },
+          el('div', { class: 'agenda__columna' }, el('h2', { class: 'agenda__subtitulo' }, 'El pedido'), fichaCliente(datos)),
+          el('div', { class: 'agenda__columna' }, el('h2', { class: 'agenda__subtitulo' }, 'En qué está'), el('div', { class: 'agenda__tarjeta' }, pasos, accion)),
+        ),
+      ),
+    );
     mensaje?.focus();
   };
 
@@ -173,98 +241,280 @@ export async function iniciarRevision() {
   mostrar(datos);
 }
 
-// ---------- /reunion/ ----------
+/** El asterisco del fondo da un giro y se ilumina un momento cuando algo sale bien. */
+function festejar(seccion) {
+  const adorno = seccion.querySelector('.agenda__adorno');
+  if (!adorno) return;
+  adorno.classList.remove('agenda__adorno--festeja');
+  void adorno.offsetWidth; // para que la animación arranque de nuevo si ya había corrido
+  adorno.classList.add('agenda__adorno--festeja');
+}
 
-const ABREVIADO = (dia) => {
-  // "martes 29 de diciembre" → ["mar", "29", "dic"]
-  const [semana, numero, , mes] = dia.split(' ');
-  return [semana.slice(0, 3), numero, mes.slice(0, 3)];
-};
+// ---------- El calendario ----------
 
-/** El calendario de turnos. alElegir(inicio) se llama al confirmar. */
-function selector(dias, { textoBoton, alElegir }) {
-  if (!dias.length) {
-    return el(
-      'p',
-      { class: 'agenda__nota' },
-      'No quedan horarios libres en los próximos días. Escribinos a ',
-      el('a', { href: `mailto:${MAIL}` }, MAIL),
-      ' y lo coordinamos.',
-    );
+const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+const SEMANA = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
+const mayuscula = (texto) => texto[0].toUpperCase() + texto.slice(1);
+const conCero = (n) => String(n).padStart(2, '0');
+
+// Dónde guardar la reunión. En cada aparato va primero el calendario que trae
+const CALENDARIOS = { google: 'Google Calendar', apple: 'Calendario de Apple', outlook: 'Outlook', otro: 'Otra aplicación' };
+
+function calendariosDeEsteAparato() {
+  const aparato = navigator.userAgent;
+  if (/iPhone|iPad|Macintosh/.test(aparato)) return ['apple', 'google', 'outlook', 'otro'].map((clave) => [clave, CALENDARIOS[clave]]);
+  if (/Android/.test(aparato)) return [['google', CALENDARIOS.google], ['otro', 'Calendario del celular'], ['outlook', CALENDARIOS.outlook]];
+  return ['google', 'outlook', 'otro'].map((clave) => [clave, CALENDARIOS[clave]]);
+}
+
+const linkCalendario = (datos, clave) => datos.calendario[clave] ?? datos.calendario.ics;
+
+/** Abre el calendario elegido con la reunión cargada. false si el navegador no dejó abrir la pestaña. */
+function abrirCalendario(datos, clave) {
+  const link = linkCalendario(datos, clave);
+  if (link === datos.calendario.ics) {
+    window.location.href = link; // el celular muestra la ficha para guardarla; la compu baja el archivo
+    return true;
   }
+  return Boolean(window.open(link, '_blank'));
+}
 
-  let diaElegido = 0;
-  let turnoElegido = null;
-  const listaDias = el('div', { class: 'agenda__dias', role: 'group', 'aria-label': 'Día' });
-  const listaTurnos = el('div', { class: 'agenda__turnos', role: 'group', 'aria-label': 'Hora' });
-  const resumen = el('p', { class: 'agenda__resumen', 'aria-live': 'polite' }, 'Elegí un día y una hora.');
-  const confirmar = boton(textoBoton, { grande: true, disabled: true });
+/** La tira de arriba de una hoja de calendario: las anillas y el mes. */
+function cabezaDeHoja(...contenido) {
+  return el('div', { class: 'hoja__cabeza' }, el('span', { class: 'hoja__anilla', 'aria-hidden': 'true' }), el('span', { class: 'hoja__anilla', 'aria-hidden': 'true' }), ...contenido);
+}
 
-  const pintarTurnos = () => {
-    const dia = dias[diaElegido];
-    listaTurnos.replaceChildren(
-      ...dia.turnos.map((turno) =>
-        el(
-          'button',
-          {
-            type: 'button',
-            class: 'agenda__turno',
-            'aria-pressed': String(turnoElegido?.inicio === turno.inicio),
-            onclick: () => {
-              turnoElegido = { ...turno, dia: dia.dia };
-              pintarTurnos();
-              resumen.textContent = `Elegiste el ${dia.dia} a las ${turno.hora} (hora de Uruguay).`;
-              confirmar.disabled = false;
-            },
-          },
-          turno.hora,
-        ),
-      ),
-    );
+/**
+ * Un almanaque de verdad: una hoja por mes, de lunes a domingo, con los días sin lugar apagados.
+ * dias: los que tienen turnos ([{ fecha, dia, turnos }]). alElegir(dia) se llama al tocar uno.
+ */
+function almanaque(dias, hoy, alElegir) {
+  const libres = new Map(dias.map((dia) => [dia.fecha, dia]));
+  const [primero, ultimo] = [dias[0].fecha, dias.at(-1).fecha].map((fecha) => {
+    const [anio, mes] = fecha.split('-').map(Number);
+    return anio * 12 + mes - 1;
+  });
+  let mesVisible = primero;
+  let elegido = null;
+
+  const datosDelMes = (cual) => {
+    const [anio, mes] = [Math.floor(cual / 12), cual % 12];
+    return {
+      anio,
+      mes,
+      vacios: (new Date(Date.UTC(anio, mes, 1)).getUTCDay() + 6) % 7, // la semana empieza el lunes
+      cantidad: new Date(Date.UTC(anio, mes + 1, 0)).getUTCDate(),
+    };
   };
+  // Todas las hojas con las mismas filas: así no salta lo que está abajo al cambiar de mes
+  let filas = 0;
+  for (let m = primero; m <= ultimo; m++) filas = Math.max(filas, Math.ceil((datosDelMes(m).vacios + datosDelMes(m).cantidad) / 7));
 
-  dias.forEach((dia, i) => {
-    const [semana, numero, mes] = ABREVIADO(dia.dia);
-    listaDias.append(
-      el(
+  const titulo = el('p', { class: 'hoja__mes', 'aria-live': 'polite' });
+  const anterior = el('button', { type: 'button', class: 'hoja__flecha hoja__flecha--atras', 'aria-label': 'Mes anterior' }, el('span', { class: 'icono icono--flecha', 'aria-hidden': 'true' }));
+  const siguiente = el('button', { type: 'button', class: 'hoja__flecha', 'aria-label': 'Mes siguiente' }, el('span', { class: 'icono icono--flecha', 'aria-hidden': 'true' }));
+  const cuerpo = el('div', { class: 'hoja__cuerpo' });
+
+  const pagina = () => {
+    const { anio, mes, vacios, cantidad } = datosDelMes(mesVisible);
+    titulo.replaceChildren(el('strong', {}, mayuscula(MESES[mes])), ` ${anio}`);
+    anterior.disabled = mesVisible === primero;
+    siguiente.disabled = mesVisible === ultimo;
+    const casillas = Array.from({ length: filas * 7 }, (_, i) => {
+      const numero = i - vacios + 1;
+      if (numero < 1 || numero > cantidad) return el('span', { class: 'hoja__dia', 'aria-hidden': 'true' });
+      const fecha = `${anio}-${conCero(mes + 1)}-${conCero(numero)}`;
+      const dia = libres.get(fecha);
+      const clase = `hoja__dia${fecha === hoy ? ' hoja__dia--hoy' : ''}`;
+      if (!dia) return el('span', { class: clase, 'aria-hidden': 'true' }, String(numero));
+      return el(
         'button',
         {
           type: 'button',
-          class: 'agenda__dia',
-          'aria-pressed': String(i === diaElegido),
+          class: `${clase} hoja__dia--libre`,
+          'data-fecha': fecha,
+          'aria-pressed': String(elegido === fecha),
           'aria-label': dia.dia,
-          onclick: (evento) => {
-            diaElegido = i;
-            listaDias.querySelectorAll('.agenda__dia').forEach((b, j) => b.setAttribute('aria-pressed', String(j === i)));
-            pintarTurnos();
-            evento.currentTarget.scrollIntoView({ inline: 'nearest', block: 'nearest' });
+          '--i': i,
+          onclick: () => {
+            elegido = fecha;
+            cuerpo.querySelectorAll('.hoja__dia--libre').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.fecha === fecha)));
+            alElegir(dia);
           },
         },
-        el('span', { class: 'agenda__dia-semana', 'aria-hidden': 'true' }, semana),
-        el('span', { class: 'agenda__dia-numero', 'aria-hidden': 'true' }, numero),
-        el('span', { class: 'agenda__dia-mes', 'aria-hidden': 'true' }, mes),
-      ),
+        String(numero),
+      );
+    });
+    return el(
+      'div',
+      { class: 'hoja__pagina' },
+      el('div', { class: 'hoja__semana', 'aria-hidden': 'true' }, SEMANA.map((letra) => el('span', {}, letra))),
+      el('div', { class: 'hoja__dias', role: 'group', 'aria-label': `Días de ${MESES[mes]} de ${anio} con lugar` }, casillas),
     );
-  });
-  pintarTurnos();
+  };
+
+  /** Pasa de hoja: la que estaba se levanta desde las anillas y deja ver la otra (al volver, cae encima). */
+  const pasar = (sentido) => {
+    const vieja = cuerpo.firstElementChild;
+    mesVisible += sentido;
+    const nueva = pagina();
+    cuerpo.replaceChildren(nueva);
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (sentido > 0) {
+      vieja.classList.add('hoja__pagina--sale');
+      vieja.inert = true;
+      vieja.addEventListener('animationend', (evento) => evento.target === vieja && vieja.remove());
+      cuerpo.append(vieja);
+    } else {
+      nueva.classList.add('hoja__pagina--cae');
+      nueva.addEventListener('animationend', (evento) => evento.target === nueva && nueva.classList.remove('hoja__pagina--cae'));
+    }
+  };
+  anterior.addEventListener('click', () => pasar(-1));
+  siguiente.addEventListener('click', () => pasar(1));
+
+  cuerpo.append(pagina());
+  return el('div', { class: 'hoja' }, cabezaDeHoja(anterior, titulo, siguiente), cuerpo);
+}
+
+/** Los tres pasos para agendar: día, hora y calendario. alElegir(inicio, calendario) se llama al confirmar. */
+function selector(datos, { textoBoton, alElegir }) {
+  const dias = datos.turnos ?? [];
+  if (!dias.length) {
+    return el('p', { class: 'agenda__nota' }, 'No quedan horarios libres en los próximos días. Escribinos a ', enlaceMail(MAIL), ' y lo coordinamos.');
+  }
+
+  let turnoElegido = null;
+  let calendario = '';
+  const titulo = (numero, texto, aparte = '') =>
+    el('h3', { class: 'agenda__paso' }, el('span', { class: 'agenda__numero', 'aria-hidden': 'true' }, String(numero)), el('span', {}, texto, aparte ? el('span', { class: 'agenda__aparte' }, ` ${aparte}`) : null));
+
+  const horas = el('div', { class: 'agenda__horas' }, el('p', { class: 'agenda__vacio' }, 'Tocá un día del calendario y acá aparecen los horarios libres.'));
+  const resumen = el('p', { class: 'agenda__resumen', 'aria-live': 'polite' }, 'Elegí un día y una hora.');
+  const ayuda = el('p', { class: 'agenda__nota', 'aria-live': 'polite' }, 'Si elegís uno, al confirmar se abre con todo cargado. También te mandamos los botones por mail.');
+  const confirmar = boton(textoBoton, { grande: true, disabled: true });
+
+  const pasoCalendario = el('div', { class: 'agenda__zona agenda__zona--calendario' });
+  const pasoHora = el('div', { class: 'agenda__zona' }, titulo(2, 'Elegí la hora', '(de Uruguay)'), horas);
+
+  const elegirDia = (dia) => {
+    turnoElegido = null;
+    confirmar.disabled = true;
+    resumen.textContent = `${mayuscula(dia.dia)}: elegí una hora.`;
+    let i = 0;
+    const grupo = (nombre, turnos) =>
+      turnos.length
+        ? el(
+            'div',
+            { class: 'agenda__grupo', role: 'group', 'aria-label': `${nombre}, ${dia.dia}` },
+            el('p', { class: 'agenda__grupo-titulo', 'aria-hidden': 'true' }, nombre),
+            el(
+              'div',
+              { class: 'agenda__turnos' },
+              turnos.map((turno) =>
+                el(
+                  'button',
+                  {
+                    type: 'button',
+                    class: 'agenda__turno',
+                    'aria-pressed': 'false',
+                    '--i': i++,
+                    onclick: (evento) => {
+                      turnoElegido = turno;
+                      horas.querySelectorAll('.agenda__turno').forEach((b) => b.setAttribute('aria-pressed', String(b === evento.currentTarget)));
+                      resumen.textContent = `Elegiste el ${dia.dia} a las ${turno.hora}.`;
+                      confirmar.disabled = false;
+                      acercar(pasoCalendario);
+                    },
+                  },
+                  turno.hora,
+                ),
+              ),
+            ),
+          )
+        : null;
+    horas.replaceChildren(
+      ...[
+        el('p', { class: 'agenda__dia-elegido' }, mayuscula(dia.dia)),
+        grupo('Mañana', dia.turnos.filter(({ hora }) => hora < '12:00')),
+        grupo('Tarde', dia.turnos.filter(({ hora }) => hora >= '12:00')),
+      ].filter(Boolean),
+    );
+    acercar(pasoHora);
+  };
+
+  const opciones = calendariosDeEsteAparato().map(([clave, nombre]) =>
+    el(
+      'button',
+      {
+        type: 'button',
+        class: 'agenda__opcion',
+        'aria-pressed': 'false',
+        onclick: (evento) => {
+          calendario = calendario === clave ? '' : clave; // tocar de nuevo lo saca
+          opciones.forEach((o) => o.setAttribute('aria-pressed', String(calendario !== '' && o === evento.currentTarget)));
+          ayuda.textContent = calendario
+            ? `Al confirmar se abre ${clave === 'otro' ? 'tu calendario' : nombre} con todo cargado: solo te queda guardar.`
+            : 'Si elegís uno, al confirmar se abre con todo cargado. También te mandamos los botones por mail.';
+        },
+      },
+      el('span', { class: 'agenda__opcion-marca', 'aria-hidden': 'true' }, el('span', { class: 'icono icono--calendario' }), el('span', { class: 'icono icono--check' })),
+      nombre,
+    ),
+  );
+  pasoCalendario.append(titulo(3, 'Guardala en tu calendario', '(opcional)'), el('div', { class: 'agenda__opciones', role: 'group', 'aria-label': 'Calendario' }, opciones), ayuda);
 
   confirmar.addEventListener('click', () => {
-    if (turnoElegido) conEspera(confirmar, () => alElegir(turnoElegido.inicio));
+    if (turnoElegido) conEspera(confirmar, () => alElegir(turnoElegido.inicio, calendario));
   });
+
+  const regla = datos.rol === 'n'
+    ? 'Ustedes pueden cambiarla o cancelarla hasta que empieza.'
+    : `Después la podés cambiar o cancelar hasta ${datos.limite_horas} horas antes. Si podés, avisanos con 24.`;
 
   return el(
     'div',
     { class: 'agenda__selector' },
-    el('p', { class: 'agenda__paso' }, 'Día'),
-    listaDias,
-    el('p', { class: 'agenda__paso' }, 'Hora (Uruguay)'),
-    listaTurnos,
-    el('div', { class: 'agenda__confirmar' }, resumen, confirmar),
+    el('div', { class: 'agenda__zona' }, titulo(1, 'Elegí el día'), almanaque(dias, datos.hoy, elegirDia)),
+    pasoHora,
+    pasoCalendario,
+    el('div', { class: 'agenda__confirmar' }, el('div', {}, resumen, el('p', { class: 'agenda__nota' }, regla)), confirmar),
+  );
+}
+
+// ---------- /reunion/ ----------
+
+/** "Faltan 3 días" */
+function cuantoFalta(inicio) {
+  const horas = (inicio * 1000 - Date.now()) / 3_600_000;
+  if (horas <= 0) return 'Es ahora';
+  if (horas < 24) return 'Falta menos de un día';
+  const dias = Math.floor(horas / 24);
+  return dias === 1 ? 'Falta 1 día' : `Faltan ${dias} días`;
+}
+
+/** La hoja del día de la demo, arrancada del almanaque. */
+function hojaDelDia(reunion) {
+  const [semana, numero, mes] = reunion.dia.replaceAll(' de ', ' ').split(' ');
+  return el(
+    'div',
+    { class: 'hoja hoja--dia' },
+    cabezaDeHoja(el('p', { class: 'hoja__mes' }, el('strong', {}, mayuscula(mes)))),
+    el(
+      'div',
+      { class: 'hoja__cuerpo' },
+      el('p', { class: 'hoja__semana-dia' }, mayuscula(semana)),
+      el('p', { class: 'hoja__numero' }, numero),
+      el('p', { class: 'hoja__hora' }, `${reunion.hora} a ${reunion.fin}`),
+      el('p', { class: 'agenda__nota' }, 'Hora de Uruguay'),
+      el('p', { class: 'chip chip--ok' }, cuantoFalta(reunion.inicio)),
+    ),
   );
 }
 
 export async function iniciarReunion() {
-  const contenido = document.querySelector('[data-agenda="reunion"] [data-contenido]');
+  const seccion = document.querySelector('[data-agenda="reunion"]');
+  const contenido = seccion?.querySelector('[data-contenido]');
   if (!contenido) return;
   const token = leerToken();
   recargarConOtroLink(token);
@@ -274,56 +524,67 @@ export async function iniciarReunion() {
   }
   const somosNosotros = token.startsWith('n.');
 
+  // guardarEn: el calendario que eligió en el paso 3 ('' si ninguno). Se abre recién cuando quedó confirmada
   const accionar = async (accion, extra, mensajeOk) => {
     const { ok, datos } = await pedir(accion, token, extra);
     if (!ok && !datos.rol) return mostrar(null, aviso(datos.error, 'error'));
-    mostrar(datos, ok ? aviso(mensajeOk(datos)) : aviso(datos.error, 'error'));
+    if (ok && accion === 'agendar') festejar(seccion);
+    const guardarEn = (ok && extra.calendario) || '';
+    mostrar(datos, ok ? aviso(mensajeOk(datos)) : aviso(datos.error, 'error'), guardarEn);
+    if (guardarEn) abrirCalendario(datos, guardarEn);
+  };
+
+  /** Los botones para guardarla; si ya eligió uno, ese va primero y destacado por si no se abrió. */
+  const calendarios = (datos, guardarEn) => {
+    const orden = calendariosDeEsteAparato();
+    const elegido = orden.find(([clave]) => clave === guardarEn);
+    const botones = elegido ? [elegido, ...orden.filter((o) => o !== elegido)] : orden;
+    return el(
+      'div',
+      { class: 'agenda__bloque' },
+      el('h3', { class: 'agenda__subtitulo agenda__subtitulo--chico' }, elegido ? `La abrimos en ${guardarEn === 'otro' ? 'tu calendario' : elegido[1]}` : 'Guardala en tu calendario'),
+      el('p', { class: 'agenda__nota' }, elegido ? 'Tiene todo cargado: solo te queda guardar. Si no se abrió, tocá el primer botón.' : 'Se abre con el día, la hora y el link ya cargados.'),
+      el(
+        'div',
+        { class: 'agenda__acciones agenda__calendarios' },
+        botones.map(([clave, nombre], i) => enlaceBoton(nombre, linkCalendario(datos, clave), elegido && i === 0 ? 'boton--blanco' : 'agenda__calendario')),
+      ),
+    );
   };
 
   let ultimo = null;
-  const mostrar = (datos, mensaje = null) => {
+  const mostrar = (datos, mensaje = null, guardarEn = '') => {
     datos ??= ultimo;
     ultimo = datos;
     if (!datos) return contenido.replaceChildren(problema(mensaje?.textContent ?? ''));
     const partes = [mensaje];
-
-    if (somosNosotros) {
-      cambiarTitulo(`Demo con ${datos.nombre}.`);
-      partes.push(
-        el('h2', { class: 'agenda__subtitulo' }, 'Quién'),
-        ficha([
-          ['Nombre', datos.nombre],
-          ['Empresa', datos.empresa || 'No la puso'],
-          ['Mail', el('a', { href: `mailto:${datos.email}` }, datos.email)],
-          ['Lo que nos contó', el('span', { class: 'agenda__mensaje' }, datos.mensaje)],
-        ]),
-      );
-    }
+    if (somosNosotros) cambiarTitulo(`Demo con ${datos.nombre}.`);
 
     if (!datos.revisada) {
       cambiarBajada('Todavía estamos revisando tu pedido.');
       partes.push(el('p', {}, 'Cuando terminemos te llega un mail para elegir el día y la hora de la demo.'));
     } else if (datos.reunion) {
       const r = datos.reunion;
-      cambiarBajada(somosNosotros ? `Agendada para el ${r.cuando}.` : 'Tu demo está agendada. Te esperamos.');
+      cambiarBajada(somosNosotros ? `Agendada para el ${r.cuando}.` : 'Tu demo está confirmada. Te esperamos.');
       const zonaCambio = el('div', { class: 'agenda__cambio' });
-      const cambiar = boton('Cambiar horario', { clase: 'boton--blanco' });
+      const cambiar = boton('Cambiar horario', { clase: 'agenda__secundario' });
       const cancelar = boton('Cancelar reunión', { clase: 'agenda__enlace' });
 
       cambiar.addEventListener('click', () => {
         zonaCambio.replaceChildren(
-          el('h3', { class: 'agenda__subtitulo agenda__subtitulo--chico' }, 'Elegí el nuevo horario'),
-          selector(datos.turnos ?? [], {
+          el('h2', { class: 'agenda__subtitulo' }, 'Elegí el nuevo horario'),
+          selector(datos, {
             textoBoton: 'Confirmar nuevo horario',
-            alElegir: (inicio) =>
-              accionar('agendar', { inicio }, (d) =>
+            alElegir: (inicio, calendario) =>
+              accionar('agendar', { inicio, calendario }, (d) =>
                 somosNosotros
                   ? `Listo. Pasamos la demo al ${d.reunion.cuando} y le avisamos por mail.`
                   : `Listo, la pasamos al ${d.reunion.cuando}. Te mandamos un mail con el nuevo horario.`,
               ),
           }),
         );
-        zonaCambio.querySelector('.agenda__dia')?.focus();
+        zonaCambio.querySelector('.hoja__dia--libre')?.focus({ preventScroll: true });
+        acercar(zonaCambio);
       });
 
       cancelar.addEventListener('click', () => {
@@ -338,49 +599,60 @@ export async function iniciarReunion() {
             ),
           ),
         );
-        no.addEventListener('click', () => zonaCambio.replaceChildren());
+        no.addEventListener('click', () => {
+          zonaCambio.replaceChildren();
+          cancelar.focus();
+        });
         zonaCambio.replaceChildren(
           el('div', { class: 'agenda__pregunta', role: 'group', 'aria-label': 'Confirmar cancelación' }, el('p', {}, `¿Cancelar la reunión del ${r.dia} a las ${r.hora}?`), el('div', { class: 'agenda__acciones' }, si, no)),
         );
-        si.focus();
+        si.focus({ preventScroll: true });
+        acercar(zonaCambio);
       });
 
-      partes.push(
-        el('h2', { class: 'agenda__subtitulo' }, 'La reunión'),
-        ficha([['Cuándo', r.cuando], datos.meet && ['Dónde', el('a', { href: datos.meet, target: '_blank', rel: 'noopener' }, 'Google Meet')]]),
+      const gestion = el(
+        'div',
+        { class: 'agenda__bloque agenda__bloque--suave' },
+        el('h3', { class: 'agenda__subtitulo agenda__subtitulo--chico' }, somosNosotros ? 'Si necesitan cambiarla' : '¿Te surgió algo?'),
         el(
-          'div',
-          { class: 'agenda__acciones' },
-          datos.meet ? enlaceBoton('Entrar a la reunión', datos.meet, 'boton--coral') : null,
+          'p',
+          { class: 'agenda__nota' },
+          ...(somosNosotros
+            ? ['Ustedes pueden cambiarla o cancelarla hasta que empieza. Al cliente le avisamos por mail.']
+            : datos.puede_cambiar
+              ? [`Si podés, avisanos con 24 horas. Desde acá la cambiás o la cancelás hasta el ${r.limite} (${datos.limite_horas} horas antes).`]
+              : [`Faltan menos de ${datos.limite_horas} horas y ya no se puede cambiar desde acá. Escribinos a `, enlaceMail(MAIL), ' y lo vemos.']),
         ),
-        el('h3', { class: 'agenda__subtitulo agenda__subtitulo--chico' }, 'Agregala a tu calendario'),
-        el(
-          'div',
-          { class: 'agenda__acciones agenda__calendarios' },
-          enlaceBoton('Google Calendar', datos.calendario.google, 'agenda__calendario'),
-          enlaceBoton('Outlook', datos.calendario.outlook, 'agenda__calendario'),
-          enlaceBoton('Apple y otros (.ics)', datos.calendario.ics, 'agenda__calendario'),
-        ),
-        datos.puede_cambiar
-          ? el('div', { class: 'agenda__acciones agenda__gestion' }, cambiar, cancelar)
+        datos.puede_cambiar || somosNosotros
+          ? el('div', { class: 'agenda__acciones' }, datos.puede_cambiar ? [cambiar, cancelar] : null, somosNosotros ? escribirle(datos) : null)
           : null,
+      );
+
+      partes.push(
+        el(
+          'div',
+          { class: 'agenda__columnas agenda__columnas--reunion' },
+          el('div', { class: 'agenda__columna' }, hojaDelDia(r), datos.meet ? enlaceBoton('Entrar a la reunión', datos.meet, 'boton--coral agenda__entrar') : null),
+          el('div', { class: 'agenda__columna' }, somosNosotros ? fichaCliente(datos) : null, calendarios(datos, guardarEn), gestion),
+        ),
         zonaCambio,
       );
     } else {
       cambiarBajada(
         somosNosotros
           ? 'No tiene una reunión agendada. Si querés, proponele un horario.'
-          : `Elegí el día y la hora. Los horarios arrancan dentro de ${datos.anticipacion_horas} horas, el tiempo que usamos para preparar tu demo.`,
+          : `Una llamada de ${datos.duracion} minutos por Google Meet. Los horarios arrancan dentro de ${datos.anticipacion_horas} horas, el tiempo que usamos para preparar tu demo.`,
       );
+      if (somosNosotros) partes.push(fichaCliente(datos), el('h2', { class: 'agenda__subtitulo' }, 'Proponer un horario'));
+      else partes.push(el('h2', { class: 'solo-lectores' }, 'Elegí día y hora'));
       partes.push(
-        el('h2', { class: 'agenda__subtitulo' }, somosNosotros ? 'Proponer un horario' : 'Elegí día y hora'),
-        selector(datos.turnos ?? [], {
+        selector(datos, {
           textoBoton: 'Confirmar horario',
-          alElegir: (inicio) =>
-            accionar('agendar', { inicio }, (d) =>
+          alElegir: (inicio, calendario) =>
+            accionar('agendar', { inicio, calendario }, (d) =>
               somosNosotros
                 ? `Listo. Quedó agendada para el ${d.reunion.cuando} y le avisamos por mail.`
-                : `¡Listo! Tu demo quedó agendada para el ${d.reunion.cuando}. Te mandamos un mail con todo.`,
+                : `¡Listo! Tu demo quedó confirmada para el ${d.reunion.cuando}. Te mandamos un mail con todo.`,
             ),
         }),
       );
