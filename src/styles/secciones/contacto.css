@@ -1,5 +1,5 @@
 /* =========================================================
-   Contacto (página): formulario (Netlify Forms) y, al costado,
+   Contacto (página): formulario (en nyxum.uy lo manda public/enviar.php) y, al costado,
    qué pasa después de escribirnos y la alternativa directa.
    El título está en la cabecera (cabecera.css).
    ========================================================= */
@@ -157,6 +157,13 @@ textarea.campo__control {
 
 .formulario__enviar {
   justify-self: start;
+}
+
+/* Aviso de privacidad, debajo del botón (Ley 18.331: para qué se usan los datos y quién los envía) */
+.formulario__privacidad {
+  margin-top: calc(var(--esp-m) * -0.5);
+  font-size: var(--texto-xs);
+  color: var(--texto-tenue);
 }
 
 .formulario__enviar[disabled] {

@@ -27,6 +27,10 @@ test('tiene lo que Netlify Forms necesita y la trampa para bots está oculta', a
   await expect(form).toHaveAttribute('netlify-honeypot', 'bot-field');
   await expect(form.locator('input[name="form-name"]')).toHaveValue('contacto');
   await expect(form.locator('input[name="bot-field"]')).not.toBeInViewport();
+  // Ley 18.331: antes de enviar, se ve para qué usamos los datos y quién manda los mails
+  await expect(form.locator('.formulario__privacidad')).toBeVisible();
+  await expect(form.locator('.formulario__privacidad')).toContainText('solo para responderte');
+  await expect(form.locator('.formulario__privacidad')).toContainText('Brevo');
 });
 
 test('con los campos vacíos muestra un error en cada campo obligatorio', async ({ page }, info) => {
