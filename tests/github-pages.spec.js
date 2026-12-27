@@ -6,8 +6,8 @@ import { vigilar, recorrer, PAGINAS } from './utilidades.js';
 // links rotos, fuentes que faltan. Estas pruebas corren solo en los proyectos github-pages
 // (playwright.config.js), contra el sitio armado como lo arma el workflow.
 //
-// Ojo: el formulario de contacto lo recibe api/contacto.php, y GitHub Pages no corre PHP. Ahí no
-// se puede enviar (muestra el aviso de error); el PHP se prueba en tests/correo-php.spec.js.
+// Ojo: el formulario de contacto usa Netlify Forms, que en GitHub Pages no existe. Ahí no
+// se puede enviar (muestra el aviso de error); se prueba en Netlify.
 
 const BASE = '/Nyxum/';
 // Las rutas de PAGINAS empiezan con "/": acá van relativas a la carpeta del sitio

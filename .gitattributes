@@ -1,2 +1,6 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+
+# Van al hosting (Linux) tal cual están: sin los saltos de línea de Windows
+public/.htaccess text eol=lf
+public/enviar.php text eol=lf

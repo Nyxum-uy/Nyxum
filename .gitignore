@@ -10,8 +10,7 @@ dist-pruebas-pages/
 .env
 .env.*
 *.local
-# La configuración del formulario con la clave de Brevo (el modelo, brevo.ejemplo.php, sí va)
-brevo.php
+# La carpeta privada del hosting (clave de Brevo, agenda): nunca va al repo
 nyxum-privado/
 
 # Netlify

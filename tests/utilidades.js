@@ -3,7 +3,9 @@ import { expect } from '@playwright/test';
 // Las capturas quedan en capturas/ (no se suben al repo) para revisarlas a ojo.
 export const CAPTURAS = 'capturas';
 
-// Las páginas del sitio: dirección, nombre corto (para las capturas) y su título (h1)
+// Las páginas del sitio: dirección, nombre corto (para las capturas) y su título (h1).
+// sinIndice: no van a los buscadores (ni mapa del sitio, ni canonical, ni datos estructurados).
+// La agenda (/revision/ y /reunion/) acá se ve sin link firmado; con datos la prueba agenda.spec.js.
 export const PAGINAS = [
   { ruta: '/', nombre: 'inicio', titulo: /Automatizamos las tareas repetitivas/ },
   { ruta: '/como-trabajamos/', nombre: 'como-trabajamos', titulo: /Así\s*trabajamos/ },
@@ -14,7 +16,9 @@ export const PAGINAS = [
   { ruta: '/que-automatizamos/planillas-y-stock/', nombre: 'planillas-y-stock', titulo: /Planillas\s*y\s*stock\s*automáticos/ },
   { ruta: '/nosotros/', nombre: 'nosotros', titulo: /Quiénes\s*somos/ },
   { ruta: '/contacto/', nombre: 'contacto', titulo: /Contanos\s*qué\s*te\s*frena/ },
-  { ruta: '/404.html', nombre: '404', titulo: /Esta página no existe/ },
+  { ruta: '/404.html', nombre: '404', titulo: /Esta página no existe/, sinIndice: true },
+  { ruta: '/revision/', nombre: 'revision', titulo: /Confirmar\s*revisión/, sinIndice: true },
+  { ruta: '/reunion/', nombre: 'reunion', titulo: /Tu\s*demo/, sinIndice: true },
 ];
 
 /** Junta errores de consola/página (incluidas violaciones de CSP) y pedidos a otros dominios. */

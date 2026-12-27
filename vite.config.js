@@ -24,12 +24,17 @@ const PAGINAS = {
   nosotros: 'nosotros/index.html',
   contacto: 'contacto/index.html',
   'no-encontrada': '404.html',
+  // La agenda de demos: se llega con un link de los mails, no van al mapa del sitio
+  revision: 'revision/index.html',
+  reunion: 'reunion/index.html',
 };
 
-// Las que van al mapa del sitio para buscadores (todas menos la 404). La dirección sale
+const FUERA_DEL_MAPA = ['no-encontrada', 'revision', 'reunion'];
+
+// Las que van al mapa del sitio para buscadores (todas menos la 404 y la agenda). La dirección sale
 // del archivo: "que-automatizamos/index.html" → "/que-automatizamos/".
 const EN_EL_MAPA = Object.entries(PAGINAS)
-  .filter(([nombre]) => nombre !== 'no-encontrada')
+  .filter(([nombre]) => !FUERA_DEL_MAPA.includes(nombre))
   .map(([, archivo]) => ({ ruta: `/${archivo.replace(/index\.html$/, '')}`, archivo }));
 
 // Fecha del último cambio de cada página, para el mapa del sitio (le dice a Google qué

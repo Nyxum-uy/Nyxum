@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="es-UY">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Confirmar revisión · Nyxum*</title>
+    <meta name="description" content="Página interna de Nyxum para confirmar que revisamos un pedido." />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="theme-color" content="#0B0B0C" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <!-- Se llega desde el mail "Nuevo mensaje" (botón "Confirmar revisión"). El link firmado va
+         después del # para que no quede en los registros del servidor. -->
+    <script type="module" src="/src/paginas/revision.js"></script>
+  </head>
+  <body data-pagina="revision">
+    <!-- parcial: nav -->
+
+    <main id="contenido">
+      <section class="cabecera cabecera--agenda" aria-labelledby="revision-titulo">
+        <div class="cabecera__fondo" data-variante="2" aria-hidden="true"></div>
+        <div class="contenedor cabecera__contenido">
+          <h1 class="cabecera__titulo" id="revision-titulo">
+            <span class="cabecera__palabra">Confirmar</span> <span class="cabecera__palabra">revisión.</span>
+          </h1>
+          <p class="cabecera__bajada" data-bajada>Cuando confirmes, al cliente le llega un mail para elegir el día de su demo.</p>
+        </div>
+      </section>
+
+      <section class="agenda seccion" aria-label="Pedido" data-agenda="revision">
+        <div class="contenedor agenda__contenido" data-contenido aria-live="polite">
+          <p class="agenda__cargando"><span class="asterisco-icono" aria-hidden="true"></span>Cargando el pedido…</p>
+        </div>
+        <noscript><p class="contenedor">Esta página necesita JavaScript.</p></noscript>
+      </section>
+    </main>
+
+    <!-- parcial: pie -->
+  </body>
+</html>

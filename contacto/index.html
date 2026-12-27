@@ -11,6 +11,7 @@
     <meta name="theme-color" content="#0B0B0C" />
     <meta name="color-scheme" content="dark" />
     <link rel="canonical" href="__SITIO__/contacto/" />
+    <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta property="og:type" content="website" />
@@ -67,15 +68,18 @@
       <section class="contacto seccion" id="formulario" aria-label="Formulario de contacto">
         <div class="contenedor contacto__grid">
           <div class="contacto__principal">
-            <!-- Lo recibe public/api/contacto.php (en Bluehost), que manda con Brevo el aviso a
-                 somosnyxum.uy@gmail.com y la confirmación a quien escribió -->
             <form
               class="formulario"
               name="contacto"
               method="POST"
-              action="/api/contacto.php"
+              data-netlify="true"
+              netlify-honeypot="bot-field"
               data-formulario
             >
+              <input type="hidden" name="form-name" value="contacto" />
+              <!-- Asunto del aviso que Netlify manda a somosnyxum.uy@gmail.com. El campo "email" de abajo
+                   queda como "Responder a": se contesta directo desde Gmail. -->
+              <input type="hidden" name="subject" data-remove-prefix value="Nuevo mensaje desde la web de Nyxum" />
               <p class="trampa" aria-hidden="true">
                 <label>No completes este campo: <input name="bot-field" tabindex="-1" autocomplete="off" /></label>
               </p>
@@ -116,7 +120,7 @@
             <div class="exito borde-degradado" tabindex="-1" hidden data-exito>
               <span class="asterisco-icono" aria-hidden="true"></span>
               <p class="exito__titulo">Mensaje enviado.</p>
-              <p class="exito__texto">Te mandamos un mail de confirmación. En un par de horas te escribimos para arrancar con tu demo.</p>
+              <p class="exito__texto">Te mandamos un mail de confirmación. Si no lo ves, fijate en Spam.</p>
             </div>
           </div>
 
@@ -124,9 +128,9 @@
             <div class="despues">
               <h2 class="despues__titulo">Qué pasa después</h2>
               <ol class="despues__lista">
-                <li class="despues__paso" data-revelar="bloque"><span class="despues__numero" aria-hidden="true">1</span>Te respondemos al mail.</li>
-                <li class="despues__paso" data-revelar="bloque"><span class="despues__numero" aria-hidden="true">2</span>Nos contás los detalles de la tarea.</li>
-                <li class="despues__paso despues__paso--demo" data-revelar="bloque"><span class="despues__numero" aria-hidden="true"><span class="asterisco-icono"></span></span>En 48 horas ves la demo funcionando. Sin costo.</li>
+                <li class="despues__paso" data-revelar="bloque"><span class="despues__numero" aria-hidden="true">1</span>Te llega un mail para avisarte que lo recibimos.</li>
+                <li class="despues__paso" data-revelar="bloque"><span class="despues__numero" aria-hidden="true">2</span>Lo revisamos y te mandamos la agenda.</li>
+                <li class="despues__paso despues__paso--demo" data-revelar="bloque"><span class="despues__numero" aria-hidden="true"><span class="asterisco-icono"></span></span>Elegís día y hora para ver tu demo funcionando. Sin costo.</li>
               </ol>
             </div>
 

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="es-UY">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Tu demo · Nyxum*</title>
+    <meta name="description" content="Elegí el día y la hora de tu demo con Nyxum, o cambiá la reunión." />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="theme-color" content="#0B0B0C" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <!-- Se llega desde los mails (cliente o nosotros). El link firmado va después del #. -->
+    <script type="module" src="/src/paginas/reunion.js"></script>
+  </head>
+  <body data-pagina="reunion">
+    <!-- parcial: nav -->
+
+    <main id="contenido">
+      <section class="cabecera cabecera--agenda" aria-labelledby="reunion-titulo">
+        <div class="cabecera__fondo" data-variante="3" aria-hidden="true"></div>
+        <div class="contenedor cabecera__contenido">
+          <h1 class="cabecera__titulo" id="reunion-titulo" data-titulo>
+            <span class="cabecera__palabra">Tu</span> <span class="cabecera__palabra">demo.</span>
+          </h1>
+          <p class="cabecera__bajada" data-bajada>Una llamada de 30 minutos por Google Meet para mostrarte la automatización funcionando.</p>
+        </div>
+      </section>
+
+      <section class="agenda seccion" aria-label="Reunión" data-agenda="reunion">
+        <div class="contenedor agenda__contenido" data-contenido aria-live="polite">
+          <p class="agenda__cargando"><span class="asterisco-icono" aria-hidden="true"></span>Cargando los horarios…</p>
+        </div>
+        <noscript><p class="contenedor">Esta página necesita JavaScript.</p></noscript>
+      </section>
+    </main>
+
+    <!-- parcial: pie -->
+  </body>
+</html>

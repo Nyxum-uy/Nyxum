@@ -2,15 +2,13 @@ import { test, expect } from '@playwright/test';
 
 const formulario = (page) => page.locator('form[name="contacto"]');
 
-/**
- * Simula la respuesta de public/api/contacto.php (el preview local no corre PHP; el PHP de
- * verdad, con los mails, se prueba en correo-php.spec.js).
- */
-async function simularServidor(page, status) {
+/** Simula la respuesta de Netlify al POST del formulario (el preview local no recibe formularios). */
+async function simularNetlify(page, status) {
   const envios = [];
-  await page.route('**/api/contacto.php', async (route) => {
-    envios.push(route.request());
-    await route.fulfill({ status, json: status === 200 ? { ok: true } : { ok: false, error: 'envio' } });
+  await page.route('**/', async (route) => {
+    if (route.request().method() !== 'POST') return route.continue();
+    envios.push(route.request().postData());
+    await route.fulfill({ status, body: '' });
   });
   return envios;
 }
@@ -22,11 +20,12 @@ async function completar(page, { mail = 'nombre@empresa.com' } = {}) {
   await form.getByLabel('¿Qué tarea te gustaría dejar de hacer?').fill('Pasar las ventas a una planilla.');
 }
 
-test('va al PHP del servidor (también sin JavaScript) y la trampa para bots está oculta', async ({ page }) => {
+test('tiene lo que Netlify Forms necesita y la trampa para bots está oculta', async ({ page }) => {
   await page.goto('/contacto/');
   const form = formulario(page);
-  await expect(form).toHaveAttribute('action', '/api/contacto.php');
-  await expect(form).toHaveAttribute('method', 'POST');
+  await expect(form).toHaveAttribute('data-netlify', 'true');
+  await expect(form).toHaveAttribute('netlify-honeypot', 'bot-field');
+  await expect(form.locator('input[name="form-name"]')).toHaveValue('contacto');
   await expect(form.locator('input[name="bot-field"]')).not.toBeInViewport();
   // Ley 18.331: antes de enviar, se ve para qué usamos los datos y quién manda los mails
   await expect(form.locator('.formulario__privacidad')).toBeVisible();
@@ -35,7 +34,7 @@ test('va al PHP del servidor (también sin JavaScript) y la trampa para bots est
 });
 
 test('con los campos vacíos muestra un error en cada campo obligatorio', async ({ page }, info) => {
-  const envios = await simularServidor(page, 200);
+  const envios = await simularNetlify(page, 200);
   await page.goto('/contacto/');
   const form = formulario(page);
   await form.getByRole('button', { name: 'Enviar mensaje' }).click();
@@ -53,7 +52,7 @@ test('con los campos vacíos muestra un error en cada campo obligatorio', async 
 });
 
 test('con un mail inválido no envía y explica cómo escribirlo', async ({ page }) => {
-  const envios = await simularServidor(page, 200);
+  const envios = await simularNetlify(page, 200);
   await page.goto('/contacto/');
   await completar(page, { mail: 'ana@empresa' });
   await formulario(page).getByRole('button', { name: 'Enviar mensaje' }).click();
@@ -67,8 +66,8 @@ test('con un mail inválido no envía y explica cómo escribirlo', async ({ page
   await expect(page.getByText('Escribí un mail válido, por ejemplo nombre@empresa.com.')).toBeHidden();
 });
 
-test('si el envío sale bien, muestra "Mensaje enviado." y avisa del mail de confirmación', async ({ page }, info) => {
-  const envios = await simularServidor(page, 200);
+test('si el envío sale bien, muestra "Mensaje enviado."', async ({ page }, info) => {
+  const envios = await simularNetlify(page, 200);
   await page.goto('/contacto/');
   await completar(page);
   await formulario(page).getByRole('button', { name: 'Enviar mensaje' }).click();
@@ -76,25 +75,21 @@ test('si el envío sale bien, muestra "Mensaje enviado." y avisa del mail de con
   const exito = page.locator('[data-exito]');
   await expect(exito).toBeVisible();
   await expect(exito).toContainText('Mensaje enviado.');
-  await expect(exito).toContainText('Te mandamos un mail de confirmación.');
   await expect(exito).toBeFocused();
   await expect(formulario(page)).toBeHidden();
   await page.waitForTimeout(1500); // que termine la entrada del asterisco
   await exito.screenshot({ path: `capturas/${info.project.name}-formulario-enviado.png` });
 
   expect(envios).toHaveLength(1);
-  expect(envios[0].method()).toBe('POST');
-  // Pide la respuesta en JSON (sin JavaScript, el PHP contesta con una página)
-  expect(await envios[0].headerValue('accept')).toContain('application/json');
-  const datos = new URLSearchParams(envios[0].postData());
-  expect(datos.get('nombre')).toBe('Ana');
+  const datos = new URLSearchParams(envios[0]);
+  expect(datos.get('form-name')).toBe('contacto');
+  // Netlify usa "email" como "Responder a" del aviso y "subject" como asunto
   expect(datos.get('email')).toBe('nombre@empresa.com');
-  expect(datos.get('mensaje')).toBe('Pasar las ventas a una planilla.');
-  expect(datos.get('bot-field')).toBe('');
+  expect(datos.get('subject')).toBe('Nuevo mensaje desde la web de Nyxum');
 });
 
 test('si el envío falla, avisa y deja el mail como alternativa', async ({ page }) => {
-  await simularServidor(page, 502);
+  await simularNetlify(page, 500);
   await page.goto('/contacto/');
   await completar(page);
   await formulario(page).getByRole('button', { name: 'Enviar mensaje' }).click();
@@ -106,21 +101,12 @@ test('si el envío falla, avisa y deja el mail como alternativa', async ({ page 
   await expect(formulario(page).getByRole('button', { name: 'Enviar mensaje' })).toBeEnabled();
 });
 
-test('si el servidor contesta algo que no es del formulario (por ejemplo, sin PHP), avisa el error', async ({ page }) => {
-  // En GitHub Pages, o si el PHP no está, el servidor devuelve una página y no { ok: true }
-  await page.route('**/api/contacto.php', (route) => route.fulfill({ status: 200, contentType: 'text/html', body: '<!doctype html><p>hola</p>' }));
-  await page.goto('/contacto/');
-  await completar(page);
-  await formulario(page).getByRole('button', { name: 'Enviar mensaje' }).click();
-  await expect(page.locator('[data-estado]')).toBeVisible();
-  await expect(page.locator('[data-exito]')).toBeHidden();
-});
-
 test('mientras se envía, el botón avisa y el asterisco gira', async ({ page }) => {
   // El "servidor" tarda un poco en responder, para ver el estado intermedio
-  await page.route('**/api/contacto.php', async (route) => {
+  await page.route('**/', async (route) => {
+    if (route.request().method() !== 'POST') return route.continue();
     await new Promise((listo) => setTimeout(listo, 800));
-    await route.fulfill({ status: 200, json: { ok: true } });
+    await route.fulfill({ status: 200, body: '' });
   });
   await page.goto('/contacto/');
   await completar(page);

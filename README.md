@@ -1,6 +1,8 @@
 # Nyxum\* · sitio web
 
 Lo repetitivo, resuelto. Sitio de Nyxum hecho con Vite, HTML, CSS y JavaScript (sin frameworks).
+El sitio publicado es **https://nyxum.uy** y se actualiza subiendo un zip al hosting
+([cómo publicarlo](#publicación-en-nyxumuy-la-principal)).
 El brief completo y las fases de trabajo están en [CLAUDE.md](CLAUDE.md).
 
 ## Páginas
@@ -12,8 +14,10 @@ El brief completo y las fases de trabajo están en [CLAUDE.md](CLAUDE.md).
 | `/que-automatizamos/` | `que-automatizamos/index.html` | Cinta de tareas y los 4 ejemplos con sus mini-interfaces (cada uno lleva a su página) |
 | `/que-automatizamos/reservas-y-turnos/` y las otras 3 | `que-automatizamos/<servicio>/index.html` | Una página por servicio (reservas y turnos, reportes automáticos, mails y mensajes, planillas y stock): la mini-interfaz, el problema, cómo lo resolvemos, preguntas frecuentes y links a las otras. Comparten `src/paginas/servicio.js` |
 | `/nosotros/` | `nosotros/index.html` | Quiénes somos: el nombre, cómo pensamos y las personas (link en el footer) |
-| `/contacto/` | `contacto/index.html` | Formulario (los mails salen por Brevo, ver [Mails del formulario](#mails-del-formulario-brevo)) y qué pasa después |
-| (cualquier otra) | `404.html` | Página no encontrada (Netlify la muestra sola) |
+| `/contacto/` | `contacto/index.html` | Formulario (en nyxum.uy lo manda `public/enviar.php`) y qué pasa después |
+| `/revision/` | `revision/index.html` | Interna: confirmamos que revisamos un pedido (se llega desde el mail). No va a los buscadores |
+| `/reunion/` | `reunion/index.html` | La demo: elegir día y hora, cambiar o cancelar (se llega desde los mails). No va a los buscadores |
+| (cualquier otra) | `404.html` | Página no encontrada (en nyxum.uy la muestra `public/.htaccess`) |
 
 La navegación, el footer y el cierre ("Contanos qué te frena") son iguales en todas: están una sola vez
 en `src/parciales/` y Vite los pega en cada página al armar (`<!-- parcial: nav -->` en el HTML).
@@ -39,9 +43,10 @@ npm run preview   # sirve dist/ para verlo como va a quedar publicado
 npm run go-live   # rearma dist/ cada vez que guardás, para verlo con "Go Live" (ver abajo)
 npm test          # pruebas con Playwright en compu y celulares (ver abajo)
 npm run test:fluidez  # mide los cuadros por segundo al recorrer cada página (de a una, tarda ~5 min)
+npm run zip -- 6  # arma el sitio para nyxum.uy y lo deja en Descargas, en un zip con ese número (ver "Publicación")
 npm run grano     # regenera src/assets/grano.png (textura de grano del hero)
-npm run imagenes  # regenera la vista previa para compartir y el ícono para iPhone (public/)
-npm run correos   # arma los dos mails del formulario con datos de ejemplo en capturas/correos/ (necesita PHP)
+npm run imagenes  # regenera la vista previa para compartir y los íconos en PNG e ICO (public/)
+npm run imagenes -- correo   # solo la cabecera y las fuentes de los mails (public/correo/)
 ```
 
 `npm run preview` manda la misma Content-Security-Policy que Netlify (la lee de `netlify.toml`),
@@ -61,6 +66,9 @@ Las pruebas arman el sitio en `dist-pruebas/`, así se pueden correr con `npm ru
   en `dist-pruebas-pages/` (puerto 4174): links, estilos, fuentes y páginas (`tests/github-pages.spec.js`).
 - **Pantallas de 120, 144 y 240 Hz** (`tests/alta-frecuencia.spec.js`, va con `npm run test:fluidez`): compara el
   sitio a 60 Hz con un Chrome sin límite de cuadros; el scroll, la cinta y el fondo se tienen que mover igual.
+- **Mails y agenda** (`tests/agenda.spec.js`): el recorrido completo, los recordatorios y capturas de los 13 mails.
+  Necesita PHP 8.1 o más en la compu; si no hay, se saltea. Si `php` no está en el PATH:
+  `PHP=/ruta/a/php npx playwright test tests/agenda.spec.js --project=desktop`. No manda mails de verdad.
 - **Firefox** no arranca en macOS 27 (falla el Firefox de Playwright, no el sitio): en la Mac se saltea.
   En Windows sí anda: `npx playwright test --project=desktop-firefox`.
 
@@ -76,7 +84,7 @@ le indica a Live Server que muestre `dist/`, el sitio ya armado.
 1. En una terminal de VS Code: `npm run go-live` (dejala abierta; rearma `dist/` cada vez que guardás).
 2. Tocá **Go Live**. Cada vez que guardes un cambio, la página se recarga sola con la versión nueva.
 
-El formulario no envía desde Go Live (necesita el PHP de Bluehost); para probarlo está `npm test`.
+El formulario no envía desde Go Live (eso lo hace el hosting de nyxum.uy); para probarlo está `npm test`.
 
 Si cambia `vite.config.js` (por ejemplo, al sumar una página), hay que cortar `npm run go-live`
 (Ctrl + C) y volver a correrlo: la configuración se lee solo al arrancar.
@@ -85,7 +93,7 @@ Si cambia `vite.config.js` (por ejemplo, al sumar una página), hay que cortar `
 
 ```
 index.html, como-trabajamos/, que-automatizamos/ (y una carpeta por servicio), nosotros/, contacto/,
-404.html
+revision/, reunion/, 404.html
 netlify.toml                build y cabeceras de seguridad
 vite.config.js              lista de páginas, parciales, mapa del sitio y robots.txt
 src/
@@ -103,6 +111,7 @@ src/
   js/cinta.js               la cinta de tareas de "Qué automatizamos" y su botón de pausa
   js/explicadores.js        inicio: los renglones que se abren ahí mismo, el recorrido de los pasos (se toca o se
                             arrastra el asterisco) y el comparador "A mano" / "Automático". Sin GSAP: anda desde el arranque
+  js/agenda.js              /revision/ y /reunion/: el calendario de turnos, confirmar, cambiar y cancelar
   js/movimiento.js          entrada del movimiento: se descarga aparte y no con movimiento reducido
   js/scroll.js              scroll suave (Lenis) sincronizado con ScrollTrigger
   js/asterisco-scroll.js    "Del caos al nexo": sección fijada donde los círculos forman el asterisco
@@ -121,19 +130,45 @@ src/
   assets/asterisco.svg      el asterisco de 8 puntas
   assets/iconos/            íconos de línea propios
   assets/grano.png          textura de grano (generada por scripts/generar-grano.mjs)
-public/                     favicon, ícono para iPhone, logo para buscadores (512 px) y vista previa para compartir
-public/api/contacto.php     recibe el formulario y manda los dos mails por Brevo (corre en Bluehost)
-public/correo/              la cabecera y la fuente que usan esos mails
-servidor/brevo.ejemplo.php  modelo de la configuración privada (la clave de Brevo va en Bluehost, nunca acá)
+public/                     favicon (SVG, PNG e ICO), ícono para iPhone, logo para buscadores (512 px), vista previa para
+                            compartir y lo que usa solo el hosting: .htaccess, enviar.php, agenda.php y servidor/
+  correo/                   la imagen de cabecera y las fuentes de los mails
+  servidor/                 el PHP de los mails y la agenda (cerrado desde la web)
+docs/                       mails y agenda, Brevo y el borrador de la política de privacidad
 scripts/                    scripts de apoyo
-tests/                      pruebas de Playwright (correo-php.spec.js: el PHP de los mails, con un Brevo de mentira)
+tests/                      pruebas de Playwright
 ```
 
 `sitemap.xml` y `robots.txt` no están en el repo: los genera el build con la dirección del sitio.
 
-## Publicación en GitHub Pages (la de ahora)
+## Publicación en nyxum.uy (la principal)
 
-El sitio está en **https://nyxum-uy.github.io/Nyxum/**. GitHub Pages no sabe armar el sitio: si publica los
+El sitio está en **https://nyxum.uy**, en un hosting Apache con PHP (Bluehost). **No se actualiza con el push:** hay
+que armar un zip y subirlo a mano.
+
+1. Hacer primero el commit: las fechas del mapa del sitio salen del último commit de cada página.
+2. Con `npm run go-live` cerrado (también escribe en `dist/`), correr `npm run zip -- 6`, con el número que siga.
+   Arma el sitio con `URL=https://nyxum.uy` (la dirección del canonical, la vista previa al compartir y el mapa del
+   sitio) y sin `BASE`, revisa que no falte nada y deja `nyxum-uy-web-v6.zip` en Descargas.
+3. En el administrador de archivos del hosting, subirlo a la carpeta del sitio y extraerlo ahí, pisando lo anterior.
+   Extraer no borra archivos viejos: si se saca una página, hay que borrar su carpeta a mano o redirigirla en `.htaccess`.
+4. Entrar a https://nyxum.uy y mandar un mensaje de prueba por el formulario.
+
+Mejor no comprimir `dist/` a mano en Windows: el zip puede salir con rutas o permisos que el hosting no acepta
+(el detalle está en `scripts/armar-zip.mjs`).
+
+Estos archivos de `public/` son solo para este hosting:
+
+- **`enviar.php`**: recibe el formulario, guarda el pedido y manda dos mails: a nosotros y al cliente. Si cambian los
+  campos obligatorios de `contacto/index.html`, hay que cambiarlos también ahí.
+- **`agenda.php`** y **`servidor/`**: la agenda de demos, los mails y los recordatorios. Cómo funciona, qué hay que
+  configurar en el hosting y cómo cambiar horarios o bloquear días está en [docs/agenda.md](docs/agenda.md).
+- **`.htaccess`**: https, página 404, envío del formulario (los POST a `/` y `/contacto/` van a `enviar.php`) y cabeceras de seguridad.
+  La Content-Security-Policy tiene que ser igual a la de `netlify.toml`, que es la que revisan las pruebas.
+
+## Publicación en GitHub Pages (copia de prueba)
+
+La copia de prueba está en **https://nyxum-uy.github.io/Nyxum/**. GitHub Pages no sabe armar el sitio: si publica los
 archivos del repo tal cual, sale sin estilos ni animaciones. Por eso lo publica un workflow
 (`.github/workflows/github-pages.yml`): cada vez que se sube algo a `main`, arma el sitio con Vite y publica `dist/`.
 Se puede seguir en la pestaña **Actions** del repo (tarda un par de minutos).
@@ -143,105 +178,20 @@ Se puede seguir en la pestaña **Actions** del repo (tarda un par de minutos).
 
 Como el sitio vive en la carpeta `/Nyxum/`, el workflow le pasa a Vite `BASE=/Nyxum/` y Vite se la agrega a
 scripts, estilos, fuentes e imágenes; `vite.config.js` se la agrega a los links entre páginas. En la compu y en
-Netlify, `BASE` no se usa y todo queda en la raíz, como siempre.
+nyxum.uy, `BASE` no se usa y todo queda en la raíz, como siempre.
 
 **Lo que no anda en GitHub Pages:**
 
-- **El formulario de contacto no envía.** Lo recibe `api/contacto.php`, y GitHub Pages no corre PHP. Al enviar
-  aparece el aviso de error con el mail para escribir directo. Donde anda es en nyxum.uy (Bluehost).
+- **El formulario de contacto no envía y la agenda no abre.** GitHub Pages no ejecuta PHP: al enviar aparece el aviso de error con el
+  mail para escribir directo.
 - **Sin cabeceras de seguridad** (la Content-Security-Policy y las demás de `netlify.toml`): GitHub Pages no deja
   configurarlas.
-- **`robots.txt` no cuenta:** Google solo lo lee en la raíz del dominio (`nyxum-uy.github.io/robots.txt`), no en
-  `/Nyxum/`. El mapa del sitio igual se puede mandar a mano en Search Console:
-  `https://nyxum-uy.github.io/Nyxum/sitemap.xml`.
+- **`robots.txt` no cuenta:** Google solo lo lee en la raíz del dominio, no en `/Nyxum/`.
 
-## Mails del formulario (Brevo)
+## Publicación en Netlify (alternativa, hoy no se usa)
 
-Cuando alguien envía el formulario de `/contacto/`, `api/contacto.php` (en Bluehost) manda dos mails por
-[Brevo](https://www.brevo.com):
-
-1. **Aviso a somosnyxum.uy@gmail.com**, con el asunto "Nueva consulta: nombre (empresa)": nombre, empresa, mail y
-   la tarea que quiere dejar de hacer. Al tocar **Responder** en Gmail, la respuesta le va directo a la persona.
-2. **Confirmación a la persona**, con el asunto "Recibimos tu consulta": que la vamos a revisar y que en un par de
-   horas le escribimos. No repite nada de lo que escribió (solo el nombre de pila, si es un nombre de verdad), así
-   nadie puede usar el formulario para mandarle mensajes a otro desde nuestra dirección.
-
-Los dos van con los colores y la letra de la marca. La cabecera (`public/correo/cabecera.jpg`, se rearma con
-`npm run imagenes -- correo`) y la fuente se cargan desde nyxum.uy. Gmail no carga fuentes propias: ahí los títulos
-salen en Helvetica o Arial; en el Mail de iPhone y Mac salen en Bricolage. Para verlos sin mandar nada:
-`npm run correos` y abrir `capturas/correos/aviso.html` y `confirmacion.html`.
-Los textos están en `public/api/contacto.php` (`nyxum_mail_aviso` y `nyxum_mail_confirmacion`).
-
-**Cuidados que ya trae:**
-
-- La clave de Brevo no está en el repo ni llega al navegador: vive en un archivo privado en Bluehost, fuera de
-  `public_html` (`nyxum-privado/brevo.php`, que Git ignora).
-- Campo trampa para bots (`bot-field`): si viene lleno, responde "enviado" y no manda nada.
-- Solo acepta envíos desde el mismo sitio, con largos máximos en cada campo y el mail validado.
-- Topes: 5 envíos por hora desde una misma conexión y 100 por día en total (se cambian en `brevo.php`).
-  Para contar, las direcciones IP no se guardan tal cual (solo un código que no se puede revertir) y se borran a
-  las 24 horas.
-- Si falla el aviso a nosotros, la persona ve el error con el mail para escribir directo (no se pierde la consulta
-  en silencio). Si falla solo la confirmación, igual le aparece "enviado", porque a nosotros sí nos llegó.
-
-**Plan gratis de Brevo:** 300 mails por día. Cada consulta usa 2, así que alcanza para unas 150 consultas por día.
-Si algún día no alcanza, o quieren sacar el logo de Brevo de los mails, el plan Starter cuesta unos US$ 9 por mes;
-cambiar de plan no toca el código.
-
-### Ponerlo en marcha (una sola vez)
-
-1. **Cuenta en Brevo** (gratis) en brevo.com, con somosnyxum.uy@gmail.com. Si Brevo pide activar el envío de
-   mails transaccionales, completar lo que pregunta.
-2. **Autenticar nyxum.uy** (sin esto los mails van a *Spam* o Brevo cambia el remitente): en Brevo,
-   *Settings → Senders, domains & dedicated IPs → Domains → Add a domain*, poner `nyxum.uy` y elegir cargar los
-   registros a mano. Cargarlos en Bluehost en *Domains → nyxum.uy → DNS* (o *cPanel → Zone Editor*):
-   - El **código de Brevo** (un TXT que empieza con `brevo-code:`).
-   - El **DKIM** (uno o dos registros, tal cual los muestra Brevo).
-   - El **DMARC**: nyxum.uy **ya tiene uno** (`v=DMARC1; p=none`). No crear otro: **editar ese** y dejarlo como lo
-     pide Brevo. Con dos registros DMARC, no vale ninguno.
-   - Si Brevo pide SPF, agregar `include:spf.brevo.com` al SPF que ya existe (`v=spf1 ... ~all`), sin crear otro.
-
-   Volver a Brevo y tocar *Authenticate this email domain*. Los cambios de DNS pueden tardar unas horas.
-3. **Dirección que envía** (por ejemplo `hola@nyxum.uy`; **está pendiente de elegir**). En Brevo,
-   *Senders → Add a sender*, con esa dirección y el nombre "Nyxum". Si Brevo pide confirmarla con un código, crear
-   la casilla en Bluehost (*Email → Create*) para recibirlo. Las respuestas no van a esa casilla: van a
-   somosnyxum.uy@gmail.com.
-4. **Clave de la API:** en Brevo, *SMTP & API → API Keys → Generate a new API key* (nombre: `nyxum-web`).
-   Se ve una sola vez: copiarla directo al paso 5. No mandarla por WhatsApp ni por mail.
-5. **Configuración privada:** en Bluehost, *cPanel → File Manager*, en la carpeta de inicio (la que **tiene**
-   `public_html`, no adentro), crear la carpeta `nyxum-privado` y adentro el archivo `brevo.php`, copiando
-   [servidor/brevo.ejemplo.php](servidor/brevo.ejemplo.php) y completando la clave y la dirección del paso 3.
-   Permisos del archivo: 600.
-6. **PHP:** en *cPanel → MultiPHP Manager*, que nyxum.uy use PHP 7.4 o más nuevo (mejor 8.2 o más).
-7. **Publicar:** `npm run build` y subir el contenido de `dist/` a `public_html`, como siempre. Ahora trae dos
-   carpetas nuevas: `api/` y `correo/`. En el File Manager, activar *Settings → Show Hidden Files* para que suba
-   `correo/.htaccess`. **No borrar el `.htaccess` que ya está en `public_html`**: tiene las cabeceras de seguridad.
-8. **Probar:** en nyxum.uy/contacto/, mandar una consulta con un mail propio. Tienen que llegar los dos mails.
-   La primera vez, mirar en *Spam* y marcar "No es spam". En Brevo, *Transactional → Logs* muestra cada envío.
-
-### Si algo falla
-
-- **Sale "No pudimos enviar el mensaje":** mirar el archivo `error_log` en `public_html/api/` (o *cPanel → Errors*).
-  Las líneas empiezan con "Nyxum contacto:" y dicen qué pasó:
-  - `falta nyxum-privado/brevo.php`: el archivo del paso 5 no está en su lugar, o le falta la clave o la dirección.
-  - `Brevo respondió 401` con `unrecognised IP address`: Brevo bloquea la clave cuando la usa una dirección nueva.
-    En Brevo, *Security → Authorised IPs*, autorizar la IP que figura en el mensaje (la del servidor de Bluehost).
-  - `Brevo respondió 401` sin eso: la clave está mal copiada.
-  - `Brevo respondió 400` que habla del `sender`: la dirección del paso 3 no está validada en Brevo.
-- **Llega el aviso pero no la confirmación:** en *Transactional → Logs* de Brevo se ve si el mail de la persona
-  rebotó (por ejemplo, si lo escribió mal).
-- **Llegan a Spam:** revisar que nyxum.uy figure como autenticado en Brevo.
-
-Las pruebas (`tests/correo-php.spec.js`) prueban el PHP de verdad contra un Brevo de mentira: los dos mails, el
-campo trampa, los datos mal cargados, los topes, otros sitios y las fallas de Brevo. Necesitan PHP en la compu
-(`winget install PHP.PHP.NTS.8.2` en Windows, `brew install php` en Mac); si no está, se saltean.
-
-## Publicación en Netlify
-
-> **Hoy el sitio está en Bluehost (nyxum.uy).** Netlify no corre PHP: si vuelven a publicar ahí, el formulario
-> no envía hasta pasar `api/contacto.php` a una función de Netlify.
-
-El sitio se puede publicar en Netlify (plan gratis), conectado a este repo: cada push a `main` publica una versión nueva.
+Si algún día se publica en Netlify (plan gratis), se conecta a este repo y cada push a `main` publica una versión nueva.
+`netlify.toml` hace falta igual: de ahí sacan la Content-Security-Policy el build y las pruebas.
 No hay claves ni datos sensibles en el código; Netlify no necesita ninguna variable de entorno.
 
 **La primera vez:**
@@ -250,7 +200,19 @@ No hay claves ni datos sensibles en el código; Netlify no necesita ninguna vari
 2. En Netlify: **Add new site → Import an existing project → GitHub** y elegir este repo.
    El comando (`npm run build`), la carpeta (`dist`) y las cabeceras de seguridad ya están en `netlify.toml`;
    la versión de Node la toma de `.nvmrc`. Tocar **Deploy**.
-3. **Dominio propio (cuando lo tengan):** en *Domain management* agregar el dominio y volver a publicar.
+3. **Formulario:** en *Forms*, tocar **Enable form detection** (en los sitios nuevos viene apagado)
+   y volver a publicar (*Deploys → Trigger deploy*).
+4. **Que cada mensaje llegue a somosnyxum.uy@gmail.com:** en *Forms → Submission notifications* tocar
+   **Add notification → Email notification**, elegir el evento *New form submission*, poner
+   somosnyxum.uy@gmail.com y el formulario *contacto*, y guardar.
+   - Si esa cuenta de Gmail no es la que se usa para entrar a Netlify, Netlify le manda un mail de confirmación:
+     hay que abrirlo y confirmar (hasta entonces no llega ningún aviso). Mirar también en *Spam*.
+   - Los avisos llegan desde formresponses@netlify.com con el asunto "Nuevo mensaje desde la web de Nyxum"
+     (sale del campo oculto `subject` del formulario). Al tocar **Responder** en Gmail, la respuesta va directo
+     al mail que dejó la persona (Netlify lo toma del campo `email`).
+   - Conviene armar un filtro en Gmail para que esos avisos nunca vayan a *Spam* (de: formresponses@netlify.com).
+5. Probar el formulario en el sitio publicado y ver que el mensaje llegue al Gmail (y en *Forms → contacto*).
+5. **Dominio propio (cuando lo tengan):** en *Domain management* agregar el dominio y volver a publicar.
    La dirección completa que usan el canonical y la vista previa al compartir sale de la variable `URL` de Netlify,
    así que se actualiza sola en esa publicación.
 
@@ -259,7 +221,8 @@ No hay claves ni datos sensibles en el código; Netlify no necesita ninguna vari
 - Mirar la vista previa del link pegándolo en un chat de WhatsApp.
 
 La imagen de la vista previa (`public/og-nyxum.jpg`), el ícono para iPhone (`public/apple-touch-icon.png`) y el logo
-para buscadores (`public/logo-nyxum.png`) se generan con `npm run imagenes`; hay que volver a correrlo solo si cambia el logo o el eslogan.
+para buscadores (`public/logo-nyxum.png`) y el ícono de la pestaña en PNG e ICO (`public/favicon.png` y
+`public/favicon.ico`, porque Google no acepta SVG) se generan con `npm run imagenes`; hay que volver a correrlo solo si cambia el logo o el eslogan.
 
 ## Buscadores (SEO)
 
@@ -272,10 +235,13 @@ las mismas que se ven: **si cambian una pregunta en la página, cambiarla tambi�
 
 **Pendiente (no se resuelve con código):**
 
-- [ ] **Dominio propio antes de difundir**, idealmente `.uy`, configurado como dominio principal en Netlify.
-      Mudarse después obliga a Google a volver a aprender todas las direcciones.
-- [ ] **Google Search Console** (y Bing Webmaster Tools): verificar el dominio y mandar `/sitemap.xml`.
-      A las semanas, mirar en *Rendimiento* qué buscó la gente que llegó, y ajustar títulos y textos con eso.
+- [x] **Dominio propio:** nyxum.uy.
+- [x] **Google Search Console:** nyxum.uy verificado, mapa del sitio enviado y portada indexada.
+- [ ] **Ícono en los resultados de Google:** publicar la versión con `favicon.png` y pedir la indexación de la portada
+      en Search Console. Puede tardar de días a semanas.
+- [ ] **Bing Webmaster Tools:** se puede importar desde Search Console.
+- [ ] **Mirar qué busca la gente:** a las semanas, ver en *Rendimiento* (Search Console) qué buscó la gente que
+      llegó, y ajustar títulos y textos con eso.
 - [ ] **Perfil de Empresa de Google**, como "empresa de zona de servicio" (sin mostrar dirección), con el mismo
       nombre, web y mail del sitio. Es lo que más pesa para búsquedas como "automatización Montevideo".
 - [ ] **Confirmar las herramientas** que nombran las páginas de servicio (Google Calendar, Excel, Google Sheets,
