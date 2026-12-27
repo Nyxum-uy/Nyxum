@@ -15,6 +15,8 @@ El brief completo y las fases de trabajo están en [CLAUDE.md](CLAUDE.md).
 | `/que-automatizamos/reservas-y-turnos/` y las otras 3 | `que-automatizamos/<servicio>/index.html` | Una página por servicio (reservas y turnos, reportes automáticos, mails y mensajes, planillas y stock): la mini-interfaz, el problema, cómo lo resolvemos, preguntas frecuentes y links a las otras. Comparten `src/paginas/servicio.js` |
 | `/nosotros/` | `nosotros/index.html` | Quiénes somos: el nombre, cómo pensamos y las personas (link en el footer) |
 | `/contacto/` | `contacto/index.html` | Formulario (en nyxum.uy lo manda `public/enviar.php`) y qué pasa después |
+| `/revision/` | `revision/index.html` | Interna: confirmamos que revisamos un pedido (se llega desde el mail). No va a los buscadores |
+| `/reunion/` | `reunion/index.html` | La demo: elegir día y hora, cambiar o cancelar (se llega desde los mails). No va a los buscadores |
 | (cualquier otra) | `404.html` | Página no encontrada (en nyxum.uy la muestra `public/.htaccess`) |
 
 La navegación, el footer y el cierre ("Contanos qué te frena") son iguales en todas: están una sola vez
@@ -44,6 +46,7 @@ npm run test:fluidez  # mide los cuadros por segundo al recorrer cada página (d
 npm run zip -- 6  # arma el sitio para nyxum.uy y lo deja en Descargas, en un zip con ese número (ver "Publicación")
 npm run grano     # regenera src/assets/grano.png (textura de grano del hero)
 npm run imagenes  # regenera la vista previa para compartir y los íconos en PNG e ICO (public/)
+npm run imagenes -- correo   # solo la cabecera y las fuentes de los mails (public/correo/)
 ```
 
 `npm run preview` manda la misma Content-Security-Policy que Netlify (la lee de `netlify.toml`),
@@ -63,6 +66,9 @@ Las pruebas arman el sitio en `dist-pruebas/`, así se pueden correr con `npm ru
   en `dist-pruebas-pages/` (puerto 4174): links, estilos, fuentes y páginas (`tests/github-pages.spec.js`).
 - **Pantallas de 120, 144 y 240 Hz** (`tests/alta-frecuencia.spec.js`, va con `npm run test:fluidez`): compara el
   sitio a 60 Hz con un Chrome sin límite de cuadros; el scroll, la cinta y el fondo se tienen que mover igual.
+- **Mails y agenda** (`tests/agenda.spec.js`): el recorrido completo, los recordatorios y capturas de los 13 mails.
+  Necesita PHP 8.1 o más en la compu; si no hay, se saltea. Si `php` no está en el PATH:
+  `PHP=/ruta/a/php npx playwright test tests/agenda.spec.js --project=desktop`. No manda mails de verdad.
 - **Firefox** no arranca en macOS 27 (falla el Firefox de Playwright, no el sitio): en la Mac se saltea.
   En Windows sí anda: `npx playwright test --project=desktop-firefox`.
 
@@ -87,7 +93,7 @@ Si cambia `vite.config.js` (por ejemplo, al sumar una página), hay que cortar `
 
 ```
 index.html, como-trabajamos/, que-automatizamos/ (y una carpeta por servicio), nosotros/, contacto/,
-404.html
+revision/, reunion/, 404.html
 netlify.toml                build y cabeceras de seguridad
 vite.config.js              lista de páginas, parciales, mapa del sitio y robots.txt
 src/
@@ -105,6 +111,7 @@ src/
   js/cinta.js               la cinta de tareas de "Qué automatizamos" y su botón de pausa
   js/explicadores.js        inicio: los renglones que se abren ahí mismo, el recorrido de los pasos (se toca o se
                             arrastra el asterisco) y el comparador "A mano" / "Automático". Sin GSAP: anda desde el arranque
+  js/agenda.js              /revision/ y /reunion/: el calendario de turnos, confirmar, cambiar y cancelar
   js/movimiento.js          entrada del movimiento: se descarga aparte y no con movimiento reducido
   js/scroll.js              scroll suave (Lenis) sincronizado con ScrollTrigger
   js/asterisco-scroll.js    "Del caos al nexo": sección fijada donde los círculos forman el asterisco
@@ -124,7 +131,10 @@ src/
   assets/iconos/            íconos de línea propios
   assets/grano.png          textura de grano (generada por scripts/generar-grano.mjs)
 public/                     favicon (SVG, PNG e ICO), ícono para iPhone, logo para buscadores (512 px), vista previa para
-                            compartir y los dos archivos del hosting: .htaccess y enviar.php
+                            compartir y lo que usa solo el hosting: .htaccess, enviar.php, agenda.php y servidor/
+  correo/                   la imagen de cabecera y las fuentes de los mails
+  servidor/                 el PHP de los mails y la agenda (cerrado desde la web)
+docs/                       mails y agenda, Brevo y el borrador de la política de privacidad
 scripts/                    scripts de apoyo
 tests/                      pruebas de Playwright
 ```
@@ -147,11 +157,13 @@ que armar un zip y subirlo a mano.
 Mejor no comprimir `dist/` a mano en Windows: el zip puede salir con rutas o permisos que el hosting no acepta
 (el detalle está en `scripts/armar-zip.mjs`).
 
-Dos archivos de `public/` son solo para este hosting:
+Estos archivos de `public/` son solo para este hosting:
 
-- **`enviar.php`**: recibe el formulario y lo manda a somosnyxum.uy@gmail.com. No guarda los mensajes. Si cambian los
+- **`enviar.php`**: recibe el formulario, guarda el pedido y manda dos mails: a nosotros y al cliente. Si cambian los
   campos obligatorios de `contacto/index.html`, hay que cambiarlos también ahí.
-- **`.htaccess`**: https, página 404, envío del formulario (todos los POST van a `enviar.php`) y cabeceras de seguridad.
+- **`agenda.php`** y **`servidor/`**: la agenda de demos, los mails y los recordatorios. Cómo funciona, qué hay que
+  configurar en el hosting y cómo cambiar horarios o bloquear días está en [docs/agenda.md](docs/agenda.md).
+- **`.htaccess`**: https, página 404, envío del formulario (los POST a `/` y `/contacto/` van a `enviar.php`) y cabeceras de seguridad.
   La Content-Security-Policy tiene que ser igual a la de `netlify.toml`, que es la que revisan las pruebas.
 
 ## Publicación en GitHub Pages (copia de prueba)
@@ -170,7 +182,7 @@ nyxum.uy, `BASE` no se usa y todo queda en la raíz, como siempre.
 
 **Lo que no anda en GitHub Pages:**
 
-- **El formulario de contacto no envía.** GitHub Pages no ejecuta PHP: al enviar aparece el aviso de error con el
+- **El formulario de contacto no envía y la agenda no abre.** GitHub Pages no ejecuta PHP: al enviar aparece el aviso de error con el
   mail para escribir directo.
 - **Sin cabeceras de seguridad** (la Content-Security-Policy y las demás de `netlify.toml`): GitHub Pages no deja
   configurarlas.

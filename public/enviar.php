@@ -1,11 +1,15 @@
 <?php
-// Formulario de contacto de nyxum.uy: recibe el envío y lo manda por mail.
-// .htaccess trae acá todos los POST del sitio. No guarda los mensajes en el servidor.
+// Formulario de contacto de nyxum.uy. .htaccess trae acá los envíos del formulario.
+// Guarda la solicitud (en ~/nyxum-privado, fuera de la web) y manda dos mails con el diseño de Nyxum:
+//   - a nosotros: los datos y el botón "Confirmar revisión";
+//   - al cliente: "Recibimos tu mensaje".
+// Si algo falla al guardar o con Brevo, el aviso a nosotros sale igual: nunca se pierde un contacto.
 declare(strict_types=1);
 
-const DESTINO = 'somosnyxum.uy@gmail.com';
-const REMITENTE = 'web@nyxum.uy';
+require_once __DIR__ . '/servidor/reuniones.php';
+
 const MAXIMO_POR_HORA = 5; // envíos por persona (IP)
+const AVISOS_POR_MAIL = 2; // "Recibimos tu mensaje" por hora a una misma casilla: nadie puede llenarle el mail a otro
 
 function responder(int $codigo, string $texto): never
 {
@@ -25,22 +29,12 @@ function campo(string $nombre, int $maximo): string
     return preg_match('/^.{0,' . $maximo . '}/us', $valor, $m) ? $m[0] : '';
 }
 
-/** Una sola línea: sin saltos ni caracteres de control (evita que agreguen cabeceras al mail). */
-function linea(string $valor): string
-{
-    return trim((string) preg_replace('/[\x00-\x1F\x7F]+/u', ' ', $valor));
-}
-
 if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
     header('Allow: POST');
     responder(405, 'Usá el formulario de contacto.');
 }
 
-// Solo desde nuestras páginas
-$origen = $_SERVER['HTTP_ORIGIN'] ?? '';
-if ($origen !== '' && strcasecmp((string) parse_url($origen, PHP_URL_HOST), explode(':', $_SERVER['HTTP_HOST'] ?? '')[0]) !== 0) {
-    responder(403, 'No pudimos enviar el mensaje.');
-}
+if (!mismoOrigen()) responder(403, 'No pudimos enviar el mensaje.');
 
 // Trampa para bots: la gente no ve este campo. Se responde como si hubiera salido bien.
 if (($_POST['bot-field'] ?? '') !== '') responder(200, 'Mensaje enviado.');
@@ -54,37 +48,35 @@ if ($nombre === '' || $mensaje === '' || !filter_var($email, FILTER_VALIDATE_EMA
     responder(422, 'Falta algún dato o el mail no es válido. Volvé atrás y revisalo.');
 }
 
-// Límite por hora: guarda solo una huella de la IP y las horas de envío, fuera de la web
-$archivo = sys_get_temp_dir() . '/nyxum-' . hash('sha256', __DIR__ . ($_SERVER['REMOTE_ADDR'] ?? ''));
-$control = @fopen($archivo, 'c+');
-if ($control) {
-    flock($control, LOCK_EX);
-    $envios = array_filter(explode(',', (string) stream_get_contents($control)), fn ($t) => (int) $t > time() - 3600);
-    if (count($envios) >= MAXIMO_POR_HORA) responder(429, 'Recibimos varios mensajes seguidos. Escribinos a ' . DESTINO . '.');
-    $envios[] = (string) time();
-    ftruncate($control, 0);
-    rewind($control);
-    fwrite($control, implode(',', $envios));
-    fclose($control);
+if (!dentroDelLimite('formulario', MAXIMO_POR_HORA)) {
+    responder(429, 'Recibimos varios mensajes seguidos. Escribinos a ' . DESTINO . '.');
 }
 
-$cuerpo = "Nombre: $nombre\nEmpresa: " . ($empresa !== '' ? $empresa : '(no la puso)') . "\nMail: $email\n\n"
-    . "¿Qué tarea te gustaría dejar de hacer?\n$mensaje\n\n--\nEnviado desde el formulario de nyxum.uy. Con Responder le contestás directo.";
+try {
+    $s = guardarSolicitud($nombre, $empresa, $email, $mensaje);
+    $avisados = mandar(DESTINO, 'Nyxum', aNosotrosNuevo($s), $email);
+    if (dentroDelLimite('aviso', AVISOS_POR_MAIL, mb_strtolower($email))) mandar($email, $nombre, alClienteRecibido($s));
+} catch (Throwable $e) {
+    // Sin base de datos o sin config: el aviso de siempre, en texto, para no perder el contacto
+    error_log('Nyxum: ' . $e->getMessage());
+    $cuerpo = "Nombre: $nombre\nEmpresa: " . ($empresa !== '' ? $empresa : '(no la puso)') . "\nMail: $email\n\n"
+        . "¿Qué tarea te gustaría dejar de hacer?\n$mensaje\n\n--\nEnviado desde el formulario de nyxum.uy. Con Responder le contestás directo.\n"
+        . '(No se pudo guardar la solicitud, así que este mail no trae el botón de confirmar. Revisá ~/nyxum-privado en el hosting.)';
+    $avisados = mail(
+        DESTINO,
+        '=?UTF-8?B?' . base64_encode('Nuevo mensaje desde la web de Nyxum') . '?=',
+        chunk_split(base64_encode($cuerpo)),
+        [
+            'From' => 'Web de Nyxum <' . REMITENTE . '>',
+            'Reply-To' => $email,
+            'MIME-Version' => '1.0',
+            'Content-Type' => 'text/plain; charset=UTF-8',
+            'Content-Transfer-Encoding' => 'base64',
+        ],
+        '-f' . REMITENTE
+    );
+}
 
-$enviado = mail(
-    DESTINO,
-    '=?UTF-8?B?' . base64_encode('Nuevo mensaje desde la web de Nyxum') . '?=',
-    chunk_split(base64_encode($cuerpo)),
-    [
-        'From' => 'Web de Nyxum <' . REMITENTE . '>',
-        'Reply-To' => $email,
-        'MIME-Version' => '1.0',
-        'Content-Type' => 'text/plain; charset=UTF-8',
-        'Content-Transfer-Encoding' => 'base64',
-    ],
-    '-f' . REMITENTE
-);
-
-$enviado
-    ? responder(200, 'Mensaje enviado. Te respondemos a tu mail.')
+$avisados
+    ? responder(200, 'Mensaje enviado. Te llega un mail de confirmación.')
     : responder(500, 'No pudimos enviar el mensaje. Escribinos a ' . DESTINO . '.');

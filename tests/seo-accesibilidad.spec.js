@@ -40,7 +40,7 @@ test('buscadores y vista previa al compartir: título, descripción, canonical y
 });
 
 test('datos estructurados: JSON válido en cada página y las preguntas iguales a las que se ven', async ({ page }) => {
-  for (const { ruta } of PAGINAS.filter((p) => p.nombre !== '404')) {
+  for (const { ruta } of PAGINAS.filter((p) => !p.sinIndice)) {
     await page.goto(ruta);
     const bloques = await page.locator('script[type="application/ld+json"]').allTextContents();
     const datos = bloques.map((texto) => JSON.parse(texto));
@@ -63,7 +63,7 @@ test('datos estructurados: JSON válido en cada página y las preguntas iguales 
 test('cada página tiene su propio título, descripción y dirección', async ({ page }) => {
   const titulos = new Set();
   const descripciones = new Set();
-  for (const { ruta } of PAGINAS) {
+  for (const { ruta, sinIndice } of PAGINAS) {
     await page.goto(ruta);
     const titulo = await page.title();
     const descripcion = await meta(page, 'meta[name="description"]');
@@ -72,8 +72,8 @@ test('cada página tiene su propio título, descripción y dirección', async ({
     titulos.add(titulo);
     descripciones.add(descripcion);
 
-    if (ruta === '/404.html') {
-      // La 404 no se indexa ni tiene dirección propia
+    if (sinIndice) {
+      // La 404 y la agenda no se indexan ni tienen dirección para compartir
       await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
       continue;
     }

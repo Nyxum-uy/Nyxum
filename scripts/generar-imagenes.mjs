@@ -4,13 +4,16 @@
 //   public/logo-nyxum.png        512 × 512: el logo para buscadores (datos estructurados)
 //   public/favicon.png           192 × 192: el ícono de la pestaña en PNG (Google no acepta SVG en sus resultados)
 //   public/favicon.ico           16, 32 y 48 px: el mismo ícono, para lo que lo busca en la raíz sin mirar el HTML
+//   public/correo/cabecera.jpg   600 × 200 (al doble): la cabecera de los mails (servidor/correos.php)
+//   public/correo/*.woff2        las fuentes que piden los mails (Apple Mail las muestra; Gmail no)
 //
 // Se arman con HTML y CSS (las mismas fuentes, colores y grano del sitio) y se sacan
 // con el Chromium de Playwright. Nada de imágenes de stock.
 //
 // Uso: npm run imagenes   (necesita `npx playwright install chromium` la primera vez)
+//      npm run imagenes -- correo   solo las de los mails
 
-import { readFileSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { chromium } from '@playwright/test';
 
@@ -108,6 +111,45 @@ const favicon = `
   <img src="data:image/svg+xml;base64,${enBase64('public/favicon.svg')}" alt="" />
 `;
 
+// Cabecera de los mails: el degradado de marca con grano y el logotipo. En los mails el degradado
+// va como imagen porque Gmail no muestra degradados de CSS.
+const correo = `
+  <style>
+    ${estilosBase}
+    body {
+      background:
+        radial-gradient(52% 120% at 86% 112%, rgb(244 80 46 / 0.9), transparent 72%),
+        radial-gradient(40% 110% at 52% 130%, rgb(244 80 46 / 0.45), transparent 70%),
+        radial-gradient(40% 100% at 94% 6%, rgb(205 176 242 / 0.7), transparent 72%),
+        radial-gradient(26% 80% at 104% 60%, rgb(166 227 216 / 0.6), transparent 72%),
+        #0B0B0C;
+    }
+    main { position: absolute; left: 44px; bottom: 38px; }
+    .wordmark {
+      display: inline-flex;
+      align-items: flex-start;
+      margin-left: -0.04em;
+      font-size: 76px;
+      font-weight: 800;
+      letter-spacing: -0.055em;
+      line-height: 0.82;
+    }
+    .wordmark .asterisco { width: 0.34em; margin: 0.01em 0 0 0.02em; }
+  </style>
+  <main><span class="wordmark">Nyxum<span class="asterisco"></span></span></main>
+`;
+
+const soloCorreo = process.argv[2] === 'correo';
+mkdirSync(resolve(raiz, 'public/correo'), { recursive: true });
+for (const [origen, destino] of [
+  ['bricolage-grotesque/files/bricolage-grotesque-latin-800-normal.woff2', 'bricolage-800.woff2'],
+  ['inter/files/inter-latin-400-normal.woff2', 'inter-400.woff2'],
+  ['inter/files/inter-latin-600-normal.woff2', 'inter-600.woff2'],
+]) {
+  copyFileSync(resolve(raiz, 'node_modules/@fontsource', origen), resolve(raiz, 'public/correo', destino));
+  console.log(`✓ public/correo/${destino}`);
+}
+
 const navegador = await chromium.launch();
 // [archivo, html, ancho, alto, escala]: el logo es el mismo ícono dibujado a más resolución
 for (const [archivo, html, ancho, alto, escala = 1] of [
@@ -115,7 +157,8 @@ for (const [archivo, html, ancho, alto, escala = 1] of [
   ['public/apple-touch-icon.png', icono, 180, 180],
   ['public/logo-nyxum.png', icono, 180, 180, 512 / 180],
   ['public/favicon.png', favicon, 192, 192],
-]) {
+  ['public/correo/cabecera.jpg', correo, 600, 200, 2],
+].filter(([archivo]) => !soloCorreo || archivo.includes('/correo/'))) {
   const pagina = await navegador.newPage({ viewport: { width: ancho, height: alto }, deviceScaleFactor: escala });
   await pagina.setContent(`<!doctype html><html lang="es"><body>${html}</body></html>`);
   await pagina.evaluate(() => document.fonts.ready);
@@ -124,6 +167,11 @@ for (const [archivo, html, ancho, alto, escala = 1] of [
   await pagina.screenshot({ path: resolve(raiz, archivo), type: jpeg ? 'jpeg' : 'png', quality: jpeg ? 84 : undefined, omitBackground: !jpeg });
   await pagina.close();
   console.log(`✓ ${archivo}`);
+}
+
+if (soloCorreo) {
+  await navegador.close();
+  process.exit(0);
 }
 
 // Un .ico es una lista de imágenes: cabecera de 6 bytes, 16 por cada una y después los PNG

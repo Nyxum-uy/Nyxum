@@ -13,7 +13,13 @@ import { crc32, deflateRawSync } from 'node:zlib';
 import { build } from 'vite';
 
 const SITIO = 'https://nyxum.uy';
-const EN_LA_RAIZ = ['index.html', '404.html', '.htaccess', 'enviar.php', 'favicon.png', 'favicon.ico', 'favicon.svg'];
+const EN_LA_RAIZ = [
+  'index.html', '404.html', '.htaccess', 'enviar.php', 'favicon.png', 'favicon.ico', 'favicon.svg',
+  // La agenda de demos y los mails
+  'agenda.php', 'revision/index.html', 'reunion/index.html', 'correo/cabecera.jpg',
+  'servidor/.htaccess', 'servidor/nucleo.php', 'servidor/calendario.php', 'servidor/correos.php',
+  'servidor/reuniones.php', 'servidor/recordatorios.php',
+];
 
 const version = process.argv[2];
 if (!/^\d+$/.test(version ?? '')) throw new Error('Falta el número de versión. Por ejemplo: npm run zip -- 6');

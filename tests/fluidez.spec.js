@@ -19,6 +19,7 @@ const PAGINAS = [
   { ruta: '/como-trabajamos/', nombre: 'como-trabajamos' },
   { ruta: '/que-automatizamos/', nombre: 'que-automatizamos' },
   { ruta: '/contacto/', nombre: 'contacto' },
+  { ruta: '/reunion/', nombre: 'reunion' },
 ];
 
 const TIRON_MS = 50;

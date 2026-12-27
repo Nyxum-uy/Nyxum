@@ -16,11 +16,10 @@ ErrorDocument 404 /404.html
   RewriteRule ^(.*)$ https://nyxum.uy/$1 [R=301,L]
   # La página de privacidad ya no se publica: su dirección lleva al inicio
   RewriteRule ^politica-de-privacidad(\.html|/.*)?$ / [R=302,L]
-  # El formulario de contacto: todos los envíos van a enviar.php
+  # El formulario de contacto: los envíos a la raíz (con JS) o a /contacto/ (sin JS) van a enviar.php.
+  # La agenda (/revision/ y /reunion/) habla directo con /agenda.php.
   RewriteCond %{REQUEST_METHOD} =POST
-  RewriteCond %{REQUEST_URI} !^/enviar\.php$
-  RewriteCond %{REQUEST_URI} !^/\.well-known/
-  RewriteRule ^ /enviar.php [L]
+  RewriteRule ^(contacto/?)?$ /enviar.php [L]
 </IfModule>
 
 <IfModule mod_headers.c>
@@ -30,6 +29,10 @@ ErrorDocument 404 /404.html
   Header always set Referrer-Policy "strict-origin-when-cross-origin"
   Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()"
   Header always set Cross-Origin-Opener-Policy "same-origin"
+  # Las fuentes de los mails: Apple Mail las pide desde el mail, que es otro origen
+  <FilesMatch "\.woff2$">
+    Header set Access-Control-Allow-Origin "*"
+  </FilesMatch>
   <FilesMatch "-[\w-]{8}\.(js|css|woff2?|png|svg)$">
     Header set Cache-Control "public, max-age=31536000, immutable"
   </FilesMatch>

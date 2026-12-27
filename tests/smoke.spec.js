@@ -102,12 +102,12 @@ test('recursos fijos: favicon, robots.txt y mapa del sitio', async ({ request })
   const mapa = await request.get('/sitemap.xml');
   expect(mapa.status()).toBe(200);
   const xml = await mapa.text();
-  for (const { ruta } of PAGINAS.filter((p) => p.nombre !== '404')) {
+  for (const { ruta } of PAGINAS.filter((p) => !p.sinIndice)) {
     expect(xml).toContain(`${ruta}</loc>`);
   }
   // Cada página con la fecha de su último cambio (AAAA-MM-DD)
-  expect(xml.match(/<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/g)).toHaveLength(PAGINAS.length - 1);
-  expect(xml, 'la 404 no va en el mapa').not.toContain('404');
+  expect(xml.match(/<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/g)).toHaveLength(PAGINAS.filter((p) => !p.sinIndice).length);
+  expect(xml, 'la 404 y la agenda no van en el mapa').not.toMatch(/404|revision|reunion/);
 });
 
 test('el asterisco tiene 8 brazos iguales', async ({}, info) => {
