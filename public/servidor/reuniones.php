@@ -26,6 +26,16 @@ function reunionActiva(string $solicitud): ?array
     return $consulta->fetch() ?: null;
 }
 
+/** Las próximas demos agendadas, sin contar $menos (el id de una reunión): cuándo son y con quién. */
+function otrasDemos(string $menos, int $cuantas = 3): array
+{
+    $consulta = base()->prepare("SELECT r.inicio, s.nombre, s.empresa FROM reuniones r JOIN solicitudes s ON s.id = r.solicitud
+        WHERE r.estado = 'agendada' AND r.inicio > ? AND r.id <> ? ORDER BY r.inicio LIMIT ?");
+    foreach ([time(), $menos, $cuantas] as $i => $valor) $consulta->bindValue($i + 1, $valor, is_int($valor) ? PDO::PARAM_INT : PDO::PARAM_STR);
+    $consulta->execute();
+    return $consulta->fetchAll();
+}
+
 /**
  * Marca la solicitud como revisada y le manda la agenda al cliente. false si ya estaba revisada;
  * null si el mail no salió (y queda sin confirmar, para poder probar de nuevo).

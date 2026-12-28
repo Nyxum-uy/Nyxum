@@ -3,7 +3,7 @@
 //   El asterisco  gira con el scroll (el del logo marca cuánto bajaste), mira hacia
 //                 el mouse y da un giro cuando lo tocás o pasás por encima.
 //   "Nyxum"       en el hero, la banda y el footer, las letras se levantan cerca del
-//                 mouse y, al tocar la palabra, hacen una ola.
+//                 mouse. Tocar la palabra no hace nada, a propósito.
 //   Botones       se acercan apenas al mouse ("imán"). El asterisco que aparece como
 //                 nota al pie y el hundirse al apretar son CSS (componentes.css).
 //   Tarjetas      un reflejo sigue al mouse por adentro; las de vidrio, además, se
@@ -100,7 +100,7 @@ export function iniciarInteracciones(alAcercarse, contexto, { puntero, ancho }) 
 
 /**
  * El asterisco gira al pasar la sección y mira hacia el mouse; las letras se
- * levantan cerca del mouse; al tocar la palabra, ola de letras y giro.
+ * levantan cerca del mouse.
  */
 function palabraDeMarca(seccion, datos, { puntero, limpiar }) {
   const logo = seccion.querySelector(datos.logo);
@@ -112,11 +112,6 @@ function palabraDeMarca(seccion, datos, { puntero, limpiar }) {
 
   const alScrollear = (st) => giro.scroll(st.progress * datos.giro);
   ScrollTrigger.create({ trigger: seccion, start: datos.desde, end: datos.hasta, onUpdate: alScrollear, onRefresh: alScrollear });
-
-  limpiar.escuchar(logo, 'click', () => {
-    ola(letras());
-    giro.vuelta(90);
-  });
 
   if (!puntero) return;
 
@@ -164,20 +159,6 @@ function palabraDeMarca(seccion, datos, { puntero, limpiar }) {
     medidas?.letras.forEach((letra) => letra.capa.y(0));
     giro.puntero(0);
     olvidar();
-  });
-}
-
-/** Ola: las letras saltan una detrás de otra y caen. */
-function ola(letras) {
-  // Si todavía están entrando (reveals.js) o ya están ondeando, se espera
-  if (!letras.length || letras.some((letra) => gsap.isTweening(letra))) return;
-  gsap.to(letras, {
-    yPercent: -12,
-    duration: 0.4,
-    ease: 'power2.out',
-    stagger: { each: 0.06, yoyo: true, repeat: 1 },
-    // Con stagger de ida y vuelta, clearProps no se aplica: se limpia al final
-    onComplete: () => gsap.set(letras, { clearProps: 'transform' }),
   });
 }
 

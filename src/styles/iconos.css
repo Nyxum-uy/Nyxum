@@ -47,6 +47,11 @@
   mask-image: url('../assets/iconos/chat.svg');
 }
 
+.icono--tilde {
+  -webkit-mask-image: url('../assets/iconos/tilde.svg');
+  mask-image: url('../assets/iconos/tilde.svg');
+}
+
 .icono--check {
   -webkit-mask-image: url('../assets/iconos/check.svg');
   mask-image: url('../assets/iconos/check.svg');

@@ -104,6 +104,13 @@
 
               <div class="campo">
                 <label class="campo__etiqueta" for="mensaje">¿Qué tarea te gustaría dejar de hacer?</label>
+                <!-- Un toque escribe la frase en el campo; otro la saca (js/formulario.js) -->
+                <div class="ideas" role="group" aria-label="Ejemplos para arrancar" data-ideas>
+                  <button class="ideas__opcion" type="button" aria-pressed="false" data-idea="Pasamos datos a mano a una planilla.">Pasar datos a planillas</button>
+                  <button class="ideas__opcion" type="button" aria-pressed="false" data-idea="Coordinamos turnos o reservas por mensaje.">Coordinar turnos</button>
+                  <button class="ideas__opcion" type="button" aria-pressed="false" data-idea="Contestamos siempre los mismos mails.">Contestar mails</button>
+                  <button class="ideas__opcion" type="button" aria-pressed="false" data-idea="Armamos el mismo reporte una y otra vez.">Armar reportes</button>
+                </div>
                 <textarea class="campo__control" id="mensaje" name="mensaje" rows="5" required aria-describedby="error-mensaje" placeholder="Por ejemplo: todos los lunes paso las ventas de la semana a una planilla." data-validar></textarea>
                 <p class="campo__error" id="error-mensaje" hidden><span class="icono icono--alerta" aria-hidden="true"></span><span data-texto></span></p>
               </div>

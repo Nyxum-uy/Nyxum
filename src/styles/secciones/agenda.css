@@ -355,6 +355,7 @@
 }
 
 .recorrido__marca {
+  position: relative;
   display: grid;
   place-items: center;
   grid-row: span 2;
@@ -443,6 +444,68 @@
   font-family: var(--font-titulos);
   font-size: 1rem;
   letter-spacing: 0;
+}
+
+/* El número y la tilde comparten el lugar: hecho el paso, uno se cambia por la otra */
+.agenda__numero > * {
+  grid-area: 1 / 1;
+}
+
+.agenda__numero .icono {
+  width: 1.1rem;
+  opacity: 0;
+}
+
+.agenda__zona[data-estado='ahora'] .agenda__numero {
+  border-color: var(--coral);
+}
+
+.agenda__zona[data-estado='hecho'] .agenda__numero {
+  border-color: transparent;
+  background: var(--menta);
+  color: var(--negro);
+}
+
+.agenda__zona[data-estado='hecho'] .agenda__numero > :first-child {
+  opacity: 0;
+}
+
+.agenda__zona[data-estado='hecho'] .agenda__numero .icono {
+  opacity: 1;
+}
+
+/* Atajo al primer turno libre */
+.agenda__rapido {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: 0.6rem;
+  min-height: 2.9rem;
+  padding: 0.5rem 1.15rem 0.5rem 0.95rem;
+  border: 1px solid var(--linea-fuerte);
+  border-radius: var(--radio-m);
+  background: none;
+  color: var(--texto-suave);
+  font-size: var(--texto-s);
+  line-height: 1.35;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color var(--dur-corta) var(--ease-power3-out);
+}
+
+.agenda__rapido strong {
+  color: var(--texto);
+  font-weight: var(--peso-texto-medio);
+}
+
+.agenda__rapido .asterisco-icono {
+  flex-shrink: 0;
+  width: 0.95rem;
+  color: var(--lila);
+}
+
+.agenda__rapido:hover {
+  border-color: rgb(255 255 255 / 0.5);
 }
 
 .agenda__aparte {
@@ -633,6 +696,7 @@
 .hoja__dia:focus-visible,
 .hoja__flecha:focus-visible,
 .agenda__turno:focus-visible,
+.agenda__rapido:focus-visible,
 .agenda__opcion:focus-visible {
   outline: 2px solid var(--foco);
   outline-offset: 2px;
@@ -691,8 +755,34 @@
   font-size: var(--texto-xs);
 }
 
+/* El sello de la hoja: la demo está confirmada */
+.hoja__sello {
+  position: absolute;
+  right: 1.1rem;
+  bottom: 1.1rem;
+  width: clamp(2.4rem, 2rem + 1.5vw, 3.2rem);
+  rotate: -12deg;
+}
+
+.hoja__sello .asterisco-icono {
+  display: block;
+  width: 100%;
+  background: var(--degradado-borde);
+}
+
 .agenda__entrar {
+  position: relative;
   justify-self: stretch;
+}
+
+/* Sobre la hora: un aro que late alrededor del botón */
+.agenda__entrar--ya::before {
+  position: absolute;
+  inset: -1px;
+  border: 2px solid var(--coral);
+  border-radius: inherit;
+  content: '';
+  pointer-events: none;
 }
 
 /* ---------- Las horas ---------- */
@@ -838,6 +928,10 @@
   font-size: var(--texto-l);
 }
 
+.agenda__resumen-texto {
+  display: inline-block;
+}
+
 @media (max-width: 599px) {
   .agenda__confirmar .boton {
     width: 100%;
@@ -918,9 +1012,55 @@
     animation: agenda-asterisco 1.2s var(--ease-expo-out) 0.1s backwards;
   }
 
+  /* Los datos del pedido entran de a uno */
+  .agenda__fila {
+    animation: agenda-entra 0.7s var(--ease-expo-out) backwards;
+  }
+
+  .agenda__fila:nth-child(1) { animation-delay: 0.1s; }
+  .agenda__fila:nth-child(2) { animation-delay: 0.17s; }
+  .agenda__fila:nth-child(3) { animation-delay: 0.24s; }
+  .agenda__fila:nth-child(4) { animation-delay: 0.31s; }
+
+  /* Al terminar un paso, la tilde gira y entra; el resumen se renueva y el botón "late" cuando ya se puede confirmar */
+  .agenda__zona[data-estado='hecho'] .agenda__numero .icono {
+    animation: agenda-asterisco 0.7s var(--ease-expo-out);
+  }
+
+  .agenda__resumen-texto {
+    animation: agenda-entra 0.6s var(--ease-expo-out) backwards;
+  }
+
+  .agenda__listo {
+    animation: agenda-elegido 0.6s var(--ease-expo-out) 0.1s;
+  }
+
+  .hoja__sello {
+    animation: hoja-sello 0.7s var(--ease-expo-out) 0.75s backwards;
+  }
+
+  .agenda__entrar--ya::before {
+    animation: agenda-aro-boton 2.4s var(--ease-power3-out) infinite;
+  }
+
+  /* El recorrido se dibuja al abrir la página: la línea baja y une lo que ya está hecho */
+  .recorrido__paso--hecho:not(:last-child)::after {
+    animation: recorrido-linea 0.9s var(--ease-expo-out) calc(0.3s + var(--i) * 0.2s) backwards;
+  }
+
   /* El paso en curso respira; al confirmar, la línea baja y el paso hecho se marca */
   .recorrido__paso--ahora .asterisco-icono {
     animation: agenda-girar 14s linear infinite;
+  }
+
+  .recorrido__paso--ahora .recorrido__marca::after {
+    position: absolute;
+    inset: -1px;
+    border: 1px solid var(--coral);
+    border-radius: 50%;
+    opacity: 0;
+    content: '';
+    animation: agenda-aro 3.2s var(--ease-power3-out) 1s infinite;
   }
 
   .recorrido--avanza .recorrido__paso--hecho:nth-child(2)::after {
@@ -936,6 +1076,40 @@
   from {
     opacity: 0;
     transform: translateY(0.75rem);
+  }
+}
+
+@keyframes agenda-aro {
+  0% {
+    opacity: 0.9;
+    transform: none;
+  }
+
+  60%,
+  100% {
+    opacity: 0;
+    transform: scale(1.7);
+  }
+}
+
+/* El botón es ancho: el aro crece poco a lo ancho y más a lo alto, para que se vea parejo */
+@keyframes agenda-aro-boton {
+  0% {
+    opacity: 0.9;
+    transform: none;
+  }
+
+  70%,
+  100% {
+    opacity: 0;
+    transform: scale(1.05, 1.32);
+  }
+}
+
+@keyframes hoja-sello {
+  from {
+    opacity: 0;
+    transform: scale(2.4) rotate(50deg);
   }
 }
 

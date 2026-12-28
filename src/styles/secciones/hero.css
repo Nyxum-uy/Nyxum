@@ -16,11 +16,26 @@
   overflow: hidden;
 }
 
-/* Degradado de marca: negro → coral → lila → menta, sin filter: blur() */
+/* Corta solo a los costados: el fondo y la tarjeta pasan de largo hacia la sección que sigue
+   en vez de cortarse en el borde de abajo */
+@supports (overflow: clip) {
+  .hero {
+    overflow: clip visible;
+  }
+}
+
+/* El fondo sigue un poco más abajo que el hero y se va apagando */
 .hero__fondo {
   position: absolute;
-  inset: 0;
+  inset: 0 0 -18svh;
   z-index: -1;
+  overflow: hidden;
+}
+
+/* Degradado de marca: negro → coral → lila → menta, sin filter: blur() */
+.hero__luz {
+  position: absolute;
+  inset: 0;
   background:
     radial-gradient(42% 48% at 74% 92%, rgb(244 80 46 / 0.78), transparent 72%),
     radial-gradient(38% 44% at 40% 104%, rgb(244 80 46 / 0.42), transparent 70%),
@@ -42,18 +57,29 @@
   background-size: 128px;
   opacity: 0.26;
   /* El grano también se apaga abajo: si no, corta en seco contra el negro */
-  -webkit-mask-image: linear-gradient(to bottom, #000 78%, transparent);
-  mask-image: linear-gradient(to bottom, #000 78%, transparent);
+  -webkit-mask-image: linear-gradient(to bottom, #000 58%, rgb(0 0 0 / 0.5) 80%, transparent);
+  mask-image: linear-gradient(to bottom, #000 58%, rgb(0 0 0 / 0.5) 80%, transparent);
 }
 
-/* Fundido hacia la sección siguiente */
+/* Fundido hacia la sección siguiente: largo y con la curva suavizada en las dos puntas,
+   para que no se vea dónde empieza ni dónde termina */
 .hero__fondo::before {
   content: '';
   position: absolute;
   inset: auto 0 0;
   z-index: 1;
-  height: 18%;
-  background: linear-gradient(to bottom, transparent, var(--negro));
+  height: 52%;
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    rgb(11 11 12 / 0.03) 14%,
+    rgb(11 11 12 / 0.12) 28%,
+    rgb(11 11 12 / 0.28) 42%,
+    rgb(11 11 12 / 0.5) 56%,
+    rgb(11 11 12 / 0.73) 70%,
+    rgb(11 11 12 / 0.91) 84%,
+    var(--negro) 97%
+  );
 }
 
 /* Lienzo del shader (también se muda a la banda): aparece con un fundido encima
@@ -191,6 +217,17 @@
     animation: hero-fondo 1.6s var(--ease-power3-out) backwards;
   }
 
+  /* El degradado se mueve lento desde el primer momento, aunque el shader todavía no haya
+     arrancado o el equipo no lo pueda usar */
+  .hero__luz {
+    animation: hero-luz 26s ease-in-out infinite alternate;
+  }
+
+  /* Con el shader encima no se ve: descansa */
+  [data-shader='activo'] .hero__luz {
+    animation-play-state: paused;
+  }
+
   /* El logotipo aparece letra por letra, de borroso a nítido */
   .wordmark__letra {
     animation: hero-letra 1.2s var(--ease-expo-out) backwards;
@@ -222,6 +259,14 @@
 
 @keyframes hero-fondo {
   from { opacity: 0; }
+}
+
+/* Siempre agrandado lo justo para que al correrse no asome ningún borde */
+@keyframes hero-luz {
+  0% { transform: scale(1.02); }
+  35% { transform: translate(-4%, -3.5%) scale(1.14); }
+  70% { transform: translate(3.5%, -2.5%) scale(1.1); }
+  100% { transform: translate(-1.5%, 3%) scale(1.16); }
 }
 
 @keyframes hero-letra {

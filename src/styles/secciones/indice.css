@@ -27,7 +27,8 @@
   grid-template-columns: minmax(0, 1fr) auto;
   grid-template-areas:
     'titulo icono'
-    'texto icono';
+    'texto icono'
+    'pista icono';
   align-items: center;
   column-gap: var(--esp-m);
   row-gap: 0.4rem;
@@ -78,7 +79,36 @@
   color: var(--texto-suave);
 }
 
+/* La pista: qué pasa si tocás el renglón. Abierto, cambia por "Cerrar" */
+.indice__pista {
+  grid-area: pista;
+  display: grid;
+  justify-items: start;
+  margin-top: 0.35rem;
+  color: var(--lila);
+  font-size: var(--texto-s);
+  font-weight: var(--peso-texto-medio);
+  text-decoration: underline;
+  text-decoration-color: rgb(205 176 242 / 0.45);
+  text-underline-offset: 0.35em;
+  white-space: nowrap;
+}
+
+.indice__pista > span {
+  grid-area: 1 / 1;
+}
+
+.indice__pista-cerrar,
+.indice__item[open] .indice__pista-abrir {
+  opacity: 0;
+}
+
+.indice__item[open] .indice__pista-cerrar {
+  opacity: 1;
+}
+
 .indice__icono {
+  position: relative;
   grid-area: icono;
   width: clamp(3rem, 2.5rem + 2vw, 4.5rem);
 }
@@ -178,6 +208,39 @@
   .indice__icono {
     transition: rotate var(--dur-larga) var(--ease-expo-out);
   }
+
+  .indice__pista > span {
+    transition: opacity var(--dur-corta) var(--ease-power3-out);
+  }
+
+  /* Un aro que sale del círculo, como una onda, mientras no se haya abierto ninguno
+     (js/explicadores.js pone .indice__lista--usada). Primero un renglón y después el otro */
+  .indice__lista:not(.indice__lista--usada) .indice__icono::after {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border: 1.5px solid var(--lila);
+    border-radius: 50%;
+    opacity: 0;
+    animation: indice-aro 3.6s var(--ease-power3-out) infinite;
+  }
+
+  .indice__item:nth-child(2) .indice__icono::after {
+    animation-delay: 1.8s;
+  }
+}
+
+@keyframes indice-aro {
+  0% {
+    opacity: 0.9;
+    transform: none;
+  }
+
+  55%,
+  100% {
+    opacity: 0;
+    transform: scale(1.42);
+  }
 }
 
 /* Sin mouse: la franja queda apenas visible, para que se note que se puede tocar */
@@ -195,8 +258,18 @@
 @media (min-width: 900px) {
   .indice__enlace {
     grid-template-columns: minmax(0, 6fr) minmax(0, 5fr) auto;
-    grid-template-areas: 'titulo texto icono';
-    padding: var(--esp-xl) var(--esp-xs);
+    grid-template-rows: 1fr auto auto 1fr;
+    grid-template-areas:
+      'titulo . icono'
+      'titulo texto icono'
+      'titulo pista icono'
+      'titulo . icono';
+    row-gap: 0;
+    padding: var(--esp-xl) var(--esp-m) var(--esp-xl) var(--esp-xs);
+  }
+
+  .indice__pista {
+    margin-top: 0.7rem;
   }
 
   /* "automatizamos" entero en su columna, sin tocar el texto de al lado */

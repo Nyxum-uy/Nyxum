@@ -30,8 +30,13 @@ export function iniciarExplicadores() {
     });
 
     item.addEventListener('toggle', () => {
-      if (item.open) widget?.abrir();
-      else widget?.cerrar();
+      if (item.open) {
+        widget?.abrir();
+        // Ya se entendió que se tocan: los aros de los círculos paran (indice.css)
+        lista.classList.add('indice__lista--usada');
+      } else {
+        widget?.cerrar();
+      }
     });
   });
 }

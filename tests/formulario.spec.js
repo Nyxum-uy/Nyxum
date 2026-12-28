@@ -119,3 +119,29 @@ test('mientras se envía, el botón avisa y el asterisco gira', async ({ page })
   await expect(boton.locator('.formulario__giro')).toBeVisible();
   await expect(page.locator('[data-exito]')).toBeVisible();
 });
+
+test('los ejemplos escriben la primera frase y la sacan, sin tocar lo que escribió la persona', async ({ page }) => {
+  await page.goto('/contacto/');
+  const form = formulario(page);
+  const mensaje = form.locator('#mensaje');
+  const planillas = form.getByRole('button', { name: 'Pasar datos a planillas' });
+  const mails = form.getByRole('button', { name: 'Contestar mails' });
+
+  await planillas.click();
+  await expect(planillas).toHaveAttribute('aria-pressed', 'true');
+  await expect(mensaje).toHaveValue('Pasamos datos a mano a una planilla.');
+  await mensaje.press('End');
+  await mensaje.pressSequentially(' Nos lleva la tarde.');
+  await mails.click();
+  await expect(mensaje).toHaveValue('Pasamos datos a mano a una planilla. Nos lleva la tarde. Contestamos siempre los mismos mails.');
+  await planillas.click();
+  await expect(planillas).toHaveAttribute('aria-pressed', 'false');
+  await expect(mensaje).toHaveValue('Nos lleva la tarde. Contestamos siempre los mismos mails.');
+
+  // Si el campo estaba marcado como vacío, el ejemplo saca el error
+  await mensaje.fill('');
+  await form.getByRole('button', { name: 'Enviar mensaje' }).click();
+  await expect(mensaje).toHaveAttribute('aria-invalid', 'true');
+  await planillas.click();
+  await expect(mensaje).toHaveAttribute('aria-invalid', 'false');
+});

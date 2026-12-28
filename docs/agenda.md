@@ -6,7 +6,7 @@
 
 1. Alguien completa el formulario. Nos llega "Nuevo mensaje" y a esa persona, "Recibimos tu mensaje".
 2. Tocamos **Confirmar revisión** en nuestro mail y confirmamos en la página que se abre. Al cliente le llega un mail para elegir día y hora.
-3. El cliente elige en el almanaque el día y la hora y, si quiere, en qué calendario guardarla (Google, Apple, Outlook u otro): al confirmar se le abre con todo cargado. A los dos nos llega la confirmación, con el link de Meet y los botones para el calendario.
+3. El cliente elige en el almanaque el día y la hora (o toca "Lo antes posible", que marca el primer turno libre) y, si quiere, en qué calendario guardarla (Google, Apple, Outlook u otro): al confirmar se le abre con todo cargado. A los dos nos llega la confirmación, con el link de Meet y los botones para el calendario. El del cliente le pide que responda con un ejemplo de la tarea, para preparar la demo; el nuestro muestra también las próximas demos agendadas. La página cuenta cuánto falta.
 4. Un día antes y una hora antes, a los dos nos llega un recordatorio.
 5. Cualquiera de los dos puede cambiar o cancelar desde su mail. Al otro le llega el aviso.
    - **El cliente**, hasta 12 horas antes (los mails le piden que avise con 24). Después, la página le dice que nos escriba.
@@ -71,6 +71,7 @@ No activar el bloqueo de "IP no autorizadas" para las claves API: Bluehost puede
 ## Si algo no anda
 
 - **No llega ningún mail del recorrido:** en Brevo, *Transaccional → Registros* muestra cada envío.
+- **"Darse de baja" o "Anular la suscripción" en Gmail:** lo agrega Brevo a todos los mails y en el plan gratis no se puede sacar. Si un cliente lo toca, Brevo deja de mandarle mails, también los recordatorios: aparece en Brevo, en *Configuración → Emails transaccionales → Contactos bloqueados*, y conviene escribirle desde Gmail. En nuestra casilla no pasa nada: antes de cada aviso, el sitio la vuelve a habilitar sola.
 - **El aviso llega en texto simple y sin botón:** no se pudo guardar el pedido. Revisar que exista `nyxum-privado` y que el PHP del hosting tenga SQLite (`pdo_sqlite`).
 - **No llegan los recordatorios:** revisar el cron.
 

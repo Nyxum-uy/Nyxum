@@ -37,8 +37,6 @@ export function iniciarMovimiento() {
 
   mm.add(CON_MOVIMIENTO, (contexto) => {
     const scroll = iniciarScroll();
-    // El pin va primero: es la sección fijada más arriba y las posiciones de
-    // todo lo que viene abajo dependen del espacio que agrega
     const deshacerCaos = iniciarCaos();
     const alAcercarse = crearObservador(contexto);
     iniciarReveals(alAcercarse);

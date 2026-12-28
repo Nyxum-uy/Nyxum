@@ -103,8 +103,7 @@ function dibujarTodo() {
  * Recalcular cuesta (en un celular modesto, cientos de ms), así que:
  * - se espera a que la persona deje de scrollear, y si el alto de la página no cambió, no se hace;
  * - se recalculan solo las animaciones que pueden haberse movido: las de esa sección, las de
- *   más abajo y las que abarcan toda la página (el giro del logo). Lo de arriba quedó en su
- *   lugar. Recalcular todo (ScrollTrigger.refresh) deshace y rehace también la sección fijada.
+ *   más abajo y las que abarcan toda la página (el giro del logo). Lo de arriba quedó en su lugar.
  */
 function recalcularAlDibujar() {
   const dibujadas = new WeakSet();

@@ -164,6 +164,8 @@ Estos archivos de `public/` son solo para este hosting:
 - **`agenda.php`** y **`servidor/`**: la agenda de demos, los mails y los recordatorios. Cómo funciona, qué hay que
   configurar en el hosting y cómo cambiar horarios o bloquear días está en [docs/agenda.md](docs/agenda.md).
 - **`.htaccess`**: https, página 404, envío del formulario (los POST a `/` y `/contacto/` van a `enviar.php`) y cabeceras de seguridad.
+  También pide que las páginas no se guarden (`Cache-Control: no-cache`): adelante del hosting está Cloudflare, que si no
+  sigue mostrando la versión anterior un rato después de subir un zip.
   La Content-Security-Policy tiene que ser igual a la de `netlify.toml`, que es la que revisan las pruebas.
 
 ## Publicación en GitHub Pages (copia de prueba)

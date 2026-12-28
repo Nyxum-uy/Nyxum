@@ -132,6 +132,59 @@ textarea.campo__control {
   border-color: var(--coral);
 }
 
+/* Ejemplos que escriben la primera frase */
+.ideas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-2xs);
+  padding-block: 0.15rem 0.35rem;
+}
+
+/* Sin JavaScript no harían nada */
+@media (scripting: none) {
+  .ideas {
+    display: none;
+  }
+}
+
+.ideas__opcion {
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  border: 1px solid var(--linea-fuerte);
+  border-radius: var(--radio-pildora);
+  background: none;
+  color: var(--texto-suave);
+  font-size: var(--texto-s);
+  cursor: pointer;
+  transition:
+    border-color var(--dur-corta) var(--ease-power3-out),
+    color var(--dur-corta) var(--ease-power3-out);
+}
+
+.ideas__opcion:hover {
+  border-color: rgb(255 255 255 / 0.5);
+  color: var(--texto);
+}
+
+.ideas__opcion:focus-visible {
+  outline: 2px solid var(--foco);
+  outline-offset: 2px;
+}
+
+.ideas__opcion[aria-pressed='true'] {
+  border-color: transparent;
+  background:
+    linear-gradient(var(--superficie-alta), var(--superficie-alta)) padding-box,
+    var(--degradado-borde) border-box;
+  color: var(--texto);
+}
+
+@media (forced-colors: active) {
+  .ideas__opcion[aria-pressed='true'] {
+    border: 2px solid Highlight;
+  }
+}
+
 /* Mensaje de error: texto blanco con marca coral (el coral no va en texto chico) */
 .campo__error {
   display: flex;

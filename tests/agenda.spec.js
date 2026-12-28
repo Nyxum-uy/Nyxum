@@ -195,8 +195,19 @@ test('recorrido completo: formulario → revisión → agendar → cambiar → c
   const izquierda = (selector) => page.locator(selector).first().evaluate((e) => Math.round(e.getBoundingClientRect().left));
   expect(await izquierda('.hoja'), 'el almanaque, alineado con el título').toBe(await izquierda('h1'));
   await page.setViewportSize(pantalla);
+  // El atajo "Lo antes posible" deja elegidos el primer día y la primera hora, aunque se esté mirando otro mes
+  const pasos = () => page.locator('.agenda__zona').evaluateAll((zonas) => zonas.map((z) => z.dataset.estado));
+  expect(await pasos()).toEqual(['ahora', 'falta', 'falta']);
+  if (await siguiente.isEnabled()) await siguiente.click();
+  await page.getByRole('button', { name: /^Lo antes posible/ }).click();
+  await expect(page.locator('.hoja__dia--libre[aria-pressed="true"]')).toHaveAttribute('data-fecha', estado.turnos[0].fecha);
+  await expect(page.locator('.agenda__turno[aria-pressed="true"]')).toHaveText(estado.turnos[0].turnos[0].hora);
+  await expect(page.getByRole('button', { name: 'Confirmar horario' })).toBeEnabled();
+  expect(await pasos()).toEqual(['hecho', 'hecho', 'ahora']);
+  // Y se puede elegir otro igual: al tocar un día hay que volver a elegir la hora
   await page.locator('.hoja__dia--libre').nth(0).click();
   await expect(page.getByRole('button', { name: 'Confirmar horario' })).toBeDisabled();
+  expect(await pasos()).toEqual(['hecho', 'ahora', 'falta']);
   await page.locator('.agenda__turno').nth(2).click();
   await expect(page.locator('.agenda__resumen')).toContainText('Elegiste el');
   // Antes de confirmar puede elegir dónde guardarla. Se puede sacar tocando de nuevo
@@ -214,6 +225,7 @@ test('recorrido completo: formulario → revisión → agendar → cambiar → c
   await pestania.close();
   await expect(page.getByRole('status')).toContainText('quedó confirmada');
   await expect(page.locator('.hoja--dia')).toBeVisible();
+  await expect(page.locator('.hoja--dia .chip')).toHaveText(/^Faltan \d+ días( y \d+ h)?$/);
   // Y si el navegador no dejó abrir la pestaña, el botón de ese calendario queda primero
   await expect(page.locator('.agenda__calendarios a').first()).toContainText('Google Calendar');
   await expect(page.getByRole('link', { name: /Entrar a la reunión/ })).toHaveAttribute('href', MEET);
@@ -230,6 +242,7 @@ test('recorrido completo: formulario → revisión → agendar → cambiar → c
   // Si ya eligió un calendario en la página, el mail lo da por guardado; y dice hasta cuándo puede cambiarla
   expect(agendada.texto).toContain('¿La guardaste en Google Calendar?');
   expect(agendada.texto).toMatch(/hasta el [a-zé]+ \d+ de [a-z]+ a las \d\d:\d\d \(12 horas antes\)/);
+  expect(agendada.texto).toContain('Ayudanos a prepararla');
   const paraNosotros = ultimo(NOSOTROS, /^Demo agendada: Ana Pérez, de Ferretería del Centro/);
   expect(paraNosotros.responder_a).toBe(CLIENTE);
   // A nosotros: quién, de qué empresa, para cuándo, qué pidió y los botones para el calendario
@@ -361,6 +374,15 @@ test('cambiar o cancelar: el cliente hasta 12 horas antes; nosotros, hasta que e
   expect((await api({ accion: 'estado', t: cliente })).puede_cambiar).toBe(true);
   expect((await api({ accion: 'cancelar', t: cliente })).codigo).toBe(200);
 
+  // Sobre la hora: la cuenta va en minutos y el botón para entrar se destaca
+  php(`base()->exec("DELETE FROM reuniones WHERE solicitud = '${id}'");`);
+  empiezaEn(0.15);
+  await page.goto('about:blank');
+  await page.goto(`${sitio}/reunion/#t=${nosotros}`);
+  await expect(page.locator('.hoja--dia .chip')).toHaveText(/^Faltan [89] min$/);
+  await expect(page.getByRole('link', { name: /Entrar a la reunión/ })).toHaveClass(/agenda__entrar--ya/);
+  php(`base()->exec("DELETE FROM reuniones WHERE solicitud = '${id}'");`);
+
   // Un calendario que no existe no rompe nada ni llega al mail
   const raro = await api({ accion: 'agendar', t: cliente, inicio: String(suyo.turnos[0].turnos[1].inicio), calendario: '<b>x' });
   expect(raro.codigo).toBe(200);
@@ -382,6 +404,12 @@ test('recordatorios: 24 h y 1 h antes, a los dos y una sola vez', async () => {
   expect(php(`echo mandarRecordatorios(${inicio - 20 * 60});`)).toBe('0');
   expect(avisos(/empieza en una hora$/)).toHaveLength(1);
   expect(avisos(/^En una hora: demo con Diego/)).toHaveLength(1);
+
+  // Cuando agenda otra persona, el aviso a nosotros dice qué más hay agendado
+  php(`$s = guardarSolicitud('Fabi', '', 'fabi@ejemplo.com', 'Prueba'); confirmarRevision($s); agendar(solicitud($s['id']), turnosLibres()[2]['turnos'][3]['inicio'], 'c');`);
+  const otra = ultimo(NOSOTROS, /^Demo agendada: Fabi/);
+  expect(otra.texto).toContain('También tienen agendado');
+  expect(ultimo('fabi@ejemplo.com', /quedó confirmada/).texto, 'al cliente no se le cuenta quién más agendó').not.toMatch(/Diego|También tienen/);
 
   // Desde la web no se puede correr
   expect(php(`echo 'ok';`)).toBe('ok');
@@ -445,6 +473,15 @@ test('Brevo: cómo se le mandan los mails y el aviso si la clave vence', async (
     revisarIcs(Buffer.from(confirmacion.cuerpo.attachment[0].content, 'base64').toString());
     expect(mails[2].cuerpo.replyTo).toEqual({ email: CLIENTE });
     expect(deHosting()).toBe('');
+
+    // Antes del aviso a nosotros (y solo a nosotros) se deshace un "Darse de baja" tocado sin querer
+    const recorrido = leer().filter((p) => p.ruta.startsWith('/smtp/')).map((p) => `${p.metodo} ${p.ruta} ${p.cuerpo?.to[0].email ?? ''}`.trim());
+    expect(recorrido).toEqual([
+      `POST /smtp/email ${CLIENTE}`,
+      `POST /smtp/email ${CLIENTE}`,
+      `DELETE /smtp/blockedContacts/${encodeURIComponent(NOSOTROS)}`,
+      `POST /smtp/email ${NOSOTROS}`,
+    ]);
 
     // La consulta semanal: una sola, y sin aviso si la clave anda
     expect(correr('var_dump(cuidarClaveDeBrevo(), cuidarClaveDeBrevo());')).toMatch(/int\(200\)\s+NULL/);

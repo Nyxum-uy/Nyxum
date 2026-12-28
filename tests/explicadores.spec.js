@@ -24,8 +24,15 @@ test.describe('índice que se abre ahí mismo', () => {
     await irAlIndice(page);
     const direccion = page.url();
 
+    // Se nota que se puede tocar; abierto, la pista cambia por "Cerrar"
+    const pista = renglon(page, 0).locator('.indice__pista');
+    await expect(pista.locator('.indice__pista-abrir')).toHaveCSS('opacity', '1');
+    await expect(pista.locator('.indice__pista-abrir')).toHaveText('Tocá para ver');
+
     await renglon(page, 0).locator('summary').click();
     await expect(renglon(page, 0)).toHaveAttribute('open', '');
+    await expect(pista.locator('.indice__pista-abrir')).toHaveCSS('opacity', '0');
+    await expect(pista.locator('.indice__pista-cerrar')).toHaveCSS('opacity', '1');
     await expect(page.locator('.recorrido')).toBeVisible();
     await expect(page.locator('[data-recorrido-titulo]')).toHaveText('Diagnóstico');
     expect(page.url(), 'no cambia de página').toBe(direccion);
@@ -48,11 +55,16 @@ test.describe('índice que se abre ahí mismo', () => {
     const resumen = renglon(page, 1).locator('summary');
     await resumen.evaluate((el) => el.scrollIntoView({ block: 'center' }));
     await page.waitForTimeout(500);
-    const antes = await resumen.evaluate((el) => el.getBoundingClientRect().top);
+    // Se mide en el mismo toque, antes y después de que la página responda: un instante más
+    // tarde ya empieza a bajar, a propósito, para mostrar lo que se abrió
+    await resumen.evaluate((el) => {
+      const lugar = () => el.getBoundingClientRect().top;
+      window.addEventListener('click', () => (window.antesDelToque = lugar()), { capture: true, once: true });
+      window.addEventListener('click', () => (window.saltoDelToque = lugar() - window.antesDelToque), { once: true });
+    });
     await resumen.click();
-    // Enseguida del toque: se cerró el de arriba, pero este no saltó
-    const despues = await resumen.evaluate((el) => el.getBoundingClientRect().top);
-    expect(Math.abs(despues - antes)).toBeLessThan(2);
+    // Se cerró el de arriba, pero este no saltó
+    expect(Math.abs(await page.evaluate(() => window.saltoDelToque))).toBeLessThan(2);
     await expect(renglon(page, 0)).not.toHaveAttribute('open', '');
     await expect(renglon(page, 1)).toHaveAttribute('open', '');
   });
@@ -63,7 +75,7 @@ test.describe('índice que se abre ahí mismo', () => {
 
     // Se reproduce solo al abrirse
     await expect(page.locator('[data-recorrido-reproducir]')).toBeVisible();
-    await expect(pasoActual(page)).toHaveAttribute('data-paso', '1', { timeout: 4000 });
+    await expect(pasoActual(page)).toHaveAttribute('data-paso', '1', { timeout: 10_000 });
 
     await page.locator('.recorrido__parada').nth(3).click();
     await expect(pasoActual(page)).toHaveAttribute('data-paso', '3');

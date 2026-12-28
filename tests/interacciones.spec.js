@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { vigilar, esperarEntrada, CAPTURAS } from './utilidades.js';
+import { vigilar, esperarEntrada, recorrer, CAPTURAS } from './utilidades.js';
 
 // Interacciones de js/interacciones.js y los efectos al pasar el mouse de CSS.
 
@@ -54,26 +54,30 @@ test.describe('con mouse', () => {
     expect(errores).toEqual([]);
   });
 
-  test('al tocar "Nyxum" las letras hacen una ola y el asterisco da un cuarto de vuelta', async ({ page }) => {
+  test('tocar "Nyxum" no dispara ninguna animación, ni en el hero ni al final de la página', async ({ page }) => {
     const { errores } = vigilar(page);
     await cargar(page);
 
-    const letras = page.locator('.wordmark__letra');
-    const asterisco = page.locator('.wordmark .asterisco-icono');
-    const punto = await centro(letras.nth(0));
-    await page.mouse.move(punto.x, punto.y);
-    await page.waitForTimeout(1500);
-    const antes = await giro(asterisco);
+    for (const [palabra, letra] of [['.wordmark', '.wordmark__letra'], ['.pie__wordmark', '.letra']]) {
+      const logo = page.locator(palabra);
+      // Bajando de a poco: así se separan las letras del final, como le pasa a una persona
+      if (palabra === '.pie__wordmark') await recorrer(page);
+      await logo.scrollIntoViewIfNeeded();
+      await page.waitForTimeout(2200); // termina de entrar
+      await expect(logo.locator(letra)).toHaveCount(5);
+      const punto = await centro(logo.locator(letra).first());
+      await page.mouse.move(punto.x, punto.y);
+      await page.waitForTimeout(1500);
+      const asterisco = logo.locator('.asterisco-icono');
+      const antes = await giro(asterisco);
 
-    await page.mouse.click(punto.x, punto.y);
-    await page.waitForTimeout(150);
-    const saltando = await letras.nth(0).evaluate((el) => getComputedStyle(el).transform);
-    expect(saltando, 'la primera letra salta').not.toBe('none');
-
-    await page.waitForTimeout(1800);
-    expect(await giro(asterisco) - antes).toBeCloseTo(90, 0);
-    // Al terminar la ola no queda ningún transform puesto
-    expect(await letras.nth(4).evaluate((el) => el.style.transform)).toBe('');
+      await page.mouse.click(punto.x, punto.y);
+      await page.waitForTimeout(150);
+      const saltando = await logo.locator(letra).first().evaluate((el) => getComputedStyle(el).transform);
+      expect(['none', 'matrix(1, 0, 0, 1, 0, 0)'], `${palabra}: las letras no saltan`).toContain(saltando);
+      await page.waitForTimeout(500);
+      expect(await giro(asterisco), `${palabra}: el asterisco no gira`).toBeCloseTo(antes, 0);
+    }
     expect(errores).toEqual([]);
   });
 
@@ -154,7 +158,7 @@ test.describe('con mouse', () => {
 test.describe('en celulares', () => {
   test.skip(({ isMobile }) => !isMobile, 'solo táctil');
 
-  test('sin imán ni indicador, pero tocar la palabra hace la ola', async ({ page }) => {
+  test('sin imán ni indicador, y tocar la palabra no hace nada', async ({ page }) => {
     const { errores } = vigilar(page);
     await cargar(page);
     await expect(page.locator('.nav__indicador')).toHaveCount(0);
@@ -162,7 +166,7 @@ test.describe('en celulares', () => {
     await page.locator('.wordmark').tap();
     await page.waitForTimeout(150);
     const saltando = await page.locator('.wordmark__letra').first().evaluate((el) => getComputedStyle(el).transform);
-    expect(saltando).not.toBe('none');
+    expect(saltando).toBe('none');
 
     await page.locator('.hero__texto .boton').tap({ trial: true });
     expect(await page.locator('.hero__texto .boton').evaluate((el) => el.style.translate)).toBe('');

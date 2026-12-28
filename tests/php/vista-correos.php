@@ -19,6 +19,10 @@ $s = [
     'revisada' => time(),
 ];
 $r = ['id' => 'fedcba9876543210', 'solicitud' => $s['id'], 'inicio' => strtotime('+3 days 15:30'), 'estado' => 'agendada', 'secuencia' => 0];
+$r['otras'] = [
+    ['inicio' => strtotime('+4 days 10:00'), 'nombre' => 'Luis Gómez', 'empresa' => 'Taller Sur'],
+    ['inicio' => strtotime('+6 days 17:30'), 'nombre' => 'Carla', 'empresa' => ''],
+];
 $movida = $r + ['antes' => strtotime('+5 days 10:00')];
 // Para los recordatorios, la reunión tiene que estar cerca
 $manana = ['inicio' => time() + 23 * 3600] + $r;

@@ -43,7 +43,7 @@ test('los títulos se dividen en palabras sin perder su texto para lectores de p
   await titulo.scrollIntoViewIfNeeded();
   await expect(titulo.locator('.palabra').first()).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Una demo con tu problema, en 48 horas.' })).toBeVisible();
-  await expect(page.getByRole('heading', { level: 1 })).toHaveAccessibleName('Automatizamos las tareas repetitivas que le roban horas a tu empresa.');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveAccessibleName('Automatizamos las tareas repetitivas que le sacan horas a tu empresa.');
   // El logotipo, con sus letras separadas para la entrada, se lee "Nyxum" de corrido
   await expect(page.locator('.hero__titulo .wordmark')).toHaveAttribute('aria-hidden', 'true');
   await expect(page.locator('.hero__titulo .solo-lectores')).toHaveText('Nyxum');
@@ -135,23 +135,13 @@ test('del caos al nexo: la sección se fija y los círculos forman el asterisco'
   await expect(page.locator('html')).toHaveClass(/con-movimiento/);
   await expect(page.locator('.caos')).toHaveClass(/caos--animado/);
 
-  // ScrollTrigger envuelve la sección en un espaciador y le da el alto del tramo
-  // fijado en el cuadro siguiente a armarse: se espera a que lo tenga
-  await page
-    .waitForFunction(() => {
-      const seccion = document.querySelector('.caos');
-      return seccion.parentElement.offsetHeight > seccion.offsetHeight;
-    })
-    .catch(() => {});
-
-  // Dónde empieza el tramo fijado y cuánto dura
+  // Dónde empieza el tramo fijado y cuánto dura. La fija el navegador (position: sticky): con el
+  // "pin" de ScrollTrigger se notaba un saltito al llegar
   const { inicio, largo } = await page.evaluate(() => {
     const seccion = document.querySelector('.caos');
-    const espaciador = seccion.parentElement;
-    return {
-      inicio: espaciador.getBoundingClientRect().top + window.scrollY,
-      largo: espaciador.offsetHeight - seccion.offsetHeight,
-    };
+    const fijo = seccion.querySelector('.caos__grid');
+    if (getComputedStyle(fijo).position !== 'sticky') return { inicio: 0, largo: 0 };
+    return { inicio: seccion.getBoundingClientRect().top + window.scrollY, largo: seccion.offsetHeight - fijo.offsetHeight };
   });
   expect(largo, 'la sección queda fijada un tramo').toBeGreaterThan(400);
 
@@ -173,6 +163,35 @@ test('del caos al nexo: la sección se fija y los círculos forman el asterisco'
   expect(await opacidad('.caos__antes .caos__frase')).toBe(0);
   expect(await opacidad('.caos__despues .caos__frase')).toBe(1);
   expect(await opacidad('.caos__tinte')).toBe(1);
+});
+
+test('del caos al nexo: al fijarse frena de a poco, sin saltos', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'en el celular lo fija el navegador, sin el acople de asterisco-scroll.js');
+  await page.goto('/');
+  await expect(page.locator('html')).toHaveClass(/con-movimiento/);
+  await page.waitForTimeout(500);
+  const lugares = await page.evaluate(async () => {
+    const seccion = document.querySelector('.caos');
+    const frase = seccion.querySelector('.caos__escena');
+    const inicio = seccion.getBoundingClientRect().top + window.scrollY;
+    const cuadro = () => new Promise((listo) => requestAnimationFrame(() => requestAnimationFrame(listo)));
+    const salida = [];
+    // De a 20 px, desde media pantalla antes de fijarse hasta media pantalla después
+    for (let y = -window.innerHeight / 2; y <= window.innerHeight / 2; y += 20) {
+      window.scrollTo(0, inicio + y);
+      await cuadro();
+      salida.push(frase.getBoundingClientRect().top);
+    }
+    return salida;
+  });
+  const avances = lugares.slice(1).map((lugar, i) => lugares[i] - lugar);
+  expect(avances[0], 'lejos, sube a la par del scroll').toBeCloseTo(20, 0);
+  expect(avances.at(-1), 'fija, queda quieta').toBeCloseTo(0, 0);
+  // En el medio, cada paso avanza apenas menos que el anterior: ni se adelanta, ni retrocede, ni salta
+  for (const [i, avance] of avances.entries()) {
+    expect(avance).toBeGreaterThan(-0.6);
+    if (i) expect(Math.abs(avance - avances[i - 1])).toBeLessThan(2.5);
+  }
 });
 
 test.describe('con movimiento reducido', () => {

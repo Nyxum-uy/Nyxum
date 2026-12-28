@@ -21,6 +21,7 @@ if (!dentroDelLimite('agenda', 120)) json(429, ['error' => 'Demasiados intentos 
 
 // El archivo de calendario se baja con un link común (desde el mail)
 if ($metodo === 'GET' && $accion === 'ics') {
+    header('Cache-Control: no-store');
     $firma = leerFirma($token, ['c', 'n']);
     $s = $firma ? solicitud($firma[1]) : null;
     $r = $s ? reunionActiva($s['id']) : null;
@@ -32,7 +33,6 @@ if ($metodo === 'GET' && $accion === 'ics') {
     header('Content-Type: text/calendar; charset=utf-8');
     // "inline": el iPhone muestra enseguida la ficha para agregarla; los demás la bajan igual
     header('Content-Disposition: inline; filename="demo-nyxum.ics"');
-    header('Cache-Control: no-store');
     echo ics($s, $r, $firma[0] === 'n');
     exit;
 }

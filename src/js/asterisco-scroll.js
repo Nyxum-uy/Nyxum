@@ -1,6 +1,10 @@
 // 5.3 Del caos al nexo: la sección queda fijada mientras scrolleás y, al ritmo
 // del scroll, los 8 círculos de tareas manuales se juntan y forman el asterisco.
 //
+// La fija el navegador (position: sticky, en caos.css) y no ScrollTrigger: con pin, la
+// sección se acomodaba de golpe un instante antes o después de llegar, y se notaba un
+// saltito. Acá solo se anima lo de adentro.
+//
 //   1. Cada círculo viaja a la punta de "su" brazo (data-brazo en el HTML), se achica
 //      y se rellena hasta ser un punto; los íconos se apagan.
 //   2. Los brazos crecen desde el centro, en blanco, y alcanzan los puntos.
@@ -11,6 +15,7 @@
 // Sin JavaScript o con movimiento reducido queda la versión estática (antes / después).
 
 import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 // Medidas del asterisco como proporción del lado del cuadrado: el SVG ocupa el 58 %
 // (caos.css); cada brazo mide 47 de largo y 15 de ancho, sobre 100 unidades.
@@ -19,7 +24,6 @@ const ANCHO_BRAZO = SVG * 0.15;
 // Cada círculo termina como un punto del ancho del brazo, metido en su punta
 const RADIO_PUNTA = SVG * 0.47 - ANCHO_BRAZO / 2;
 const ESCALA_PUNTO = ANCHO_BRAZO / 0.23; // el círculo mide el 23 % del cuadrado
-const DESKTOP = '(min-width: 900px)';
 
 // Para interacciones.js: cuánto avanzó la animación (de 0 a 1) y aviso cada vez que cambia
 let disparador = null;
@@ -60,12 +64,12 @@ export function iniciarCaos() {
       defaults: { ease: 'none' },
       scrollTrigger: {
         trigger: seccion,
-        pin: true,
-        start: 'top top',
-        // Unas 2 pantallas de scroll en desktop; más corto en mobile
-        end: () => `+=${window.innerHeight * (window.matchMedia(DESKTOP).matches ? 2 : 1.3)}`,
+        // Los círculos empiezan a moverse un poco antes de que la sección termine de llegar:
+        // cuando se queda quieta, ya hay algo en movimiento. Terminan justo antes de soltarse
+        // (el largo del recorrido está en caos.css)
+        start: 'top 22%',
+        end: 'bottom bottom',
         scrub: 0.8,
-        anticipatePin: 1,
         invalidateOnRefresh: true,
         onUpdate: (self) => avisos.forEach((aviso) => aviso(self.progress)),
       },
@@ -95,9 +99,39 @@ export function iniciarCaos() {
     .to(seccion.querySelector('.caos__asterisco'), { rotation: 45, duration: 3.3, ease: 'power1.inOut' }, 6);
 
   disparador = tl.scrollTrigger;
+  const deshacerAcople = window.matchMedia('(hover: hover) and (pointer: fine)').matches ? acoplar(seccion) : null;
 
   return () => {
     disparador = null;
+    deshacerAcople?.();
     seccion.classList.remove('caos--animado');
   };
+}
+
+// Desde qué distancia (en proporción del alto de la ventana) empieza a frenar
+const FRENADA = 0.3;
+
+/**
+ * El acople: sin esto, el contenido sube a la velocidad del scroll y frena en seco al fijarse.
+ * Se lo corre hacia abajo lo justo para que la velocidad baje pareja hasta cero: con la sección
+ * a una distancia d del borde de arriba (negativa cuando ya está fija) y r de frenada, el
+ * contenido se ve en (d + r)² / 4r en vez de en d.
+ * Solo en la compu, donde Lenis mueve la página en este mismo cuadro (en Android, caos.css).
+ */
+function acoplar(seccion) {
+  const fijo = seccion.querySelector('.caos__grid');
+  const poner = gsap.quickSetter(fijo, 'y', 'px');
+  const alMoverse = ({ progress }) => {
+    const r = window.innerHeight * FRENADA;
+    poner(r * (1 - progress) ** 2 - Math.max(0, r * (1 - 2 * progress)));
+  };
+  ScrollTrigger.create({
+    trigger: seccion,
+    start: () => `top ${window.innerHeight * FRENADA}px`,
+    end: () => `top ${-window.innerHeight * FRENADA}px`,
+    invalidateOnRefresh: true,
+    onUpdate: alMoverse,
+    onRefresh: alMoverse,
+  });
+  return () => gsap.set(fijo, { clearProps: 'transform' });
 }

@@ -42,13 +42,16 @@ export function vigilar(page) {
   return { errores, externos };
 }
 
-/** Espera a que terminen las animaciones CSS de entrada (hero y navegación). */
+/**
+ * Espera a que terminen las animaciones CSS de entrada (hero y navegación). Las que van
+ * atadas al scroll (el acople de "Del caos al nexo") no cuentan: nunca terminan solas.
+ */
 export async function esperarEntrada(page) {
   await page.evaluate(() => document.fonts.ready);
   await page.waitForFunction(() =>
     document
       .getAnimations()
-      .filter((a) => a.effect?.getComputedTiming().iterations !== Infinity)
+      .filter((a) => a.timeline === document.timeline && a.effect?.getComputedTiming().iterations !== Infinity)
       .every((a) => a.playState === 'finished'),
   );
 }

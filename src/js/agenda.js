@@ -287,6 +287,7 @@ function cabezaDeHoja(...contenido) {
 /**
  * Un almanaque de verdad: una hoja por mes, de lunes a domingo, con los días sin lugar apagados.
  * dias: los que tienen turnos ([{ fecha, dia, turnos }]). alElegir(dia) se llama al tocar uno.
+ * Devuelve { nodo, elegir(dia) }: elegir marca un día desde afuera y pasa a su mes si hace falta.
  */
 function almanaque(dias, hoy, alElegir) {
   const libres = new Map(dias.map((dia) => [dia.fecha, dia]));
@@ -336,11 +337,7 @@ function almanaque(dias, hoy, alElegir) {
           'aria-pressed': String(elegido === fecha),
           'aria-label': dia.dia,
           '--i': i,
-          onclick: () => {
-            elegido = fecha;
-            cuerpo.querySelectorAll('.hoja__dia--libre').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.fecha === fecha)));
-            alElegir(dia);
-          },
+          onclick: () => marcar(dia),
         },
         String(numero),
       );
@@ -352,6 +349,12 @@ function almanaque(dias, hoy, alElegir) {
       el('div', { class: 'hoja__dias', role: 'group', 'aria-label': `Días de ${MESES[mes]} de ${anio} con lugar` }, casillas),
     );
   };
+
+  function marcar(dia) {
+    elegido = dia.fecha;
+    cuerpo.querySelectorAll('.hoja__dia--libre').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.fecha === elegido)));
+    alElegir(dia);
+  }
 
   /** Pasa de hoja: la que estaba se levanta desde las anillas y deja ver la otra (al volver, cae encima). */
   const pasar = (sentido) => {
@@ -374,7 +377,17 @@ function almanaque(dias, hoy, alElegir) {
   siguiente.addEventListener('click', () => pasar(1));
 
   cuerpo.append(pagina());
-  return el('div', { class: 'hoja' }, cabezaDeHoja(anterior, titulo, siguiente), cuerpo);
+  return {
+    nodo: el('div', { class: 'hoja' }, cabezaDeHoja(anterior, titulo, siguiente), cuerpo),
+    elegir(dia) {
+      const [anio, mes] = dia.fecha.split('-').map(Number);
+      if (mesVisible !== anio * 12 + mes - 1) {
+        mesVisible = anio * 12 + mes - 1;
+        cuerpo.replaceChildren(pagina());
+      }
+      marcar(dia);
+    },
+  };
 }
 
 /** Los tres pasos para agendar: día, hora y calendario. alElegir(inicio, calendario) se llama al confirmar. */
@@ -387,20 +400,42 @@ function selector(datos, { textoBoton, alElegir }) {
   let turnoElegido = null;
   let calendario = '';
   const titulo = (numero, texto, aparte = '') =>
-    el('h3', { class: 'agenda__paso' }, el('span', { class: 'agenda__numero', 'aria-hidden': 'true' }, String(numero)), el('span', {}, texto, aparte ? el('span', { class: 'agenda__aparte' }, ` ${aparte}`) : null));
+    el('h3', { class: 'agenda__paso' }, el('span', { class: 'agenda__numero', 'aria-hidden': 'true' }, el('span', {}, String(numero)), el('span', { class: 'icono icono--tilde' })), el('span', {}, texto, aparte ? el('span', { class: 'agenda__aparte' }, ` ${aparte}`) : null));
 
   const horas = el('div', { class: 'agenda__horas' }, el('p', { class: 'agenda__vacio' }, 'Tocá un día del calendario y acá aparecen los horarios libres.'));
   const resumen = el('p', { class: 'agenda__resumen', 'aria-live': 'polite' }, 'Elegí un día y una hora.');
+  const resumir = (texto) => resumen.replaceChildren(el('span', { class: 'agenda__resumen-texto' }, texto));
   const ayuda = el('p', { class: 'agenda__nota', 'aria-live': 'polite' }, 'Si elegís uno, al confirmar se abre con todo cargado. También te mandamos los botones por mail.');
   const confirmar = boton(textoBoton, { grande: true, disabled: true });
 
   const pasoCalendario = el('div', { class: 'agenda__zona agenda__zona--calendario' });
   const pasoHora = el('div', { class: 'agenda__zona' }, titulo(2, 'Elegí la hora', '(de Uruguay)'), horas);
+  const pasoDia = el('div', { class: 'agenda__zona' }, titulo(1, 'Elegí el día'));
 
+  // El número de cada paso se cambia por una tilde cuando está hecho, y el que sigue se marca
+  const marcarPasos = (dia, hora) => {
+    pasoDia.dataset.estado = dia ? 'hecho' : 'ahora';
+    pasoHora.dataset.estado = hora ? 'hecho' : dia ? 'ahora' : 'falta';
+    pasoCalendario.dataset.estado = calendario ? 'hecho' : hora ? 'ahora' : 'falta';
+  };
+
+  const elegirTurno = (dia, turno) => {
+    turnoElegido = turno;
+    horas.querySelectorAll('.agenda__turno').forEach((b) => b.setAttribute('aria-pressed', String(b.textContent === turno.hora)));
+    resumir(`Elegiste el ${dia.dia} a las ${turno.hora}.`);
+    confirmar.disabled = false;
+    confirmar.classList.add('agenda__listo');
+    marcarPasos(true, true);
+    acercar(pasoCalendario);
+  };
+
+  let conHora = null; // la hora que ya viene elegida con el día ("Lo antes posible")
   const elegirDia = (dia) => {
     turnoElegido = null;
     confirmar.disabled = true;
-    resumen.textContent = `${mayuscula(dia.dia)}: elegí una hora.`;
+    confirmar.classList.remove('agenda__listo');
+    resumir(`${mayuscula(dia.dia)}: elegí una hora.`);
+    marcarPasos(true, false);
     let i = 0;
     const grupo = (nombre, turnos) =>
       turnos.length
@@ -419,13 +454,7 @@ function selector(datos, { textoBoton, alElegir }) {
                     class: 'agenda__turno',
                     'aria-pressed': 'false',
                     '--i': i++,
-                    onclick: (evento) => {
-                      turnoElegido = turno;
-                      horas.querySelectorAll('.agenda__turno').forEach((b) => b.setAttribute('aria-pressed', String(b === evento.currentTarget)));
-                      resumen.textContent = `Elegiste el ${dia.dia} a las ${turno.hora}.`;
-                      confirmar.disabled = false;
-                      acercar(pasoCalendario);
-                    },
+                    onclick: () => elegirTurno(dia, turno),
                   },
                   turno.hora,
                 ),
@@ -440,8 +469,31 @@ function selector(datos, { textoBoton, alElegir }) {
         grupo('Tarde', dia.turnos.filter(({ hora }) => hora >= '12:00')),
       ].filter(Boolean),
     );
-    acercar(pasoHora);
+    if (conHora) elegirTurno(dia, conHora);
+    else acercar(pasoHora);
   };
+
+  // Un atajo al primer turno libre: queda elegido de un toque, y falta solo confirmar
+  const hoja = almanaque(dias, datos.hoy, elegirDia);
+  const [primerDia] = dias;
+  const [primerTurno] = primerDia.turnos;
+  pasoDia.append(
+    el(
+      'button',
+      {
+        type: 'button',
+        class: 'agenda__rapido',
+        onclick: () => {
+          conHora = primerTurno;
+          hoja.elegir(primerDia);
+          conHora = null;
+        },
+      },
+      el('span', { class: 'asterisco-icono', 'aria-hidden': 'true' }),
+      el('span', {}, 'Lo antes posible: ', el('strong', {}, `${primerDia.dia}, ${primerTurno.hora}`)),
+    ),
+    hoja.nodo,
+  );
 
   const opciones = calendariosDeEsteAparato().map(([clave, nombre]) =>
     el(
@@ -456,6 +508,7 @@ function selector(datos, { textoBoton, alElegir }) {
           ayuda.textContent = calendario
             ? `Al confirmar se abre ${clave === 'otro' ? 'tu calendario' : nombre} con todo cargado: solo te queda guardar.`
             : 'Si elegís uno, al confirmar se abre con todo cargado. También te mandamos los botones por mail.';
+          marcarPasos(pasoDia.dataset.estado === 'hecho', Boolean(turnoElegido));
         },
       },
       el('span', { class: 'agenda__opcion-marca', 'aria-hidden': 'true' }, el('span', { class: 'icono icono--calendario' }), el('span', { class: 'icono icono--check' })),
@@ -463,6 +516,8 @@ function selector(datos, { textoBoton, alElegir }) {
     ),
   );
   pasoCalendario.append(titulo(3, 'Guardala en tu calendario', '(opcional)'), el('div', { class: 'agenda__opciones', role: 'group', 'aria-label': 'Calendario' }, opciones), ayuda);
+
+  marcarPasos(false, false);
 
   confirmar.addEventListener('click', () => {
     if (turnoElegido) conEspera(confirmar, () => alElegir(turnoElegido.inicio, calendario));
@@ -475,7 +530,7 @@ function selector(datos, { textoBoton, alElegir }) {
   return el(
     'div',
     { class: 'agenda__selector' },
-    el('div', { class: 'agenda__zona' }, titulo(1, 'Elegí el día'), almanaque(dias, datos.hoy, elegirDia)),
+    pasoDia,
     pasoHora,
     pasoCalendario,
     el('div', { class: 'agenda__confirmar' }, el('div', {}, resumen, el('p', { class: 'agenda__nota' }, regla)), confirmar),
@@ -484,17 +539,32 @@ function selector(datos, { textoBoton, alElegir }) {
 
 // ---------- /reunion/ ----------
 
-/** "Faltan 3 días" */
-function cuantoFalta(inicio) {
-  const horas = (inicio * 1000 - Date.now()) / 3_600_000;
-  if (horas <= 0) return 'Es ahora';
-  if (horas < 24) return 'Falta menos de un día';
-  const dias = Math.floor(horas / 24);
-  return dias === 1 ? 'Falta 1 día' : `Faltan ${dias} días`;
+/** "Faltan 2 días y 20 h", "Faltan 5 h 12 min", "Falta 1 min". minutos: los que quedan. */
+function cuantoFalta(minutos, duracion) {
+  if (minutos <= -duracion) return 'Ya terminó';
+  if (minutos <= 0) return 'Es ahora';
+  const [dias, horas, resto] = [Math.floor(minutos / 1440), Math.floor((minutos % 1440) / 60), minutos % 60];
+  if (dias) return `${dias === 1 ? 'Falta 1 día' : `Faltan ${dias} días`}${horas ? ` y ${horas} h` : ''}`;
+  if (horas) return `${horas === 1 ? 'Falta' : 'Faltan'} ${horas} h${resto ? ` ${resto} min` : ''}`;
+  return `${resto === 1 ? 'Falta' : 'Faltan'} ${resto} min`;
+}
+
+const ANTES_DE_ENTRAR = 15; // minutos antes en que se destaca el botón para entrar
+
+/** Mantiene al día lo que falta mientras la página está abierta; sobre la hora, destaca el botón para entrar. */
+function cuentaRegresiva(chip, entrar, inicio, duracion) {
+  const actualizar = () => {
+    const minutos = Math.ceil((inicio * 1000 - Date.now()) / 60_000);
+    const texto = cuantoFalta(minutos, duracion);
+    if (chip.textContent !== texto) chip.textContent = texto;
+    entrar?.classList.toggle('agenda__entrar--ya', minutos <= ANTES_DE_ENTRAR && minutos > -duracion);
+  };
+  actualizar();
+  const reloj = setInterval(() => (chip.isConnected ? actualizar() : clearInterval(reloj)), 10_000);
 }
 
 /** La hoja del día de la demo, arrancada del almanaque. */
-function hojaDelDia(reunion) {
+function hojaDelDia(reunion, chip) {
   const [semana, numero, mes] = reunion.dia.replaceAll(' de ', ' ').split(' ');
   return el(
     'div',
@@ -507,7 +577,8 @@ function hojaDelDia(reunion) {
       el('p', { class: 'hoja__numero' }, numero),
       el('p', { class: 'hoja__hora' }, `${reunion.hora} a ${reunion.fin}`),
       el('p', { class: 'agenda__nota' }, 'Hora de Uruguay'),
-      el('p', { class: 'chip chip--ok' }, cuantoFalta(reunion.inicio)),
+      chip,
+      el('span', { class: 'hoja__sello', 'aria-hidden': 'true' }, el('span', { class: 'asterisco-icono' })),
     ),
   );
 }
@@ -628,11 +699,15 @@ export async function iniciarReunion() {
           : null,
       );
 
+      const falta = el('p', { class: 'chip chip--ok' });
+      const entrar = datos.meet ? enlaceBoton('Entrar a la reunión', datos.meet, 'boton--coral agenda__entrar') : null;
+      cuentaRegresiva(falta, entrar, r.inicio, datos.duracion);
+
       partes.push(
         el(
           'div',
           { class: 'agenda__columnas agenda__columnas--reunion' },
-          el('div', { class: 'agenda__columna' }, hojaDelDia(r), datos.meet ? enlaceBoton('Entrar a la reunión', datos.meet, 'boton--coral agenda__entrar') : null),
+          el('div', { class: 'agenda__columna' }, hojaDelDia(r, falta), entrar),
           el('div', { class: 'agenda__columna' }, somosNosotros ? fichaCliente(datos) : null, calendarios(datos, guardarEn), gestion),
         ),
         zonaCambio,

@@ -54,6 +54,8 @@ export function iniciarFormulario() {
   formulario.addEventListener('input', revalidar);
   formulario.addEventListener('change', revalidar);
 
+  iniciarIdeas(formulario);
+
   formulario.addEventListener('submit', async (evento) => {
     evento.preventDefault();
 
@@ -89,4 +91,28 @@ export function iniciarFormulario() {
       enviando(false);
     }
   });
+}
+
+/**
+ * Los ejemplos de arriba del mensaje: un toque escribe la frase en el campo (después de lo que ya
+ * haya) y otro la saca. Lo que escribió la persona no se toca.
+ */
+function iniciarIdeas(formulario) {
+  const ideas = [...formulario.querySelectorAll('[data-idea]')];
+  const mensaje = formulario.elements.mensaje;
+  const actualizar = () => ideas.forEach((idea) => idea.setAttribute('aria-pressed', String(mensaje.value.includes(idea.dataset.idea))));
+
+  ideas.forEach((idea) =>
+    idea.addEventListener('click', () => {
+      const frase = idea.dataset.idea;
+      const texto = mensaje.value;
+      const donde = texto.indexOf(frase);
+      const partes = donde < 0 ? [texto, frase] : [texto.slice(0, donde), texto.slice(donde + frase.length)];
+      mensaje.value = partes.map((parte) => parte.trim()).filter(Boolean).join(' ');
+      // Avisa el cambio como si lo hubiera escrito: así se borra el error, si había
+      mensaje.dispatchEvent(new Event('input', { bubbles: true }));
+    }),
+  );
+  mensaje.addEventListener('input', actualizar);
+  actualizar(); // el navegador puede haber recordado lo que estaba escrito
 }

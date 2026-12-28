@@ -253,6 +253,7 @@ function plantilla(string $previa, string $titulo, string $contenido): string
         . "@font-face{font-family:'Inter';font-weight:600;src:url($s/correo/inter-600.woff2) format('woff2');}"
         . '</style>'
         . '<style>'
+        . 'a[x-apple-data-detectors]{color:inherit !important;text-decoration:none !important;font:inherit !important;}'
         . '@keyframes entra{from{opacity:0;transform:translateY(18px);filter:blur(6px);}}'
         . '@media (prefers-reduced-motion:no-preference){.entra{animation:entra .9s cubic-bezier(.16,1,.3,1) both;}'
         . '.entra-1{animation-delay:.5s;}.entra-2{animation-delay:.65s;}.entra-3{animation-delay:.8s;}.entra-4{animation-delay:.95s;}}'
@@ -262,10 +263,13 @@ function plantilla(string $previa, string $titulo, string $contenido): string
     return '<!DOCTYPE html><html lang="es"><head><meta charset="utf-8">'
         . '<meta name="viewport" content="width=device-width,initial-scale=1">'
         . '<meta name="color-scheme" content="dark"><meta name="supported-color-schemes" content="dark">'
+        // El iPhone convierte solo las fechas y las horas en links azules, que sobre negro no se leen
+        . '<meta name="format-detection" content="telephone=no,date=no,address=no,email=no,url=no">'
         . '<title>Nyxum</title>' . $estilos . '</head>'
         . '<body style="margin:0;padding:0;background:' . C_NEGRO . ';">'
         . '<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:' . C_NEGRO . ';">' . h($previa) . $relleno . '</div>'
-        . $tabla . ' style="background:' . C_NEGRO . ';">'
+        // El idioma va también acá: Gmail descarta el de <html>
+        . $tabla . ' lang="es" style="background:' . C_NEGRO . ';">'
         // Cabecera. El degradado liso de atrás evita que el modo oscuro de Gmail en iPhone la aclare
         . '<tr><td style="background-color:' . C_NEGRO . ';background-image:linear-gradient(' . C_NEGRO . ',' . C_NEGRO . ');">'
         . $tabla . '><tr><td class="fondo" align="center" style="padding:0;background-image:url(' . imagen('fondo.gif') . ');' . $lugar . '">'
@@ -407,7 +411,7 @@ function alClienteRecibido(array $s): array
                 ['Te mostramos la demo', 'Una llamada de ' . config()['duracion'] . ' minutos' . porMeet() . ', con tu problema resuelto.'],
             ])),
             pTarjeta('¿Querés sumar algo?', pTexto('Una planilla, una captura o un detalle que te hayas olvidado: respondé este mail y nos llega directo.'))
-            . pTarjeta('Para no perderte el próximo', pTexto('Te va a llegar desde ' . fuerte(REMITENTE) . '. Si no lo ves en tu bandeja principal, fijate en Promociones o en Spam.'), true),
+            . pTarjeta('Para no perderte el próximo', pTexto('Te va a llegar de Nyxum, igual que este. Si no lo ves en tu bandeja principal, fijate en Promociones o en Spam.'), true),
             pEntrada(conNombre($s, 'Gracias por escribirnos.') . ' Stefa y Fran, de Nyxum, ya están revisando lo que nos contaste.')
         ) . pFirma('Hasta pronto,')
     );
@@ -448,8 +452,9 @@ function alClienteAgendada(array $s, array $r, string $calendario = ''): array
         'Te esperamos' . porMeet() . ' el ' . cuando($inicio) . '.',
         'agendada',
         pAvance(3) . pColumnas(
-            pFecha('Tu demo', $inicio, acento('agendada'), 'entrar'),
-            pCalendario($s, $r, false, 'Guardala en tu calendario', $calendario) . pSurgioAlgo($s, $r),
+            pFecha('Tu demo', $inicio, acento('agendada'), 'entrar') . pCalendario($s, $r, false, 'Guardala en tu calendario', $calendario),
+            pTarjeta('Ayudanos a prepararla', pTexto('Respondé este mail con un ejemplo de la tarea: una planilla, una captura o un mail. Así la demo se parece más a tu caso.'))
+            . pSurgioAlgo($s, $r),
             pEntrada(conNombre($s, 'Quedó confirmado:') . ' nos vemos' . porMeet() . ' el ' . fuerte(diaYHora($inicio)) . '. Te vamos a mostrar la demo funcionando con tu caso.')
         ) . pNota('Te mandamos un recordatorio el día anterior y otro una hora antes.') . pFirma('Nos vemos,'),
         adjuntoIcs($s, $r, false)
@@ -564,6 +569,17 @@ function pGestionar(array $s): string
     );
 }
 
+/** Las otras demos que vienen, para ver de un vistazo cómo queda la agenda. Si no hay, no va nada. */
+function pOtrasDemos(array $r): string
+{
+    $filas = '';
+    foreach ($r['otras'] ?? otrasDemos($r['id']) as $i => $otra) {
+        $filas .= '<div style="' . ($i ? 'border-top:1px solid ' . C_BORDE . ';padding-top:12px;' : '') . 'margin:0 0 12px;font-family:' . F_TEXTO . ';font-size:16px;line-height:1.45;color:' . C_SUAVE . ';">'
+            . fuerte(diaYHora((int) $otra['inicio'])) . '<br>' . h(nombreCompleto($otra)) . '</div>';
+    }
+    return $filas === '' ? '' : pTarjeta('También tienen agendado', $filas);
+}
+
 /** "Tienen 3 días para prepararla." */
 function paraPreparar(int $inicio): string
 {
@@ -599,7 +615,7 @@ function aNosotrosAgendada(array $s, array $r): array
         'nosotros-agendada',
         pColumnas(
             pFecha('La demo', $inicio, acento('nosotros-agendada'), 'entrar') . pCalendario($s, $r, true, 'Guardala en tu calendario'),
-            pCliente($s) . pGestionar($s),
+            pCliente($s) . pOtrasDemos($r) . pGestionar($s),
             pEntrada(h(sujeto($s)) . ' agendó' . (config()['meet'] !== '' ? ' un Meet' : ' la llamada') . ' para el ' . fuerte(diaYHora($inicio)) . '.' . paraPreparar($inicio))
         ),
         adjuntoIcs($s, $r, true)
@@ -615,7 +631,7 @@ function aNosotrosCambiada(array $s, array $r, bool $laMovimosNosotros): array
         'nosotros-cambiada',
         pColumnas(
             pFecha('Nuevo horario', $inicio, acento('nosotros-cambiada'), 'entrar', $r['antes'] ?? null) . pCalendario($s, $r, true, 'Actualizá tu calendario'),
-            pCliente($s) . pGestionar($s),
+            pCliente($s) . pOtrasDemos($r) . pGestionar($s),
             pEntrada(($laMovimosNosotros
                 ? 'Desde Nyxum pasaron la demo con ' . h(sujeto($s)) . ' al '
                 : h(sujeto($s)) . ' pasó la demo al ') . fuerte(diaYHora($inicio)) . '.' . ($laMovimosNosotros ? ' Ya le avisamos por mail.' : ''))
@@ -687,6 +703,10 @@ function porBrevo(string $clave, string $para, string $nombre, array $correo, ?s
     if ($correo['adjunto']) {
         $datos['attachment'] = [['name' => $correo['adjunto']['nombre'], 'content' => base64_encode($correo['adjunto']['contenido'])]];
     }
+    // Brevo le agrega "Darse de baja" a todos los mails. Si alguien lo toca en nuestra casilla, dejarían de
+    // llegar los avisos de clientes sin que nos enteremos: antes de cada uno se vuelve a habilitar.
+    // Solo con nuestra dirección: si un cliente se da de baja, se respeta.
+    if ($para === DESTINO) pedirABrevo('DELETE', '/smtp/blockedContacts/' . rawurlencode(DESTINO), $clave);
     [$codigo, $respuesta] = pedirABrevo('POST', '/smtp/email', $clave, $datos);
     if ($codigo >= 200 && $codigo < 300) return true;
     error_log('Nyxum: Brevo respondió ' . $codigo . ' ' . substr($respuesta, 0, 300));

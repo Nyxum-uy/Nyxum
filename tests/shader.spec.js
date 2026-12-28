@@ -73,7 +73,7 @@ test('sin WebGL queda el degradado estático, sin errores', async ({ page }) => 
   await expect(page.locator('html')).toHaveAttribute('data-shader', 'estatico', { timeout: 10_000 });
   await expect(page.locator('canvas.shader')).toHaveCount(0);
   // El fondo de CSS sigue ahí
-  const fondo = await page.locator('.hero__fondo').evaluate((el) => getComputedStyle(el).backgroundImage);
+  const fondo = await page.locator('.hero__luz').evaluate((el) => getComputedStyle(el).backgroundImage);
   expect(fondo).toContain('radial-gradient');
   expect(errores, 'errores en la consola').toEqual([]);
 });

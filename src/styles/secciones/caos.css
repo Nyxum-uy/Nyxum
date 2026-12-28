@@ -116,6 +116,11 @@
   }
 }
 
+/* El resplandor del hero se derrama un poco sobre esta sección: el contenido va encima */
+.caos {
+  position: relative;
+}
+
 /* =========================================================
    Versión animada (js/asterisco-scroll.js pone .caos--animado).
    Una sola pantalla fijada: las dos frases quedan una encima de la
@@ -124,19 +129,59 @@
    ========================================================= */
 .caos--animado {
   --lado: min(100%, 50svh);
-  display: grid;
+  /* Cuánto se scrollea con la sección fija: más corto en el celular */
+  --recorrido: 130svh;
+  height: calc(100svh + var(--recorrido));
+  padding-block: 0;
+  overflow: clip; /* no "hidden": con hidden, sticky no funciona */
+  view-timeline: --caos block;
+}
+
+/* Lo que queda fijo. Lo hace el navegador en el mismo cuadro del scroll, también en el
+   celular: no hay ningún salto al llegar ni al soltarse */
+.caos--animado .caos__grid {
+  position: sticky;
+  top: 0;
+  align-content: center;
   align-items: center;
   min-height: 100svh;
   padding-block: 5.5rem var(--esp-m);
-  overflow: hidden;
-}
-
-.caos--animado .caos__grid {
   grid-template-areas:
     'frase'
     'escena';
   gap: var(--esp-l);
-  align-items: center;
+}
+
+/* El acople: en vez de frenar en seco, el contenido llega desacelerando. Va atado al scroll
+   (30svh antes y 30svh después de fijarse) y las dos curvas son mitades de una parábola:
+   la velocidad baja pareja hasta cero.
+   Acá, para Android: lo mueve el navegador junto con el dedo. En la compu hace lo mismo
+   js/asterisco-scroll.js, en el cuadro en que Lenis mueve la página. En Safari (iPhone) no va:
+   las animaciones atadas al scroll llegan un cuadro tarde y el contenido tiembla. */
+@media (hover: none), (pointer: coarse) {
+  @supports (animation-timeline: view()) and (not (-webkit-touch-callout: none)) {
+    .caos--animado .caos__grid {
+      animation: caos-acople linear both;
+      animation-timeline: --caos;
+      animation-range: entry 70% contain 30svh;
+    }
+  }
+}
+
+@keyframes caos-acople {
+  0% {
+    transform: none;
+    animation-timing-function: cubic-bezier(0.3333, 0, 0.6667, 0.3333);
+  }
+
+  50% {
+    transform: translateY(7.5svh);
+    animation-timing-function: cubic-bezier(0.3333, 0.6667, 0.6667, 1);
+  }
+
+  100% {
+    transform: none;
+  }
 }
 
 /* Las columnas "antes" y "después" se disuelven: sus hijos se ubican en la grilla */
@@ -241,6 +286,7 @@
 @media (min-width: 900px) {
   .caos--animado {
     --lado: min(36rem, 68svh, 46vw);
+    --recorrido: 200svh;
   }
 
   .caos--animado .caos__grid {
